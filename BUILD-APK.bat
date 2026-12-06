@@ -26,5 +26,7 @@ if not exist "APK" mkdir "APK"
 copy /y "mplay-app\build\outputs\apk\freeDynamic\release\mplay-app-free-dynamic-release.apk" "APK\Mplay.apk" >nul
 echo.
 echo ==== XONG! File APK: %~dp0APK\Mplay.apk ====
+rem Goi tu PHAT-HANH.bat thi khong dung lai
+if /i "%~1"=="tiep" exit /b 0
 explorer "%~dp0APK"
 pause
