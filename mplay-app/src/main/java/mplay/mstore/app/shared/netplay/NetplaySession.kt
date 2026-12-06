@@ -311,7 +311,7 @@ object NetplaySession : FrameController {
 
     private fun readMessage(input: DataInputStream): ByteArray {
         val length = input.readInt()
-        if (length < 0 || length > 8 * 1024 * 1024) throw IllegalStateException("bad length")
+        if (length < 0 || length > 16 * 1024 * 1024) throw IllegalStateException("bad length")
         val data = ByteArray(length)
         input.readFully(data)
         return data
@@ -387,7 +387,7 @@ object NetplaySession : FrameController {
                 val mask = buffer.short.toInt() and 0xFFFF
                 remoteInputs[targetFrame] = mask
             }
-            MSG_STATE -> pendingRemoteState = message.copyOfRange(1, message.size)
+            MSG_STATE -> pendingRemoteState = unzip(message.copyOfRange(1, message.size))
             MSG_READY -> {
                 // Inputs sent before the other side loaded the state belong to the old timeline.
                 remoteInputs.clear()
@@ -456,7 +456,8 @@ object NetplaySession : FrameController {
                     pendingSendState = false
                     peerReady = false
                     val state = LibretroDroid.serializeState()
-                    send(byteArrayOf(MSG_STATE) + state)
+                    // Compressed: a PS1 state is ~4.5 MB raw, about 1 MB zipped.
+                    send(byteArrayOf(MSG_STATE) + zip(state))
                     resetInputs()
                 }
                 if (!peerReady) return false
@@ -573,6 +574,15 @@ object NetplaySession : FrameController {
         }
 
     /** Returns false when the host started an automatic re-sync. */
+    private fun zip(data: ByteArray): ByteArray {
+        val out = java.io.ByteArrayOutputStream(data.size / 3)
+        java.util.zip.GZIPOutputStream(out).use { it.write(data) }
+        return out.toByteArray()
+    }
+
+    private fun unzip(data: ByteArray): ByteArray =
+        java.util.zip.GZIPInputStream(data.inputStream()).use { it.readBytes() }
+
     private fun checkHash(): Boolean {
         val crc = CRC32()
         crc.update(LibretroDroid.serializeState())

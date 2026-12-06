@@ -23,7 +23,7 @@ import random
 import struct
 import time
 
-MAX_MESSAGE = 4 * 1024 * 1024  # save states of bigger systems fit; NES is a few KB
+MAX_MESSAGE = 16 * 1024 * 1024  # save states of bigger systems fit; NES is a few KB
 ROOM_TIMEOUT = 10 * 60  # a created room waits this long for the second player
 
 log = logging.getLogger("mplay")

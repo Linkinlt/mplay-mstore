@@ -388,6 +388,7 @@ class LobbyActivity : AppCompatActivity() {
                 "md" to intArrayOf(0xFF1E88E5.toInt(), 0xFF0B3C91.toInt()),
                 "sms" to intArrayOf(0xFF00ACC1.toInt(), 0xFF00575F.toInt()),
                 "pce" to intArrayOf(0xFFFF8F00.toInt(), 0xFFB34700.toInt()),
+                "psx" to intArrayOf(0xFF78909C.toInt(), 0xFF263238.toInt()),
             )
         systems.forEach { systemId ->
             val count = bySystem[systemId]?.size ?: 0
@@ -572,7 +573,7 @@ class LobbyActivity : AppCompatActivity() {
             if (games.isEmpty()) {
                 AlertDialog.Builder(this@LobbyActivity)
                     .setTitle("Chưa có game")
-                    .setMessage("Máy chưa có game NES, SNES, Mega Drive, Master System hay PC Engine nào. Hãy chép hoặc tải game về trước.")
+                    .setMessage("Máy chưa có game NES, SNES, Mega Drive, Master System, PC Engine hay PS1 nào. Hãy chép hoặc tải game về trước.")
                     .setPositiveButton("Đã hiểu", null)
                     .show()
                 return@launch

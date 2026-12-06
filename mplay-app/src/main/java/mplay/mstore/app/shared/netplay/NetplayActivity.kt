@@ -205,7 +205,7 @@ class NetplayActivity : AppCompatActivity() {
         private const val PREF_SERVER = NetplayPending.SERVER_KEY
 
         /** Systems where online play is offered (deterministic cores, two-player pads). */
-        val SUPPORTED_SYSTEMS = setOf("nes", "snes", "md", "sms", "pce")
+        val SUPPORTED_SYSTEMS = setOf("nes", "snes", "md", "sms", "pce", "psx")
 
         val SYSTEM_NAMES =
             linkedMapOf(
@@ -214,6 +214,7 @@ class NetplayActivity : AppCompatActivity() {
                 "md" to "Mega Drive · Genesis",
                 "sms" to "Master System",
                 "pce" to "PC Engine",
+                "psx" to "PS1 (thử nghiệm)",
             )
 
         fun launch(
