@@ -1,0 +1,35 @@
+TÊN ỨNG DỤNG
+Mplay
+
+MÔ TẢ NGẮN
+Chơi game giả lập NES, SNES, Mega Drive, PS1, GBA… trên TV, máy chiếu, điện thoại. Có chơi online 2 người.
+
+MÔ TẢ ĐẦY ĐỦ
+Mplay là ứng dụng chơi game giả lập dành cho Android TV, máy chiếu và điện thoại, giao diện tiếng Việt, dùng được với điều khiển TV và tay cầm.
+
+🎮 Hỗ trợ nhiều hệ máy
+NES (4 nút), SNES, Mega Drive / Genesis, Master System, PC Engine, Game Boy / GBA, PS1 và nhiều hệ máy khác.
+
+🌐 Chơi online 2 người
+- Sảnh chơi online: xem các phòng đang mở, game đang chơi, phòng đang chờ hay đang chơi.
+- Tạo phòng chỉ 2 bước (chọn hệ máy, chọn game), có thể đặt mật khẩu.
+- Đặt tên người chơi, hiện tên người chơi cùng trong lúc chơi.
+- Tự đồng bộ lại khi 2 máy bị lệch, mất kết nối thì tự chơi tiếp một mình.
+
+🕹️ Tay cầm và nút bấm
+- Nhận tay cầm Bluetooth và tay cầm USB.
+- Cài nút riêng cho từng hệ máy, có hình tay cầm minh hoạ.
+- Nút Auto A / Auto B (bắn liên tục), có cả trên bàn phím ảo của điện thoại.
+- Bàn phím ảo: luôn hiện, tự ẩn khi có tay cầm, hoặc luôn ẩn.
+
+⬇️ Tải game dễ dàng
+- Tự quét game có trong máy, USB, thẻ nhớ.
+- Tải game bằng link trực tiếp, link Dropbox / Google Drive hoặc mã AFTVnews (như app Downloader).
+- Có thanh hiển thị % khi tải, tự giải nén file .zip và .7z.
+
+⚙️ Tối ưu cho TV và máy chiếu
+- Giao diện thẻ lớn, dễ chọn bằng điều khiển.
+- Hiện FPS, chế độ màn hình 60Hz giúp game chạy mượt và đúng tốc độ.
+- Hỏi "Chơi tiếp" hay "Chơi lại từ đầu" khi mở game đã chơi.
+
+Lưu ý: Mplay không kèm sẵn game. Bạn tự chép hoặc tải game mà mình có quyền sử dụng vào máy.

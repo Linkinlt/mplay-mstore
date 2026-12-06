@@ -1,0 +1,15 @@
+import asyncio, json, struct, subprocess, sys, time
+async def msg(r): (n,)=struct.unpack(">I", await r.readexactly(4)); return await r.readexactly(n)
+def send(w,b): w.write(struct.pack(">I",len(b))+b)
+async def main():
+    p=subprocess.Popen([sys.executable,"mplay_relay.py","--port","7799"]); await asyncio.sleep(1)
+    r1,w1=await asyncio.open_connection("127.0.0.1",7799); send(w1,json.dumps({"op":"create","game":"abc"}).encode())
+    a=json.loads(await msg(r1)); print("host",a)
+    r2,w2=await asyncio.open_connection("127.0.0.1",7799); send(w2,json.dumps({"op":"join","room":a["room"],"game":"abc"}).encode())
+    print("guest",json.loads(await msg(r2)), json.loads(await msg(r2)), "host", json.loads(await msg(r1)))
+    t=time.time()
+    for i in range(600): send(w1,bytes([i%256,1])); send(w2,bytes([i%256,2]))
+    for i in range(600): assert (await msg(r2))==bytes([i%256,1]); assert (await msg(r1))==bytes([i%256,2])
+    print("600 frames relayed both ways in %.2fs"%(time.time()-t))
+    w1.close(); print("guest got", json.loads(await msg(r2))); p.terminate()
+asyncio.run(main())

@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""
+Mplay online relay server.
+
+Two players connect over TCP. One creates a room and gets a 4-digit code, the other
+joins with that code. After that the server just forwards messages between them
+(button presses, save state at the start, checks). It never runs the game itself,
+so it needs almost no CPU and very little bandwidth (~20 KB/s per room).
+
+Message format, both directions: 4-byte big-endian length + payload.
+First message from a client is JSON:
+  {"op": "create", "game": "<rom checksum>", "name": "..."}  -> {"ok": true, "room": "1234", "player": 1}
+  {"op": "join", "room": "1234", "game": "<rom checksum>"}   -> {"ok": true, "player": 2, "game": "..."}
+When both are in, each side gets {"op": "start"}; then everything is relayed as-is.
+
+Run:  python3 mplay_relay.py --port 7777
+"""
+import argparse
+import asyncio
+import json
+import logging
+import random
+import struct
+import time
+
+MAX_MESSAGE = 4 * 1024 * 1024  # save states of bigger systems fit; NES is a few KB
+ROOM_TIMEOUT = 10 * 60  # a created room waits this long for the second player
+
+log = logging.getLogger("mplay")
+
+
+async def read_message(reader):
+    header = await reader.readexactly(4)
+    (length,) = struct.unpack(">I", header)
+    if length > MAX_MESSAGE:
+        raise ValueError("message too big")
+    return await reader.readexactly(length)
+
+
+def write_message(writer, payload: bytes):
+    writer.write(struct.pack(">I", len(payload)) + payload)
+
+
+def write_json(writer, obj):
+    write_message(writer, json.dumps(obj).encode())
+
+
+class Room:
+    def __init__(self, code, game, hello):
+        self.code = code
+        self.game = game
+        self.game_name = str(hello.get("game_name", ""))[:80]
+        self.system = str(hello.get("system", ""))[:20]
+        self.host_name = str(hello.get("name", ""))[:40]
+        self.password = str(hello.get("password", ""))[:40]
+        self.created = time.time()
+        self.players = {}  # 1 / 2 -> writer
+        self.ready = asyncio.Event()
+
+
+rooms: dict[str, Room] = {}
+
+
+def new_code():
+    for _ in range(1000):
+        code = f"{random.randint(0, 9999):04d}"
+        if code not in rooms:
+            return code
+    raise RuntimeError("no free room code")
+
+
+PEER_TIMEOUT = 15  # players ping every second; this much silence means the device is gone
+
+
+async def relay(reader, other_writer):
+    while True:
+        payload = await asyncio.wait_for(read_message(reader), PEER_TIMEOUT)
+        write_message(other_writer, payload)
+        await other_writer.drain()
+
+
+async def handle(reader, writer):
+    peer = writer.get_extra_info("peername")
+    room = None
+    player = 0
+    try:
+        hello = json.loads(await asyncio.wait_for(read_message(reader), 30))
+        op = hello.get("op")
+        if op == "create":
+            room = Room(new_code(), hello.get("game", ""), hello)
+            rooms[room.code] = room
+            player = 1
+            room.players[1] = writer
+            write_json(writer, {"ok": True, "room": room.code, "player": 1})
+            await writer.drain()
+            log.info("%s created room %s", peer, room.code)
+            await asyncio.wait_for(room.ready.wait(), ROOM_TIMEOUT)
+        elif op == "list":
+            write_json(writer, {"ok": True, "rooms": [
+                {
+                    "room": r.code,
+                    "game": r.game,
+                    "game_name": r.game_name,
+                    "system": r.system,
+                    "host": r.host_name,
+                    "locked": bool(r.password),
+                    "status": "playing" if 2 in r.players else "waiting",
+                }
+                for r in sorted(rooms.values(), key=lambda r: r.created, reverse=True)
+                if 1 in r.players
+            ]})
+            await writer.drain()
+            return
+        elif op == "join":
+            candidate = rooms.get(str(hello.get("room", "")))
+            if candidate is None or 2 in candidate.players:
+                write_json(writer, {"ok": False, "error": "Không tìm thấy phòng hoặc phòng đã đủ người"})
+                await writer.drain()
+                return
+            if candidate.password and str(hello.get("password", "")) != candidate.password:
+                write_json(writer, {"ok": False, "error": "Sai mật khẩu phòng"})
+                await writer.drain()
+                return
+            if candidate.game and hello.get("game") and candidate.game != hello.get("game"):
+                write_json(writer, {"ok": False, "error": "Hai máy đang mở hai game khác nhau"})
+                await writer.drain()
+                return
+            room = candidate
+            player = 2
+            room.players[2] = writer
+            room.guest_name = str(hello.get("name", ""))[:40]
+            write_json(writer, {"ok": True, "room": room.code, "player": 2, "game": room.game})
+            await writer.drain()
+            log.info("%s joined room %s", peer, room.code)
+            room.ready.set()
+        else:
+            write_json(writer, {"ok": False, "error": "unknown op"})
+            return
+
+        other = room.players[2 if player == 1 else 1]
+        peer_name = getattr(room, "guest_name", "") if player == 1 else room.host_name
+        write_json(writer, {"op": "start", "peer": peer_name})
+        await writer.drain()
+        await relay(reader, other)
+    except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, ValueError, json.JSONDecodeError):
+        pass
+    except Exception:  # keep the server alive whatever a client sends
+        log.exception("client error")
+    finally:
+        if room is not None:
+            room.players.pop(player, None)
+            # Tell the other player the match is over, then close the room.
+            for w in list(room.players.values()):
+                try:
+                    write_json(w, {"op": "bye"})
+                    w.close()
+                except Exception:
+                    pass
+            room.players.clear()
+            rooms.pop(room.code, None)
+        writer.close()
+
+
+async def cleanup():
+    while True:
+        await asyncio.sleep(60)
+        now = time.time()
+        for code, room in list(rooms.items()):
+            if not room.ready.is_set() and now - room.created > ROOM_TIMEOUT:
+                rooms.pop(code, None)
+
+
+async def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=7777)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    server = await asyncio.start_server(handle, "0.0.0.0", args.port)
+    for sock in server.sockets:
+        sock.setsockopt(__import__("socket").IPPROTO_TCP, __import__("socket").TCP_NODELAY, 1)
+    log.info("Mplay relay listening on port %d", args.port)
+    asyncio.create_task(cleanup())
+    async with server:
+        await server.serve_forever()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
