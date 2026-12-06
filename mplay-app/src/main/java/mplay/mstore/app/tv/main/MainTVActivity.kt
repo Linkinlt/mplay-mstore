@@ -71,6 +71,7 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
         StorageScanHelper.onMainScreenResumed(this)
         StorageScanHelper.maybeSuggestDownloads(this)
         mplay.mstore.app.shared.netplay.MplayStats.report(this)
+        mplay.mstore.app.shared.update.UpdateChecker.check(this)
     }
 
     override fun onActivityResult(

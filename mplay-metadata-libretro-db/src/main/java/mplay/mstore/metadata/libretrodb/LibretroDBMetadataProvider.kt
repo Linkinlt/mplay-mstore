@@ -38,6 +38,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
                     ?: findByUniqueExtension(storageFile)
                     ?: findByKnownSystem(storageFile)
                     ?: findByPathAndSupportedExtension(storageFile)
+                    ?: findByDefaultDiscExtension(storageFile)
             }.getOrElse {
                 Timber.e("Error in retrieving $storageFile metadata: $it... Skipping.")
                 null
@@ -95,6 +96,21 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
                 developer = null,
             )
         }
+    }
+
+    /**
+     * Mplay: a .chd / .pbp / .cue / .m3u file that is not in a "psx" folder would be skipped.
+     * Most of them are PlayStation games, so treat them as PS1.
+     */
+    private fun findByDefaultDiscExtension(file: StorageFile): GameMetadata? {
+        if (file.extension.lowercase() !in setOf("chd", "pbp", "cue", "m3u")) return null
+        return GameMetadata(
+            name = file.extensionlessName,
+            romName = file.name,
+            thumbnail = null,
+            system = mplay.mstore.lib.library.SystemID.PSX.dbname,
+            developer = null,
+        )
     }
 
     private fun parentContainsSystem(
