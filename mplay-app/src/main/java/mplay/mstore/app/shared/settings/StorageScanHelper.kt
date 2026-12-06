@@ -114,6 +114,8 @@ object StorageScanHelper {
             """
             • Mplay tự tìm game có trong máy: bộ nhớ trong, USB, thẻ nhớ. Ở bước tiếp theo hãy bấm cho phép truy cập tệp.
 
+            • Mplay gửi về máy chủ dòng máy, phiên bản Android, phiên bản app và tên chơi online (không gửi file hay dữ liệu cá nhân khác) để thống kê số máy đang dùng.
+
             • Chưa có game? Vào "Tải game" (biểu tượng mũi tên đi xuống) để tải game bằng link hoặc mã AFTVnews.
 
             • Game PS1: phần lớn chơi được ngay. Một số game cần file BIOS của máy PS1 thật (ví dụ SCPH1001.BIN). Nếu bạn có file này, chép vào máy ở thư mục nào cũng được, Mplay sẽ tự nhận. Đừng xoá file sau khi chép.

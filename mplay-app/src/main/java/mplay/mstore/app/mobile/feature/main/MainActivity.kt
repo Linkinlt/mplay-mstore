@@ -132,6 +132,7 @@ class MainActivity : MplayLibComponentActivity(), BusyActivity {
         super.onResume()
         StorageScanHelper.onMainScreenResumed(this)
         StorageScanHelper.maybeSuggestDownloads(this)
+        mplay.mstore.app.shared.netplay.MplayStats.report(this)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

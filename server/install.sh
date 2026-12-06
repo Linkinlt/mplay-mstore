@@ -1,0 +1,65 @@
+#!/bin/bash
+# Cài máy chủ Mplay trên VPS Ubuntu: máy chủ chơi online (cổng 7777) + nơi để file tải thẳng (cổng 80).
+set -e
+echo "==> Cập nhật và cài phần mềm cần thiết…"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y python3 nginx ufw curl
+
+echo "==> Cài máy chủ chơi online…"
+mkdir -p /opt/mplay
+curl -fsSL https://raw.githubusercontent.com/Linkinlt/mplay-games/main/server/mplay_relay.py -o /opt/mplay/mplay_relay.py
+cat > /etc/systemd/system/mplay-relay.service <<'UNIT'
+[Unit]
+Description=Mplay online relay
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/mplay/mplay_relay.py --port 7777
+Restart=always
+RestartSec=3
+User=nobody
+StateDirectory=mplay
+Environment=MPLAY_STATS_DIR=/var/lib/mplay
+Environment=TZ=Asia/Ho_Chi_Minh
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable mplay-relay
+systemctl restart mplay-relay
+
+echo "==> Cài nơi để file tải thẳng (thư mục /var/www/mplay/files)…"
+mkdir -p /var/www/mplay/files
+echo '{"server":"mplay","ok":true}' > /var/www/mplay/status.json
+cat > /etc/nginx/sites-available/mplay <<'SITE'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    root /var/www/mplay;
+    charset utf-8;
+    location /files/ { autoindex on; }
+    location / { try_files $uri $uri/ =404; }
+}
+SITE
+ln -sf /etc/nginx/sites-available/mplay /etc/nginx/sites-enabled/mplay
+rm -f /etc/nginx/sites-enabled/default
+nginx -t
+systemctl enable nginx
+systemctl reload nginx || systemctl restart nginx
+
+echo "==> Mở cổng tường lửa…"
+ufw allow 22/tcp
+ufw allow 7777/tcp
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw --force enable
+
+IP=$(curl -fsS https://api.ipify.org || hostname -I | awk '{print $1}')
+echo
+echo "================ XONG ================"
+systemctl is-active mplay-relay >/dev/null && echo "Máy chủ chơi online: ĐANG CHẠY  ->  $IP (cổng 7777)" || echo "Máy chủ chơi online: LỖI"
+systemctl is-active nginx >/dev/null && echo "Link tải file:       http://$IP/files/" || echo "Nginx: LỖI"
+echo "Xem may da cai Mplay:  cat /var/lib/mplay/thiet-bi.txt"
+echo "======================================"

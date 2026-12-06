@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import random
 import struct
 import time
@@ -79,6 +80,62 @@ async def relay(reader, other_writer):
         await other_writer.drain()
 
 
+# ---------- device statistics ("máy nào đã cài") ----------
+STATS_DIR = os.environ.get("MPLAY_STATS_DIR", "/var/lib/mplay")
+STATS_FILE = os.path.join(STATS_DIR, "devices.json")
+STATS_TABLE = os.path.join(STATS_DIR, "thiet-bi.txt")
+_devices = None
+
+
+def _load_devices():
+    global _devices
+    if _devices is None:
+        try:
+            with open(STATS_FILE, encoding="utf-8") as f:
+                _devices = json.load(f)
+        except Exception:
+            _devices = {}
+    return _devices
+
+
+def record_device(info):
+    """Keeps one line per install: model, Android, app version, name, first/last seen, opens."""
+    install_id = str(info.get("id", ""))[:64]
+    if not install_id:
+        return
+    devices = _load_devices()
+    now = time.strftime("%Y-%m-%d %H:%M")
+    d = devices.get(install_id) or {"first": now, "opens": 0}
+    d.update(
+        model=str(info.get("model", ""))[:60],
+        android=str(info.get("android", ""))[:20],
+        app=str(info.get("app", ""))[:30],
+        name=str(info.get("name", ""))[:40],
+        tv=bool(info.get("tv", False)),
+        last=now,
+    )
+    d["opens"] = int(d.get("opens", 0)) + 1
+    devices[install_id] = d
+    try:
+        os.makedirs(STATS_DIR, exist_ok=True)
+        tmp = STATS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(devices, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, STATS_FILE)
+        rows = sorted(devices.values(), key=lambda x: x.get("last", ""), reverse=True)
+        with open(STATS_TABLE, "w", encoding="utf-8") as f:
+            f.write(f"TONG SO MAY DA CAI MPLAY: {len(rows)}\n")
+            f.write(f"{'Lan cuoi mo':16}  {'Cai luc':16}  {'So lan':>6}  {'Loai':4}  {'Dong may':28}  {'Android':8}  {'Ban app':16}  Ten\n")
+            for r in rows:
+                f.write(
+                    f"{r.get('last',''):16}  {r.get('first',''):16}  {r.get('opens',0):>6}  "
+                    f"{'TV' if r.get('tv') else 'DT':4}  {r.get('model',''):28.28}  {r.get('android',''):8.8}  "
+                    f"{r.get('app',''):16.16}  {r.get('name','')}\n"
+                )
+    except Exception as e:
+        log.warning("cannot save device stats: %s", e)
+
+
 async def handle(reader, writer):
     peer = writer.get_extra_info("peername")
     room = None
@@ -86,6 +143,11 @@ async def handle(reader, writer):
     try:
         hello = json.loads(await asyncio.wait_for(read_message(reader), 30))
         op = hello.get("op")
+        if op == "stats":
+            record_device(hello)
+            write_json(writer, {"op": "ok"})
+            await writer.drain()
+            return
         if op == "create":
             room = Room(new_code(), hello.get("game", ""), hello)
             rooms[room.code] = room
