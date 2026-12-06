@@ -380,6 +380,9 @@ class LobbyActivity : AppCompatActivity() {
                 columnCount = if (resources.displayMetrics.widthPixels > dp(700f)) 3 else 2
                 setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             }
+        // Tiles must fit the dialog width (phones in portrait are narrow).
+        val available = resources.displayMetrics.widthPixels * 0.85f - dp(36f)
+        val tileWidth = minOf(dp(200f), (available / grid.columnCount).toInt() - dp(12f))
         var dialog: AlertDialog? = null
         val colors =
             mapOf(
@@ -396,10 +399,10 @@ class LobbyActivity : AppCompatActivity() {
                 TextView(this).apply {
                     text = "${NetplayActivity.SYSTEM_NAMES[systemId]}\n$count game"
                     setTextColor(Color.WHITE)
-                    textSize = 16f
+                    textSize = if (tileWidth < dp(170f)) 14f else 16f
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
-                    setPadding(dp(10f), dp(18f), dp(10f), dp(18f))
+                    setPadding(dp(8f), dp(18f), dp(8f), dp(18f))
                     isFocusable = true
                     isClickable = true
                     val base = colors[systemId] ?: intArrayOf(0xFF5E4B9C.toInt(), 0xFF2E2350.toInt())
@@ -425,7 +428,7 @@ class LobbyActivity : AppCompatActivity() {
             grid.addView(
                 tile,
                 android.widget.GridLayout.LayoutParams().apply {
-                    width = dp(200f)
+                    width = tileWidth
                     setMargins(dp(6f), dp(6f), dp(6f), dp(6f))
                 },
             )

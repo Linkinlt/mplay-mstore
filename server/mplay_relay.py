@@ -179,10 +179,38 @@ def write_stats_page():
         log.warning("cannot write stats page: %s", e)
 
 
+async def wait_for_guest(reader, room):
+    """Waits for player 2 while watching the host's connection, so the room disappears from
+    the list as soon as the host leaves (the host pings every second while waiting).
+    Returns a read that is still running when the guest arrived (or None)."""
+    deadline = time.time() + ROOM_TIMEOUT
+    ready_task = asyncio.create_task(room.ready.wait())
+    pending_read = None
+    try:
+        while not room.ready.is_set():
+            if pending_read is None:
+                pending_read = asyncio.create_task(asyncio.wait_for(read_message(reader), PEER_TIMEOUT))
+            left = deadline - time.time()
+            if left <= 0:
+                raise asyncio.TimeoutError
+            done, _ = await asyncio.wait({pending_read, ready_task}, timeout=left, return_when=asyncio.FIRST_COMPLETED)
+            if pending_read in done:
+                pending_read.result()  # raises when the host left; otherwise a ping, dropped
+                pending_read = None
+        return pending_read
+    except BaseException:
+        if pending_read is not None:
+            pending_read.cancel()
+        raise
+    finally:
+        ready_task.cancel()
+
+
 async def handle(reader, writer):
     peer = writer.get_extra_info("peername")
     room = None
     player = 0
+    pending_read = None
     try:
         hello = json.loads(await asyncio.wait_for(read_message(reader), 30))
         op = hello.get("op")
@@ -199,7 +227,7 @@ async def handle(reader, writer):
             write_json(writer, {"ok": True, "room": room.code, "player": 1})
             await writer.drain()
             log.info("%s created room %s", peer, room.code)
-            await asyncio.wait_for(room.ready.wait(), ROOM_TIMEOUT)
+            pending_read = await wait_for_guest(reader, room)
         elif op == "list":
             write_json(writer, {"ok": True, "rooms": [
                 {
@@ -246,6 +274,11 @@ async def handle(reader, writer):
         peer_name = getattr(room, "guest_name", "") if player == 1 else room.host_name
         write_json(writer, {"op": "start", "peer": peer_name})
         await writer.drain()
+        if player == 1 and pending_read is not None:
+            # A read started while waiting for the guest: forward what it gets.
+            payload = await pending_read
+            write_message(other, payload)
+            await other.drain()
         await relay(reader, other)
     except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, ValueError, json.JSONDecodeError):
         pass

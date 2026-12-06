@@ -23,7 +23,7 @@ import kotlin.concurrent.thread
 
 /**
  * Mplay online play (2 players) with lockstep:
- * - Every frame each device sends its buttons for frame (now + DELAY) through the relay server.
+ * - Every frame each device sends its buttons for frame (now + delay) through the relay server.
  * - A frame runs only when both players' buttons for it are known, so both emulators run the
  *   same frames with the same inputs and stay identical. Nothing but buttons is sent while playing.
  * - At the start the host (player 1) sends its save state, so both start from the same point.
@@ -34,7 +34,14 @@ import kotlin.concurrent.thread
  */
 object NetplaySession : FrameController {
     const val DEFAULT_PORT = 7777
-    private const val DELAY = 4
+    /** Frames between pressing a button and the game using it; grows with the ping. */
+    private const val START_DELAY = 4
+    private const val MIN_DELAY = 3
+    private const val MAX_DELAY = 12
+
+    @Volatile private var inputDelay = START_DELAY
+    private val recentPings = ArrayDeque<Long>()
+    private var lowerDelayVotes = 0
     private const val HASH_INTERVAL = 300
 
     private const val MSG_INPUT: Byte = 1
@@ -399,6 +406,7 @@ object NetplaySession : FrameController {
             MSG_PONG -> {
                 val ping = (System.nanoTime() - buffer.long) / 1_000_000
                 statusFlow.value = statusFlow.value.copy(pingMs = ping)
+                adjustDelay(ping)
             }
         }
     }
@@ -474,18 +482,20 @@ object NetplaySession : FrameController {
         }
         if (statusFlow.value.phase != Phase.PLAYING) return false
 
-        // Send this device's buttons for (frame + DELAY), once per frame.
-        val target = frame + DELAY
+        // Send this device's buttons for (frame + delay). Every frame number is sent exactly
+        // once, so the delay may change while playing (it follows the ping) without desync.
+        val target = frame + inputDelay
         if (lastSentFrame < target) {
             val mask = currentLocalMask()
-            localInputs[target] = mask
+            for (t in (lastSentFrame + 1)..target) {
+                localInputs[t] = mask
+                send(ByteBuffer.allocate(7).put(MSG_INPUT).putInt(t).putShort(mask.toShort()).array())
+            }
             lastSentFrame = target
-            send(ByteBuffer.allocate(7).put(MSG_INPUT).putInt(target).putShort(mask.toShort()).array())
         }
 
-        val local = if (frame < DELAY) 0 else localInputs[frame] ?: 0
-        val remote =
-            if (frame < DELAY) 0 else remoteInputs[frame] ?: return waitForPeer() // wait for the other player
+        val local = localInputs[frame] ?: 0
+        val remote = remoteInputs[frame] ?: return waitForPeer() // wait for the other player
         if (waitingSinceNs != 0L) {
             waitingSinceNs = 0L
             lastWaitSecondsShown = -1
@@ -537,6 +547,32 @@ object NetplaySession : FrameController {
             }
         }
         return false
+    }
+
+    /**
+     * Picks the input delay from the round-trip time of the last few pings: half the round
+     * trip (one way) plus 2 frames for jitter. Goes up at once, comes down slowly.
+     */
+    private fun adjustDelay(pingMs: Long) {
+        synchronized(recentPings) {
+            recentPings.addLast(pingMs)
+            while (recentPings.size > 6) recentPings.removeFirst()
+            val worst = recentPings.maxOrNull() ?: pingMs
+            val wanted = (Math.ceil(worst / 2.0 / 16.67).toInt() + 2).coerceIn(MIN_DELAY, MAX_DELAY)
+            when {
+                wanted > inputDelay -> {
+                    inputDelay = wanted
+                    lowerDelayVotes = 0
+                }
+                wanted < inputDelay -> {
+                    if (++lowerDelayVotes >= 5) {
+                        inputDelay--
+                        lowerDelayVotes = 0
+                    }
+                }
+                else -> lowerDelayVotes = 0
+            }
+        }
     }
 
     private fun resetInputs() {
