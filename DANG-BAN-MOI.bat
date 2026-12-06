@@ -15,8 +15,8 @@ for /f "tokens=3" %%a in ('findstr /c:"versionCode = " mplay-app\build.gradle.kt
 for /f "tokens=3" %%a in ('findstr /c:"versionName = " mplay-app\build.gradle.kts') do set VN=%%~a
 echo ==== Ban moi: %VN% (ma so %VC%) ====
 echo.
-choice /c CK /m "Bat buoc moi nguoi phai cap nhat? C = Co, K = Khong"
-if errorlevel 2 (set FORCE=false) else (set FORCE=true)
+rem Moi ban moi deu bat buoc cap nhat
+set FORCE=true
 set "MSG="
 set /p MSG=Noi dung cap nhat (go khong dau, Enter de bo qua): 
 > "APK\version.json" echo {"versionCode": %VC%, "versionName": "%VN%", "force": %FORCE%, "url": "http://103.77.172.160/files/Mplay.apk", "message": "%MSG%"}
