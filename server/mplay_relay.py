@@ -84,6 +84,7 @@ async def relay(reader, other_writer):
 STATS_DIR = os.environ.get("MPLAY_STATS_DIR", "/var/lib/mplay")
 STATS_FILE = os.path.join(STATS_DIR, "devices.json")
 STATS_TABLE = os.path.join(STATS_DIR, "thiet-bi.txt")
+STATS_WEB = os.environ.get("MPLAY_STATS_WEB", "")  # secret web folder for the phone page
 _devices = None
 
 
@@ -134,6 +135,48 @@ def record_device(info):
                 )
     except Exception as e:
         log.warning("cannot save device stats: %s", e)
+    write_stats_page()
+
+
+def write_stats_page():
+    """Mobile-friendly page at the secret link printed by install.sh."""
+    if not STATS_WEB:
+        return
+    import html
+
+    rows = sorted(_load_devices().values(), key=lambda x: x.get("last", ""), reverse=True)
+    today = time.strftime("%Y-%m-%d")
+    active = sum(1 for r in rows if r.get("last", "").startswith(today))
+    tv = sum(1 for r in rows if r.get("tv"))
+    cards = []
+    for r in rows:
+        e = lambda k: html.escape(str(r.get(k, "")))
+        cards.append(
+            f"<div class=c><b>{e('model')}</b> <span class=t>{'📺 TV' if r.get('tv') else '📱 Điện thoại'}</span>"
+            f"<div>Android {e('android')} · {e('app')}</div>"
+            f"<div>Tên: {e('name') or '—'} · mở {r.get('opens', 0)} ngày</div>"
+            f"<div class=d>Cài: {e('first')} · Lần cuối: {e('last')}</div></div>"
+        )
+    page = (
+        "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+        "<meta http-equiv=refresh content=60><title>Mplay - máy đã cài</title>"
+        "<style>body{font-family:sans-serif;background:#17132A;color:#fff;margin:0;padding:14px}"
+        ".s{display:flex;gap:8px;margin:10px 0}.s div{flex:1;background:#2E2652;border-radius:12px;padding:10px;text-align:center}"
+        ".s b{display:block;font-size:26px;color:#FFD23F}.c{background:#241D42;border-radius:12px;padding:10px;margin:8px 0;line-height:1.5}"
+        ".t{float:right;color:#B388FF}.d{color:#aaa;font-size:13px}</style>"
+        f"<h2>🎮 Mplay — máy đã cài</h2><div class=s><div><b>{len(rows)}</b>Tổng số máy</div>"
+        f"<div><b>{active}</b>Mở hôm nay</div><div><b>{tv}</b>TV / máy chiếu</div></div>"
+        f"<div class=d>Cập nhật: {time.strftime('%Y-%m-%d %H:%M')} (tự làm mới mỗi phút)</div>"
+        + "".join(cards)
+    )
+    try:
+        os.makedirs(STATS_WEB, exist_ok=True)
+        tmp = os.path.join(STATS_WEB, "index.html.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(page)
+        os.replace(tmp, os.path.join(STATS_WEB, "index.html"))
+    except Exception as e:
+        log.warning("cannot write stats page: %s", e)
 
 
 async def handle(reader, writer):
@@ -237,6 +280,7 @@ async def main():
     parser.add_argument("--port", type=int, default=7777)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    write_stats_page()
     server = await asyncio.start_server(handle, "0.0.0.0", args.port)
     for sock in server.sockets:
         sock.setsockopt(__import__("socket").IPPROTO_TCP, __import__("socket").TCP_NODELAY, 1)

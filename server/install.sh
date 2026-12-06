@@ -6,6 +6,13 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y python3 nginx ufw curl
 
+echo "==> Chuẩn bị trang thống kê (link bí mật)…"
+mkdir -p /var/lib/mplay
+[ -s /var/lib/mplay/web_token ] || head -c 9 /dev/urandom | od -An -tx1 | tr -d ' \n' > /var/lib/mplay/web_token
+TOKEN=$(cat /var/lib/mplay/web_token)
+mkdir -p /var/www/mplay/tk-$TOKEN
+chown -R nobody:nogroup /var/www/mplay/tk-$TOKEN /var/lib/mplay
+
 echo "==> Cài máy chủ chơi online…"
 mkdir -p /opt/mplay
 curl -fsSL https://raw.githubusercontent.com/Linkinlt/mplay-games/main/server/mplay_relay.py -o /opt/mplay/mplay_relay.py
@@ -22,10 +29,12 @@ User=nobody
 StateDirectory=mplay
 Environment=MPLAY_STATS_DIR=/var/lib/mplay
 Environment=TZ=Asia/Ho_Chi_Minh
+Environment=MPLAY_STATS_WEB=/var/www/mplay/tk-TOKEN_HERE
 
 [Install]
 WantedBy=multi-user.target
 UNIT
+sed -i "s/TOKEN_HERE/$TOKEN/" /etc/systemd/system/mplay-relay.service
 systemctl daemon-reload
 systemctl enable mplay-relay
 systemctl restart mplay-relay
@@ -61,5 +70,5 @@ echo
 echo "================ XONG ================"
 systemctl is-active mplay-relay >/dev/null && echo "Máy chủ chơi online: ĐANG CHẠY  ->  $IP (cổng 7777)" || echo "Máy chủ chơi online: LỖI"
 systemctl is-active nginx >/dev/null && echo "Link tải file:       http://$IP/files/" || echo "Nginx: LỖI"
-echo "Xem may da cai Mplay:  cat /var/lib/mplay/thiet-bi.txt"
+echo "Xem may da cai Mplay (mo tren dien thoai):  http://$IP/tk-$TOKEN/"
 echo "======================================"
