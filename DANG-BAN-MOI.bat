@@ -31,7 +31,7 @@ if not exist "%WINSCP%" (
   echo Khong thay WinSCP.com - bo qua buoc Mstore, hay chep tay mstore\Mplay.apk len Mstore.
   goto xong
 )
-"%WINSCP%" /command "open ""%MSTORE_SITE%""" "cd ""%MSTORE_DIR%""" "put -nopreservetime ""mstore\Mplay.apk""" "put -nopreservetime ""mstore\Mplay.txt""" "exit"
+"%WINSCP%" /command "open ""%MSTORE_SITE%""" "cd ""%MSTORE_DIR%""" "put -nopreservetime ""%~dp0mstore\Mplay.apk""" "put -nopreservetime ""%~dp0mstore\Mplay.txt""" "exit"
 if errorlevel 1 (
   echo LOI khi chep len Mstore - kiem tra ten ket noi "%MSTORE_SITE%" trong WinSCP co luu mat khau chua.
 ) else (
