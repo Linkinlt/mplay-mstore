@@ -267,7 +267,7 @@ class LobbyActivity : AppCompatActivity() {
                     }
                 showRooms(rooms, covers)
             }.onFailure {
-                status.text = "Không kết nối được máy chủ. Kiểm tra mạng hoặc địa chỉ máy chủ."
+                status.text = "Không kết nối được máy chủ. Kiểm tra mạng. Nếu mạng vẫn tốt mà lỗi kéo dài, hãy cài lại Mplay bản mới nhất từ Mstore."
                 showRooms(emptyList(), emptyMap())
             }
         }

@@ -305,7 +305,7 @@ object NetplaySession : FrameController {
             end(id, "Mất kết nối với máy kia · bạn chơi tiếp một mình")
         } catch (e: Exception) {
             Timber.w(e, "Netplay connection")
-            end(id, if (statusFlow.value.phase == Phase.CONNECTING) "Không kết nối được máy chủ" else "Mất kết nối")
+            end(id, if (statusFlow.value.phase == Phase.CONNECTING) "Không kết nối được máy chủ (lỗi kéo dài: cài lại Mplay mới nhất từ Mstore)" else "Mất kết nối")
         }
     }
 
