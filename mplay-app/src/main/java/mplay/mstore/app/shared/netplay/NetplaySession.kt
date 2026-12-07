@@ -45,6 +45,16 @@ object NetplaySession : FrameController {
     private var lowerDelayVotes = 0
     private const val HASH_INTERVAL = 300
 
+    /** Big game states (PS1, ~4.5 MB) are checked less often: every 20 s instead of 5 s. */
+    private const val HASH_INTERVAL_BIG = 1200
+    private const val BIG_STATE_BYTES = 1_000_000
+
+    /** Frames between two desync checks; both devices pick the same value (same game state size). */
+    @Volatile private var hashInterval = HASH_INTERVAL
+
+    /** Bumped whenever the game restarts from a sent state: late checksums of before are dropped. */
+    @Volatile private var hashGeneration = 0
+
     private const val MSG_INPUT: Byte = 1
     private const val MSG_STATE: Byte = 2
     private const val MSG_READY: Byte = 3
@@ -105,7 +115,7 @@ object NetplaySession : FrameController {
     private val localInputs = HashMap<Int, Int>()
     private val remoteInputs = ConcurrentHashMap<Int, Int>()
     private val appliedMask = IntArray(2)
-    private val localHashes = HashMap<Int, Long>()
+    private val localHashes = ConcurrentHashMap<Int, Long>()
     private val remoteHashes = ConcurrentHashMap<Int, Long>()
 
     @Volatile private var pendingSendState = false
@@ -550,8 +560,13 @@ object NetplaySession : FrameController {
                         LibretroDroid.reset()
                     }
                     val state = LibretroDroid.serializeState()
-                    // Compressed: a PS1 state is ~4.5 MB raw, about 1 MB zipped.
-                    send(byteArrayOf(MSG_STATE) + zip(state))
+                    // Compressed: a PS1 state is ~4.5 MB raw, about 1 MB zipped. Zipping takes a
+                    // moment, so it runs on another thread (the game waits for player 2 anyway).
+                    val id = sessionId
+                    thread(name = "mplay-netplay-zip") {
+                        val packed = byteArrayOf(MSG_STATE) + zip(state)
+                        if (id == sessionId) send(packed)
+                    }
                     resetInputs()
                 }
                 if (!peerReady) return false
@@ -594,7 +609,7 @@ object NetplaySession : FrameController {
         applyMask(myPort, local)
         applyMask(1 - myPort, remote)
 
-        if (frame > 0 && frame % HASH_INTERVAL == 0 && !checkHash()) {
+        if (frame > 0 && frame % hashInterval == 0 && !checkHash()) {
             // Host found a difference: send the game state again before running this frame.
             releaseAll()
             return false
@@ -662,6 +677,7 @@ object NetplaySession : FrameController {
     }
 
     private fun resetInputs() {
+        hashGeneration++
         frame = 0
         lastSentFrame = -1
         localInputs.clear()
@@ -706,15 +722,29 @@ object NetplaySession : FrameController {
         java.util.zip.GZIPInputStream(data.inputStream()).use { it.readBytes() }
 
     private fun checkHash(): Boolean {
-        val crc = CRC32()
-        crc.update(LibretroDroid.serializeState())
-        val value = crc.value
-        localHashes[frame] = value
-        send(ByteBuffer.allocate(13).put(MSG_HASH).putInt(frame).putLong(value).array())
+        // Only the copy of the state is taken here (GL thread); the checksum, which takes
+        // a while for a 4.5 MB PS1 state on a TV box, is computed on another thread.
+        val state = LibretroDroid.serializeState()
+        val wanted = if (state.size > BIG_STATE_BYTES) HASH_INTERVAL_BIG else HASH_INTERVAL
+        if (wanted != hashInterval) {
+            hashInterval = wanted
+            localHashes.clear()
+            remoteHashes.clear()
+        }
+        val checkpoint = frame
+        val id = sessionId
+        val generation = hashGeneration
+        thread(name = "mplay-netplay-hash") {
+            val crc = CRC32()
+            crc.update(state)
+            if (id != sessionId || generation != hashGeneration) return@thread
+            localHashes[checkpoint] = crc.value
+            send(ByteBuffer.allocate(13).put(MSG_HASH).putInt(checkpoint).putLong(crc.value).array())
+        }
         // Compare with the previous checkpoint (the other side has sent it by now).
         // Only the host compares; it fixes a difference by sending its state again.
         if (player != 1) return true
-        val previous = frame - HASH_INTERVAL
+        val previous = frame - hashInterval
         val mine = localHashes.remove(previous) ?: return true
         val theirs = remoteHashes.remove(previous) ?: return true
         if (mine == theirs) return true
