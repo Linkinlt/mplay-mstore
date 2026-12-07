@@ -87,6 +87,13 @@
             android:defaultValue="low"
             app:iconSpaceReserved="false" />
 
+        <SwitchPreference
+            android:key="mplay_auto_room"
+            android:title="Tự mở phòng online khi chơi"
+            android:summary="Người khác xin vào, bạn được hỏi. Đồng ý thì cả 2 chơi lại từ đầu."
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"/>
+
         <ListPreference
             android:key="mplay_nes_pad_ab"
             android:title="Tay ảo NES (kiểu tay PS1)"

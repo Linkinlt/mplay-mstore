@@ -372,13 +372,16 @@ class TVHomeFragment : Fragment() {
     /** Recent / favourite game: continue, start again, or open an online room with it. */
     private fun askHowToPlay(game: Game) {
         val options = mutableListOf<Pair<String, () -> Unit>>()
+        val autoRoom =
+            NetplayPending.autoRoomEnabled(requireContext()) &&
+                game.systemId in mplay.mstore.app.shared.netplay.NetplayActivity.SUPPORTED_SYSTEMS
         if (game.lastPlayedAt != null) {
-            options += "▶  Chơi tiếp (offline)" to { gameInteractor.onGameContinue(game) }
-            options += "⟲  Chơi lại từ đầu (offline)" to { gameInteractor.onGameRestart(game) }
+            options += "▶  Chơi tiếp" to { gameInteractor.onGameContinue(game) }
+            options += "⟲  Chơi lại từ đầu" to { gameInteractor.onGameRestart(game) }
         } else {
-            options += "▶  Chơi offline" to { gameInteractor.onGameRestart(game) }
+            options += "▶  Chơi" to { gameInteractor.onGameRestart(game) }
         }
-        if (game.systemId in mplay.mstore.app.shared.netplay.NetplayActivity.SUPPORTED_SYSTEMS) {
+        if (!autoRoom && game.systemId in mplay.mstore.app.shared.netplay.NetplayActivity.SUPPORTED_SYSTEMS) {
             options += "🎮  Chơi online (tạo phòng)" to { LobbyActivity.launchHost(requireContext(), game.id) }
         }
         android.app.AlertDialog.Builder(requireContext())
@@ -685,7 +688,9 @@ class TVHomeFragment : Fragment() {
                         .setPositiveButton("Đã hiểu", null)
                         .show()
                 } else {
-                    mplay.mstore.app.shared.minigame.MiniGameActivity.launch(requireContext(), path)
+                    // Like the emulator games: open a room right away, play the computer while waiting.
+                    val auto = mplay.mstore.app.shared.netplay.NetplayPending.autoRoomEnabled(requireContext())
+                    mplay.mstore.app.shared.minigame.MiniGameActivity.launch(requireContext(), if (auto) "$path?online=create" else path)
                 }
             }
             card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }

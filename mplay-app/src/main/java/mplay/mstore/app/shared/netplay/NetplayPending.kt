@@ -20,6 +20,38 @@ object NetplayPending {
 
     const val PLAYER_NAME_KEY = "mplay_player_name"
 
+    /** Setting: every game started (systems that play online) opens a room others can ask to join. */
+    const val AUTO_ROOM_KEY = "mplay_auto_room"
+
+    fun autoRoomEnabled(context: Context): Boolean =
+        SharedPreferencesHelper.getSharedPreferences(context).getBoolean(AUTO_ROOM_KEY, true)
+
+    /**
+     * Called for every game started from the library: the player plays alone as usual, and the
+     * game is also an open room. Someone asking to join is asked about first (knock), and on yes
+     * both start the game from the beginning. Does nothing when the lobby already asked for a room.
+     */
+    fun autoHost(
+        context: Context,
+        gameFile: String,
+        gameName: String,
+        system: String,
+    ) {
+        if (!autoRoomEnabled(context) || system !in NetplayActivity.SUPPORTED_SYSTEMS) return
+        val prefs = SharedPreferencesHelper.getSharedPreferences(context)
+        val existing = prefs.getString(KEY, null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+        if (existing != null && !existing.optBoolean("auto") &&
+            System.currentTimeMillis() - existing.optLong("time") <= MAX_AGE_MS
+        ) {
+            return
+        }
+        save(
+            context,
+            JSONObject().put("op", "host").put("server", serverAddress(prefs)).put("game", gameFile)
+                .put("gameName", gameName).put("system", system).put("password", "").put("auto", true),
+        )
+    }
+
     fun playerName(prefs: android.content.SharedPreferences): String =
         prefs.getString(PLAYER_NAME_KEY, null)?.trim()?.takeIf { it.isNotEmpty() }
             ?: (android.os.Build.MODEL ?: "Người chơi")
@@ -85,6 +117,7 @@ object NetplayPending {
     ): Boolean {
         val raw = SharedPreferencesHelper.getSharedPreferences(context).getString(KEY, null) ?: return false
         val json = runCatching { JSONObject(raw) }.getOrNull() ?: return false
+        if (json.optBoolean("auto")) return false // auto room: continue / restart as the player chose
         return json.optString("game") == gameFile && System.currentTimeMillis() - json.optLong("time") <= MAX_AGE_MS
     }
 
@@ -111,6 +144,7 @@ object NetplayPending {
                     json.optString("system"),
                     json.optString("password"),
                     name,
+                    quiet = json.optBoolean("auto"),
                 )
             "join" -> NetplaySession.join(server, json.optString("room"), gameFile, json.optString("password"), name)
         }

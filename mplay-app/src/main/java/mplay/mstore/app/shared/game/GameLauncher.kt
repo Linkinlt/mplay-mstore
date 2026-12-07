@@ -27,6 +27,14 @@ class GameLauncher(
             return false
         }
 
+        // Mplay: every game is also an open room (others ask, the player decides).
+        mplay.mstore.app.shared.netplay.NetplayPending.autoHost(
+            activity.applicationContext,
+            game.fileName,
+            game.title,
+            game.systemId,
+        )
+
         GlobalScope.launch {
             val system = GameSystem.findById(game.systemId)
             val coreConfig = coresSelection.getCoreConfigForSystem(system)

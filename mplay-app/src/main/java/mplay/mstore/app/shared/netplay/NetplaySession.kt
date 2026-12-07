@@ -150,8 +150,10 @@ object NetplaySession : FrameController {
         system: String = "",
         password: String = "",
         playerName: String = android.os.Build.MODEL ?: "",
+        quiet: Boolean = false,
     ) = start(
         server,
+        quiet,
         JSONObject().put("op", "create").put("game", gameId).put("game_name", gameName)
             .put("system", system).put("password", password).put("name", playerName),
     )
@@ -165,6 +167,7 @@ object NetplaySession : FrameController {
         playerName: String = android.os.Build.MODEL ?: "",
     ) = start(
         server,
+        false,
         JSONObject().put("op", "join").put("room", room).put("game", gameId).put("password", password)
             .put("name", playerName),
     )
@@ -207,14 +210,19 @@ object NetplaySession : FrameController {
         val playing: Boolean,
     )
 
+    /** Room opened by itself (every game is a room): no message if the server can't be reached. */
+    @Volatile private var quietRoom = false
+
     private fun start(
         server: String,
+        quiet: Boolean,
         hello: JSONObject,
     ) {
         stop()
+        quietRoom = quiet
         val id = ++sessionId
         resetFrameState()
-        statusFlow.value = Status(Phase.CONNECTING, message = "Đang kết nối máy chủ…")
+        statusFlow.value = Status(Phase.CONNECTING, message = if (quiet) "" else "Đang kết nối máy chủ…")
         thread(name = "mplay-netplay-reader") { runConnection(id, server, hello) }
     }
 
@@ -285,6 +293,11 @@ object NetplaySession : FrameController {
         runCatching { socket?.close() }
         socket = null
         outgoing.clear()
+        if (quietRoom && statusFlow.value.phase == Phase.CONNECTING) {
+            // Offline / server down: just play alone, nothing to tell.
+            statusFlow.value = Status()
+            return
+        }
         statusFlow.value = statusFlow.value.copy(phase = Phase.ENDED, message = message)
         val shown = statusFlow.value
         thread(name = "mplay-netplay-hide") {

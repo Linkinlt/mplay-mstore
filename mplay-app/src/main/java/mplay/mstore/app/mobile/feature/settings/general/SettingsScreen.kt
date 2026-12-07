@@ -163,6 +163,11 @@ private fun InputSettings(navController: NavController) {
             title = { Text(text = "Tay ảo NES (kiểu tay PS1)") },
             items = listOf("O = A, X = B (Auto A trên, Auto B trái)", "O = B, X = A (Auto B trên, Auto A trái)"),
         )
+        MplaySettingsSwitch(
+            state = booleanPreferenceState("mplay_auto_room", true),
+            title = { Text(text = "Tự mở phòng online khi chơi") },
+            subtitle = { Text(text = "Người khác xin vào, bạn được hỏi. Đồng ý thì cả 2 chơi lại từ đầu.") },
+        )
         MplaySettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_gamepad_settings)) },
             subtitle = {
