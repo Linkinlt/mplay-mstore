@@ -501,6 +501,53 @@ class LobbyActivity : AppCompatActivity() {
         val recent = games.filter { it.lastPlayedAt > 0 }.sortedByDescending { it.lastPlayedAt }.take(8)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         var firstRecent: android.view.View? = null
+        if (onPickGame != null) {
+            // Tips for a smooth online game.
+            content.addView(
+                TextView(this).apply {
+                    text =
+                        "📶 Mạng của cả 2 người cần ổn định (nên dùng Wi‑Fi 5GHz hoặc dây mạng).\n" +
+                        "🎮 Tay cầm nên cắm dây hoặc dùng loại có cục thu 2.4G. Tay Bluetooth có thể " +
+                        "làm mạng chậm, giật hoặc trễ nút."
+                    setTextColor(Color.parseColor("#FFD23F"))
+                    textSize = 13f
+                    setPadding(dp(16f), dp(8f), dp(16f), dp(4f))
+                },
+            )
+            // Mplay's own remote-control games can be played online too.
+            content.addView(sectionLabel("Game cho điều khiển"))
+            val miniRow =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(dp(8f), 0, dp(8f), dp(4f))
+                }
+            val chess =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    isFocusable = true
+                    isClickable = true
+                    background = focusBackground()
+                    setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
+                    setOnClickListener {
+                        dialog?.dismiss()
+                        mplay.mstore.app.shared.minigame.MiniGameActivity.launch(
+                            this@LobbyActivity,
+                            mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH + "?online=create",
+                        )
+                    }
+                }
+            chess.addView(
+                android.widget.ImageView(this).apply {
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    setImageResource(mplay.mstore.R.drawable.game_cotuong)
+                },
+                LinearLayout.LayoutParams(dp(142f), dp(80f)),
+            )
+            miniRow.addView(chess)
+            content.addView(miniRow)
+            firstRecent = chess
+        }
         if (onPickGame != null && recent.isNotEmpty()) {
             content.addView(sectionLabel("Game vừa chơi"))
             val row =
@@ -508,6 +555,7 @@ class LobbyActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(dp(8f), 0, dp(8f), dp(4f))
                 }
+            firstRecent = null
             recent.forEach { game ->
                 val item =
                     LinearLayout(this).apply {
@@ -556,7 +604,16 @@ class LobbyActivity : AppCompatActivity() {
         content.addView(grid)
         dialog =
             AlertDialog.Builder(this)
-                .setTitle(if (firstRecent != null) "Tạo phòng: chọn game" else "Bước 1: Chọn hệ máy")
+                .setCustomTitle(
+                    TextView(this).apply {
+                        text = if (onPickGame != null) "CHỌN GAME" else "Bước 1: Chọn hệ máy"
+                        setTextColor(Color.WHITE)
+                        textSize = if (onPickGame != null) 26f else 20f
+                        typeface = Typeface.DEFAULT_BOLD
+                        setPadding(dp(20f), dp(16f), dp(20f), dp(4f))
+                        setBackgroundColor(Color.parseColor("#17132A"))
+                    },
+                )
                 .setView(
                     ScrollView(this).apply {
                         setBackgroundColor(Color.parseColor("#17132A"))

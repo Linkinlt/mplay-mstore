@@ -425,7 +425,12 @@
       if (net.ws && net.ws.readyState <= 1) return;
       $("onlineInfo").textContent = "Đang kết nối máy chủ…";
       try { net.ws = new WebSocket(net.url()); } catch (e) { $("onlineInfo").textContent = "Không kết nối được máy chủ."; return; }
-      net.ws.onopen = function () { $("onlineInfo").textContent = "Xin chào " + playerName + "!"; net.send({ op: "list" }); };
+      net.ws.onopen = function () {
+        $("onlineInfo").textContent = "Xin chào " + playerName + "!";
+        net.send({ op: "list" });
+        var q = net.queue; net.queue = [];
+        q.forEach(function (o) { net.send(o); });
+      };
       net.ws.onclose = function () {
         if (mode === "online" && current === "game" && !over) dialog("Mất kết nối", "Không còn kết nối tới máy chủ.", [["☰ Menu", quitToMenu]]);
         $("onlineInfo").textContent = "Mất kết nối máy chủ. Bấm Làm mới để thử lại.";
@@ -433,12 +438,33 @@
       };
       net.ws.onmessage = function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } net.on(d); };
     },
-    send: function (o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); },
+    waitingDialog: function () {
+      dialog("Phòng " + net.room, "Đang chờ người vào chơi… Có người xin vào, bạn sẽ được hỏi.", [
+        ["Huỷ phòng", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }],
+      ]);
+    },
+    queue: [],
+    send: function (o) {
+      if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o));
+      else if (o.op === "create" || o.op === "join") net.queue.push(o);
+    },
     on: function (d) {
       if (d.op === "rooms") renderRooms(d.rooms || []);
       else if (d.op === "created") {
         net.room = d.room;
-        dialog("Phòng " + d.room, "Đang chờ người vào chơi…", [["Huỷ phòng", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }]]);
+        net.waitingDialog();
+      } else if (d.op === "knock") {
+        // Someone asks to join my room: I decide.
+        dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi cùng bạn.", [
+          ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
+          ["Không", function () { net.send({ op: "knock_reply", accept: false }); net.waitingDialog(); }],
+        ]);
+      } else if (d.op === "knock_cancel") {
+        net.waitingDialog();
+      } else if (d.op === "waiting") {
+        dialog("Đang xin vào phòng " + d.room, "Chờ " + (d.host || "chủ phòng") + " đồng ý…", [
+          ["Huỷ", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }],
+        ]);
       } else if (d.op === "start") {
         net.peer = d.peer || "Đối thủ";
         closeDialog();
@@ -565,6 +591,10 @@
   window.addEventListener("resize", function () { resize(); draw(); });
   updateLabels();
   focusFirst();
+  // Opened from "Tạo phòng" in the Mplay lobby: go straight to a new online room.
+  if (params.get("online") === "create") {
+    show("online"); net.connect(); net.send({ op: "create", name: playerName });
+  }
 })();
 </script>
 </body>

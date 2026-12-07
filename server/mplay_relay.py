@@ -442,7 +442,38 @@ def ws_send(writer, obj):
         pass
 
 
+def xq_knock_answer(code, guest_conn, accept, timed_out):
+    """The host said yes / no (or nobody answered in time) to the player asking to join."""
+    room = xq_rooms.get(code)
+    if not room or not room.get("knock") or room["knock"]["conn"] is not guest_conn:
+        return
+    knock = room.pop("knock")
+    guest_conn["knocking"] = None
+    writer, name = knock["writer"], knock["name"]
+    if not accept:
+        ws_send(writer, {"op": "error", "msg": "Chủ phòng chưa đồng ý cho vào."})
+        if timed_out:
+            ws_send(room["players"][1], {"op": "knock_cancel"})
+        return
+    room["players"][2] = writer
+    room["names"][2] = name
+    room["conns"][2] = guest_conn
+    guest_conn["room"], guest_conn["slot"] = code, 2
+    ws_send(room["players"][1], {"op": "start", "color": "r", "peer": name, "room": code})
+    ws_send(writer, {"op": "start", "color": "b", "peer": room["names"][1], "room": code})
+
+
+def xq_cancel_knock(conn):
+    code = conn.get("knocking")
+    conn["knocking"] = None
+    room = xq_rooms.get(code) if code else None
+    if room and room.get("knock") and room["knock"]["conn"] is conn:
+        room.pop("knock", None)
+        ws_send(room["players"][1], {"op": "knock_cancel"})
+
+
 def xq_leave(conn):
+    xq_cancel_knock(conn)
     code, slot = conn.get("room"), conn.get("slot")
     conn["room"] = None
     room = xq_rooms.get(code)
@@ -450,6 +481,10 @@ def xq_leave(conn):
         return
     other = room["players"].get(3 - slot)
     xq_rooms.pop(code, None)
+    knock = room.get("knock")
+    if knock:
+        knock["conn"]["knocking"] = None
+        ws_send(knock["writer"], {"op": "error", "msg": "Chủ phòng đã đóng phòng."})
     if other is not None:
         ws_send(other, {"op": "peer_left"})
         other_conn = room["conns"].get(3 - slot)
@@ -458,7 +493,7 @@ def xq_leave(conn):
 
 
 async def ws_handle(reader, writer):
-    conn = {"room": None, "slot": 0}
+    conn = {"room": None, "slot": 0, "knocking": None}
     game = "cotuong"
     try:
         request = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 15)
@@ -520,19 +555,26 @@ async def ws_handle(reader, writer):
                 ws_send(writer, {"op": "created", "room": code})
                 log.info("%s room %s created by %s", game, code, name)
             elif op == "join":
+                # Ask the host first, like the emulator rooms: only 2 players per room.
                 code = str(msg.get("room") or "")
                 room = xq_rooms.get(code)
                 if not room or room["game"] != game or 2 in room["players"]:
                     ws_send(writer, {"op": "error", "msg": "Phòng không còn hoặc đã đủ người."})
                     continue
+                if room.get("knock"):
+                    ws_send(writer, {"op": "error", "msg": "Đang có người khác xin vào phòng này, thử lại sau."})
+                    continue
                 xq_leave(conn)
                 name = str(msg.get("name") or "Người chơi")[:20]
-                room["players"][2] = writer
-                room["names"][2] = name
-                room["conns"][2] = conn
-                conn["room"], conn["slot"] = code, 2
-                ws_send(room["players"][1], {"op": "start", "color": "r", "peer": name, "room": code})
-                ws_send(writer, {"op": "start", "color": "b", "peer": room["names"][1], "room": code})
+                room["knock"] = {"writer": writer, "conn": conn, "name": name}
+                conn["knocking"] = code
+                ws_send(room["players"][1], {"op": "knock", "name": name})
+                ws_send(writer, {"op": "waiting", "room": code, "host": room["names"][1]})
+                asyncio.get_running_loop().call_later(KNOCK_TIMEOUT, xq_knock_answer, code, conn, False, True)
+            elif op == "knock_reply":
+                room = xq_rooms.get(conn.get("room"))
+                if room and conn.get("slot") == 1 and room.get("knock"):
+                    xq_knock_answer(conn["room"], room["knock"]["conn"], bool(msg.get("accept")), False)
             elif op == "leave":
                 xq_leave(conn)
             elif op in ("move", "rematch", "resign", "chat"):
