@@ -51,6 +51,17 @@ class GameInteractor(
             .show()
     }
 
+    /** Mplay: continue from the last auto save, without asking. */
+    fun onGameContinue(game: Game) {
+        if (!ensureNotBusy()) {
+            return
+        }
+        if (!ensureNotificationsPermissionAvailable()) {
+            return
+        }
+        gameLauncher.launchGameAsync(activity.activity(), game, game.lastPlayedAt != null, useLeanback)
+    }
+
     fun onGameRestart(game: Game) {
         if (!ensureNotBusy()) {
             return

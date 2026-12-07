@@ -123,6 +123,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         baseGameScreenViewModel = viewModel
 
         lifecycle.addObserver(baseGameScreenViewModel)
+        watchJoinRequests()
 
         setContent {
             AppTheme {
@@ -342,6 +343,40 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         }
         finish()
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+    }
+
+    private var knockDialog: android.app.AlertDialog? = null
+
+    /**
+     * Mplay online: while the host plays alone in an open room and someone asks to join, the
+     * game pauses and the host chooses. "Cho vào" restarts the game from the beginning for both.
+     */
+    private fun watchJoinRequests() {
+        lifecycleScope.launch {
+            NetplaySession.status.collect { status ->
+                val name = status.knockName
+                if (name == null) {
+                    knockDialog?.dismiss()
+                    knockDialog = null
+                } else if (knockDialog == null) {
+                    knockDialog =
+                        android.app.AlertDialog.Builder(this@BaseGameActivity)
+                            .setTitle("🎮 Có người muốn vào phòng")
+                            .setMessage("$name muốn vào chơi cùng bạn.\n\nCho vào thì cả hai máy chơi lại từ đầu game.")
+                            .setCancelable(false)
+                            .setPositiveButton("Cho vào") { _, _ ->
+                                knockDialog = null
+                                NetplaySession.answerKnock(true)
+                            }
+                            .setNegativeButton("Không") { _, _ ->
+                                knockDialog = null
+                                NetplaySession.answerKnock(false)
+                            }
+                            .show()
+                    knockDialog?.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.requestFocus()
+                }
+            }
+        }
     }
 
     open fun onFinishTriggered() {

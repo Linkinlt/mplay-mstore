@@ -180,7 +180,7 @@ class TVHomeFragment : Fragment() {
         content.addView(favoriteSection)
 
         systemList = horizontalList(context, systemAdapter)
-        systemSection = section(context, "Hệ máy", systemList)
+        systemSection = section(context, "🕹 Chơi offline", systemList)
         content.addView(systemSection)
 
         emptyText =
@@ -367,6 +367,25 @@ class TVHomeFragment : Fragment() {
             .show()
     }
 
+    /** Recent / favourite game: continue, start again, or open an online room with it. */
+    private fun askHowToPlay(game: Game) {
+        val options = mutableListOf<Pair<String, () -> Unit>>()
+        if (game.lastPlayedAt != null) {
+            options += "▶  Chơi tiếp (offline)" to { gameInteractor.onGameContinue(game) }
+            options += "⟲  Chơi lại từ đầu (offline)" to { gameInteractor.onGameRestart(game) }
+        } else {
+            options += "▶  Chơi offline" to { gameInteractor.onGameRestart(game) }
+        }
+        if (game.systemId in mplay.mstore.app.shared.netplay.NetplayActivity.SUPPORTED_SYSTEMS) {
+            options += "🎮  Chơi online (tạo phòng)" to { LobbyActivity.launchHost(requireContext(), game.id) }
+        }
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle(game.title)
+            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
+            .setNegativeButton("Huỷ", null)
+            .show()
+    }
+
     /** One tiny request to the Mplay server; shows the rooms still waiting for a player. */
     private suspend fun refreshRooms() {
         val appContext = requireContext().applicationContext
@@ -444,7 +463,7 @@ class TVHomeFragment : Fragment() {
         tabsRow.addView(tab(context, "🔍", ::openSearch))
         tabsRow.addView(tab(context, "Chơi online") { jumpTo(roomSection, roomList) })
         tabsRow.addView(tab(context, "Gần đây") { jumpTo(recentSection, recentList) })
-        tabsRow.addView(tab(context, "Hệ máy") { jumpTo(systemSection, systemList) })
+        tabsRow.addView(tab(context, "Chơi offline") { jumpTo(systemSection, systemList) })
         tabsRow.addView(tab(context, "Tải game") { WebGamesActivity.launch(requireContext()) })
         tabsRow.addView(tab(context, "Cài đặt") { jumpTo(settingSection, settingList) })
         // The tab bar scrolls sideways when the screen is narrow (phones held upright).
@@ -679,7 +698,7 @@ class TVHomeFragment : Fragment() {
             val holder = Holder(card, image, placeholder, title, chip)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
-                    gameInteractor.onGamePlay(getItem(it))
+                    askHowToPlay(getItem(it))
                 }
             }
             card.onFocusChangeListener =

@@ -61,6 +61,8 @@ object NetplaySession : FrameController {
         val message: String = "",
         val desync: Boolean = false,
         val peerName: String = "",
+        /** Name of a player asking to join (host only): the game is paused until answered. */
+        val knockName: String? = null,
     ) {
         val isActive get() = phase != Phase.IDLE && phase != Phase.ENDED
     }
@@ -205,6 +207,21 @@ object NetplaySession : FrameController {
         thread(name = "mplay-netplay-reader") { runConnection(id, server, hello) }
     }
 
+    /** Host's answer to [Status.knockName]: yes = both start the game from the beginning. */
+    fun answerKnock(accept: Boolean) {
+        val status = statusFlow.value
+        if (status.knockName == null) return
+        send(JSONObject().put("op", "knock_reply").put("accept", accept).toString().toByteArray())
+        statusFlow.value =
+            status.copy(
+                knockName = null,
+                message = if (accept) "Đang cho người chơi 2 vào…" else status.message,
+            )
+        if (!accept && status.phase == Phase.WAITING_PLAYER) FrameHooks.controller = null // play on alone
+    }
+
+    @Volatile private var resetBeforeSending = false
+
     fun stop() {
         sessionId++
         FrameHooks.controller = null
@@ -281,6 +298,9 @@ object NetplaySession : FrameController {
             startPinger(id)
 
             send(hello.toString().toByteArray())
+            if (hello.optString("op") == "join") {
+                statusFlow.value = statusFlow.value.copy(message = "Đang xin vào phòng · chờ chủ phòng đồng ý…")
+            }
 
             val reply = JSONObject(String(readMessage(input)))
             if (!reply.optBoolean("ok")) {
@@ -369,6 +389,8 @@ object NetplaySession : FrameController {
         when (message.optString("op")) {
             "start" -> {
                 resetFrameState()
+                // Host: the game starts again from the power-on screen for both players.
+                if (player == 1) resetBeforeSending = true
                 statusFlow.value = statusFlow.value.copy(peerName = message.optString("peer"))
                 if (player == 1) {
                     statusFlow.value = statusFlow.value.copy(phase = Phase.SYNCING, message = "Người chơi 2 đã vào, đang đồng bộ…")
@@ -382,6 +404,16 @@ object NetplaySession : FrameController {
                 FrameHooks.controller = this
             }
             "bye" -> end(id, "Người chơi kia đã thoát · bạn chơi tiếp một mình")
+            "knock_cancel" -> {
+                // The player who asked gave up / the server stopped waiting: play on alone.
+                statusFlow.value = statusFlow.value.copy(knockName = null)
+                if (statusFlow.value.phase == Phase.WAITING_PLAYER) FrameHooks.controller = null
+            }
+            "knock" -> {
+                // Someone wants to join while the host plays alone: pause and ask.
+                statusFlow.value = statusFlow.value.copy(knockName = message.optString("name").ifBlank { "Một người chơi" })
+                FrameHooks.controller = this
+            }
         }
     }
 
@@ -463,6 +495,10 @@ object NetplaySession : FrameController {
                 if (pendingSendState) {
                     pendingSendState = false
                     peerReady = false
+                    if (resetBeforeSending) {
+                        resetBeforeSending = false
+                        LibretroDroid.reset()
+                    }
                     val state = LibretroDroid.serializeState()
                     // Compressed: a PS1 state is ~4.5 MB raw, about 1 MB zipped.
                     send(byteArrayOf(MSG_STATE) + zip(state))

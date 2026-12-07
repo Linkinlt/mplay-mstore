@@ -57,6 +57,7 @@ class Room:
         self.created = time.time()
         self.players = {}  # 1 / 2 -> writer
         self.ready = asyncio.Event()
+        self.knock = None  # future: the host's yes / no for the player asking to join
 
 
 rooms: dict[str, Room] = {}
@@ -70,6 +71,7 @@ def new_code():
     raise RuntimeError("no free room code")
 
 
+KNOCK_TIMEOUT = 40  # how long a player asking to join waits for the host's answer
 PEER_TIMEOUT = 15  # players ping every second; this much silence means the device is gone
 
 
@@ -195,8 +197,16 @@ async def wait_for_guest(reader, room):
                 raise asyncio.TimeoutError
             done, _ = await asyncio.wait({pending_read, ready_task}, timeout=left, return_when=asyncio.FIRST_COMPLETED)
             if pending_read in done:
-                pending_read.result()  # raises when the host left; otherwise a ping, dropped
+                payload = pending_read.result()  # raises when the host left
                 pending_read = None
+                # The host's answer to "someone wants to join"; everything else (pings) is dropped.
+                if payload[:1] == b"{" and room.knock is not None and not room.knock.done():
+                    try:
+                        reply = json.loads(payload)
+                    except ValueError:
+                        reply = {}
+                    if reply.get("op") == "knock_reply":
+                        room.knock.set_result(bool(reply.get("accept")))
         return pending_read
     except BaseException:
         if pending_read is not None:
@@ -258,10 +268,44 @@ async def handle(reader, writer):
                 write_json(writer, {"ok": False, "error": "Hai máy đang mở hai game khác nhau"})
                 await writer.drain()
                 return
+            # Ask the host first (the host may be playing alone): wait for yes / no.
+            if candidate.knock is not None and not candidate.knock.done():
+                write_json(writer, {"ok": False, "error": "Đang có người khác xin vào phòng này, thử lại sau ít giây"})
+                await writer.drain()
+                return
+            guest_name = str(hello.get("name", ""))[:40]
+            candidate.knock = asyncio.get_running_loop().create_future()
+            host_writer = candidate.players.get(1)
+            if host_writer is None:
+                write_json(writer, {"ok": False, "error": "Không tìm thấy phòng hoặc phòng đã đủ người"})
+                await writer.drain()
+                return
+            write_json(host_writer, {"op": "knock", "name": guest_name})
+            await host_writer.drain()
+            answered = True
+            try:
+                accepted = await asyncio.wait_for(asyncio.shield(candidate.knock), KNOCK_TIMEOUT)
+            except asyncio.TimeoutError:
+                accepted = False
+                answered = False
+            finally:
+                if not candidate.knock.done():
+                    candidate.knock.cancel()
+            if not answered and candidate.players.get(1) is host_writer:
+                # Tell the host to close the question and play on.
+                try:
+                    write_json(host_writer, {"op": "knock_cancel"})
+                    await host_writer.drain()
+                except Exception:
+                    pass
+            if not accepted or candidate.code not in rooms or 2 in candidate.players:
+                write_json(writer, {"ok": False, "error": "Chủ phòng chưa đồng ý cho vào (hoặc không trả lời)"})
+                await writer.drain()
+                return
             room = candidate
             player = 2
             room.players[2] = writer
-            room.guest_name = str(hello.get("name", ""))[:40]
+            room.guest_name = guest_name
             write_json(writer, {"ok": True, "room": room.code, "player": 2, "game": room.game})
             await writer.drain()
             log.info("%s joined room %s", peer, room.code)
@@ -286,6 +330,8 @@ async def handle(reader, writer):
         log.exception("client error")
     finally:
         if room is not None:
+            if player == 1 and room.knock is not None and not room.knock.done():
+                room.knock.set_result(False)
             room.players.pop(player, None)
             # Tell the other player the match is over, then close the room.
             for w in list(room.players.values()):

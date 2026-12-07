@@ -157,6 +157,7 @@ class LobbyActivity : AppCompatActivity() {
         } else {
             intent.getStringExtra(EXTRA_JOIN_ROOM)?.let { joinByCode(it) }
             if (intent.getBooleanExtra(EXTRA_CREATE_ROOM, false)) createRoom()
+            intent.getIntExtra(EXTRA_CREATE_GAME_ID, -1).takeIf { it >= 0 }?.let { hostGameNow(it) }
         }
 
         // Refresh the room list every few seconds while the screen is open.
@@ -585,15 +586,23 @@ class LobbyActivity : AppCompatActivity() {
             if (usable <= 0) return@post
             val margin = dp(12f)
             val columns = (usable / (minCell + margin)).coerceIn(1, maxOf(1, maxColumns))
-            if (columns != grid.columnCount) grid.columnCount = columns
-            if (resizeChildren) {
-                val width = usable / columns - margin
+            val width = usable / columns - margin
+            runCatching {
+                // GridLayout remembers each tile's column after a layout: give every tile fresh
+                // parameters first, otherwise fewer columns crash ("column indices exceed").
                 for (i in 0 until grid.childCount) {
                     val child = grid.getChildAt(i)
-                    child.layoutParams = child.layoutParams.apply { this.width = width }
+                    val old = child.layoutParams as android.widget.GridLayout.LayoutParams
+                    child.layoutParams =
+                        android.widget.GridLayout.LayoutParams().apply {
+                            this.width = if (resizeChildren) width else old.width
+                            height = old.height
+                            setMargins(old.leftMargin, old.topMargin, old.rightMargin, old.bottomMargin)
+                        }
                 }
+                grid.columnCount = columns
+                grid.requestLayout()
             }
-            grid.requestLayout()
         }
     }
 
@@ -767,6 +776,22 @@ class LobbyActivity : AppCompatActivity() {
         }
     }
 
+    /** Opens a room right away with game [gameId] (no password). */
+    private fun hostGameNow(gameId: Int) {
+        val address = server()
+        lifecycleScope.launch {
+            val game = withContext(Dispatchers.IO) { localGames(NetplayActivity.SUPPORTED_SYSTEMS).firstOrNull { it.id == gameId } }
+            if (game == null) {
+                Toast.makeText(this@LobbyActivity, "Game này chưa chơi online được", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            rememberGame(game)
+            NetplayPending.saveHost(this@LobbyActivity, address, game.fileName, game.title, game.systemId, "")
+            Toast.makeText(this@LobbyActivity, "Đang mở game, phòng sẽ được tạo…", Toast.LENGTH_LONG).show()
+            launchGame(game)
+        }
+    }
+
     private fun askPasswordAndHost(
         address: String,
         game: LocalGame,
@@ -885,6 +910,17 @@ class LobbyActivity : AppCompatActivity() {
 
         const val EXTRA_JOIN_ROOM = "mplay_join_room"
         const val EXTRA_CREATE_ROOM = "mplay_create_room"
+        const val EXTRA_CREATE_GAME_ID = "mplay_create_game_id"
+
+        /** Creates a room with this game right away (home screen "Chơi online"). */
+        fun launchHost(
+            context: Context,
+            gameId: Int,
+        ) {
+            val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_CREATE_GAME_ID, gameId)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
 
         /** Opens the lobby straight on "Tạo phòng" (used by the TV home). */
         fun launchCreate(context: Context) {
