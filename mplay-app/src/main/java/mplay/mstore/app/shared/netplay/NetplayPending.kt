@@ -101,6 +101,7 @@ object NetplayPending {
         if (json.optString("game") != gameFile) return
         val server = json.optString("server")
         val name = playerName(prefs)
+        NetplaySession.keepWifiAwake(context)
         when (json.optString("op")) {
             "host" ->
                 NetplaySession.host(

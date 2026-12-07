@@ -1,5 +1,6 @@
 package mplay.mstore.app.shared.netplay
 
+import android.content.Context
 import android.view.KeyEvent
 import com.swordfish.libretrodroid.FrameController
 import com.swordfish.libretrodroid.FrameHooks
@@ -222,7 +223,38 @@ object NetplaySession : FrameController {
 
     @Volatile private var resetBeforeSending = false
 
+    // --- Wi-Fi: keep the radio awake while playing online ----------------------------------
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
+    /**
+     * Phones and TV boxes put Wi-Fi to sleep between packets to save power, which makes the
+     * ping jump (20 ms -> 150 ms). A low-latency Wi-Fi lock keeps it awake during online play.
+     */
+    fun keepWifiAwake(context: Context) {
+        runCatching {
+            if (wifiLock?.isHeld == true) return
+            val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            val mode =
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                } else {
+                    @Suppress("DEPRECATION")
+                    android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                }
+            wifiLock = wifi.createWifiLock(mode, "mplay:online").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }
+    }
+
+    private fun releaseWifi() {
+        runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
+        wifiLock = null
+    }
+
     fun stop() {
+        releaseWifi()
         sessionId++
         FrameHooks.controller = null
         runCatching { socket?.close() }
@@ -236,6 +268,7 @@ object NetplaySession : FrameController {
         message: String,
     ) {
         if (id != sessionId) return
+        releaseWifi()
         sessionId++ // stop the writer / pinger threads of this session
         // The controller stays set: the next frame on the GL thread releases the other
         // player's buttons and hands the game back to this device.
