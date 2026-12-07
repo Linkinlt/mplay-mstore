@@ -69,6 +69,33 @@
             app:iconSpaceReserved="false"
             android:title="@string/settings_title_gamepad_settings"/>
 
+        <ListPreference
+            android:key="mplay_touch_mode"
+            android:title="Tay ảo trên màn hình (điện thoại)"
+            android:entries="@array/mplay_touch_mode_names"
+            app:entryValues="@array/mplay_touch_mode_values"
+            app:useSimpleSummaryProvider="true"
+            android:defaultValue="show"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="mplay_touch_landscape_pos"
+            android:title="Vị trí tay ảo khi xoay ngang"
+            android:entries="@array/mplay_touch_landscape_names"
+            app:entryValues="@array/mplay_touch_landscape_values"
+            app:useSimpleSummaryProvider="true"
+            android:defaultValue="low"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="mplay_nes_pad_ab"
+            android:title="Tay ảo NES (kiểu tay PS1)"
+            android:entries="@array/mplay_nes_ab_names"
+            app:entryValues="@array/mplay_nes_ab_values"
+            app:useSimpleSummaryProvider="true"
+            android:defaultValue="normal"
+            app:iconSpaceReserved="false" />
+
         <PreferenceCategory
             android:title="Cài nút từng máy"
             app:iconSpaceReserved="false">

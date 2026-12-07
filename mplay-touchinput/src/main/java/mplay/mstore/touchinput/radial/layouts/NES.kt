@@ -4,7 +4,6 @@ import android.view.KeyEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import mplay.mstore.touchinput.radial.controls.MplayControlButton
 import mplay.mstore.touchinput.radial.controls.MplayControlCross
 import mplay.mstore.touchinput.radial.controls.MplayControlFaceButtons
 import mplay.mstore.touchinput.radial.layouts.shared.ComposeTouchLayouts
@@ -35,11 +34,17 @@ fun PadKitScope.NESLeft(
     )
 }
 
+/**
+ * Mplay NES pad, laid out like a PS1 pad: O (right) = A, X (bottom) = B, and the Auto (turbo)
+ * buttons where the triangle (top = Auto A) and square (left = Auto B) are. A / B can be
+ * swapped in the settings ([NesPadOptions.swapAB]).
+ */
 @Composable
 fun PadKitScope.NESRight(
     modifier: Modifier = Modifier,
     settings: TouchControllerSettingsManager.Settings,
 ) {
+    val swap = NesPadOptions.swapAB
     BaseLayoutRight(
         settings = settings,
         modifier = modifier,
@@ -49,27 +54,20 @@ fun PadKitScope.NESRight(
                     persistentListOf(
                         Id.Key(KeyEvent.KEYCODE_BUTTON_A),
                         Id.Key(KeyEvent.KEYCODE_BUTTON_B),
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_Y),
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_X),
                     ),
                 idsForegrounds =
                     persistentMapOf<Id.Key, @Composable (State<Boolean>) -> Unit>(
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_A) to { MplayButtonForeground(pressed = it, label = "A") },
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_B) to { MplayButtonForeground(pressed = it, label = "B") },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_A) to { MplayButtonForeground(pressed = it, label = if (swap) "B" else "A") },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_B) to { MplayButtonForeground(pressed = it, label = if (swap) "A" else "B") },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_Y) to { MplayButtonForeground(pressed = it, label = if (swap) "TA" else "TB") },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_X) to { MplayButtonForeground(pressed = it, label = if (swap) "TB" else "TA") },
                     ),
             )
         },
         secondaryDials = {
             SecondaryButtonStart()
-            // Mplay: Auto (turbo) buttons above A / B, like the classic NES clone pads.
-            MplayControlButton(
-                modifier = Modifier.radialPosition(90f),
-                id = Id.Key(KeyEvent.KEYCODE_BUTTON_X),
-                label = "TA",
-            )
-            MplayControlButton(
-                modifier = Modifier.radialPosition(120f),
-                id = Id.Key(KeyEvent.KEYCODE_BUTTON_Y),
-                label = "TB",
-            )
             SecondaryButtonMenu(settings)
         },
     )

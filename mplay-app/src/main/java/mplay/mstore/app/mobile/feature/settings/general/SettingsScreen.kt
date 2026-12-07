@@ -143,6 +143,26 @@ private fun InputSettings(navController: NavController) {
             title = { Text(text = "Bàn phím ảo trên màn hình") },
             items = listOf("Luôn hiện", "Tự ẩn khi có tay cầm", "Luôn ẩn"),
         )
+        MplaySettingsList(
+            state =
+                indexPreferenceState(
+                    "mplay_touch_landscape_pos",
+                    "low",
+                    listOf("low", "middle"),
+                ),
+            title = { Text(text = "Vị trí tay ảo khi xoay ngang") },
+            items = listOf("Dưới thấp", "Giữa màn hình"),
+        )
+        MplaySettingsList(
+            state =
+                indexPreferenceState(
+                    "mplay_nes_pad_ab",
+                    "normal",
+                    listOf("normal", "swap"),
+                ),
+            title = { Text(text = "Tay ảo NES (kiểu tay PS1)") },
+            items = listOf("O = A, X = B (Auto A trên, Auto B trái)", "O = B, X = A (Auto B trên, Auto A trái)"),
+        )
         MplaySettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_gamepad_settings)) },
             subtitle = {

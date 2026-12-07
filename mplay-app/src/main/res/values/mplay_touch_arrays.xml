@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="mplay_touch_mode_names">
+        <item>Luôn hiện</item>
+        <item>Tự ẩn khi có tay cầm</item>
+        <item>Luôn ẩn</item>
+    </string-array>
+    <string-array name="mplay_touch_mode_values" translatable="false">
+        <item>show</item>
+        <item>auto</item>
+        <item>hide</item>
+    </string-array>
+    <string-array name="mplay_touch_landscape_names">
+        <item>Dưới thấp</item>
+        <item>Giữa màn hình</item>
+    </string-array>
+    <string-array name="mplay_touch_landscape_values" translatable="false">
+        <item>low</item>
+        <item>middle</item>
+    </string-array>
+    <string-array name="mplay_nes_ab_names">
+        <item>O = A, X = B (Auto A trên, Auto B trái)</item>
+        <item>O = B, X = A (Auto B trên, Auto A trái)</item>
+    </string-array>
+    <string-array name="mplay_nes_ab_values" translatable="false">
+        <item>normal</item>
+        <item>swap</item>
+    </string-array>
+</resources>

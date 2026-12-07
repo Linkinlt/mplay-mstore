@@ -16,11 +16,12 @@ object GameScreenLayout {
     fun buildConstraintSet(
         isLandscape: Boolean,
         allowTouchOverlay: Boolean,
+        padsAtBottom: Boolean = true,
     ): ConstraintSet {
         return when {
             !isLandscape -> buildConstraintSetPortrait()
             allowTouchOverlay -> buildConstraintSetLandscape()
-            else -> buildConstraintSetLandscapeNoOverlay()
+            else -> buildConstraintSetLandscapeNoOverlay(if (padsAtBottom) 1.0f else 0.5f)
         }
     }
 
@@ -120,7 +121,8 @@ object GameScreenLayout {
         }
     }
 
-    private fun buildConstraintSetLandscapeNoOverlay(): ConstraintSet {
+    /** [padsBias]: 1 = pads at the bottom of the screen (Mplay default), 0.5 = centred. */
+    private fun buildConstraintSetLandscapeNoOverlay(padsBias: Float): ConstraintSet {
         return ConstraintSet {
             val gameView = createRefFor(CONSTRAINTS_GAME_VIEW)
             val leftPad = createRefFor(CONSTRAINTS_LEFT_PAD)
@@ -133,6 +135,7 @@ object GameScreenLayout {
                 absoluteLeft.linkTo(parent.absoluteLeft)
                 top.linkTo(parent.top)
                 bottom.linkTo(parent.bottom)
+                verticalBias = padsBias
                 width = Dimension.wrapContent // Takes as much space as needed
             }
 
@@ -150,6 +153,7 @@ object GameScreenLayout {
                 absoluteRight.linkTo(parent.absoluteRight)
                 top.linkTo(parent.top)
                 bottom.linkTo(parent.bottom)
+                verticalBias = padsBias
                 width = Dimension.wrapContent // Takes as much space as needed
             }
 

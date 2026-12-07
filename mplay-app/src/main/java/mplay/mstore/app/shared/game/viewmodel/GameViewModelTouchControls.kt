@@ -111,6 +111,8 @@ class GameViewModelTouchControls(
      * is connected). Some phones report a built-in device as a gamepad, so "show" is the default.
      */
     fun isTouchControllerVisible(): Flow<Boolean> {
+        mplay.mstore.touchinput.radial.layouts.NesPadOptions.swapAB =
+            sharedPreferences.getString(NES_AB_KEY, "normal") == "swap"
         return when (sharedPreferences.getString(TOUCH_MODE_KEY, TOUCH_MODE_SHOW)) {
             TOUCH_MODE_HIDE -> kotlinx.coroutines.flow.flowOf(false)
             TOUCH_MODE_AUTO -> inputs.getEnabledInputDevices().map { it.isEmpty() }
@@ -180,9 +182,16 @@ class GameViewModelTouchControls(
         val action = if (event.pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
         // NES pad: the small "Auto A" / "Auto B" buttons above A and B fire them repeatedly.
         if (touchControlId.value == TouchControllerID.NES) {
+            // PS1-style NES pad: top = Auto A, left = Auto B (swapped with A / B if asked).
+            val swap = sharedPreferences.getString(NES_AB_KEY, "normal") == "swap"
+            mplay.mstore.touchinput.radial.layouts.NesPadOptions.swapAB = swap
+            val a = if (swap) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
+            val b = if (swap) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
             when (event.id) {
-                KeyEvent.KEYCODE_BUTTON_X -> return inputs.sendVirtualTurbo(action, event.id, KeyEvent.KEYCODE_BUTTON_A)
-                KeyEvent.KEYCODE_BUTTON_Y -> return inputs.sendVirtualTurbo(action, event.id, KeyEvent.KEYCODE_BUTTON_B)
+                KeyEvent.KEYCODE_BUTTON_X -> return inputs.sendVirtualTurbo(action, event.id, a)
+                KeyEvent.KEYCODE_BUTTON_Y -> return inputs.sendVirtualTurbo(action, event.id, b)
+                KeyEvent.KEYCODE_BUTTON_A -> return retroGameView.retroGameView?.sendKeyEvent(action, a) ?: Unit
+                KeyEvent.KEYCODE_BUTTON_B -> return retroGameView.retroGameView?.sendKeyEvent(action, b) ?: Unit
             }
         }
         retroGameView.retroGameView?.sendKeyEvent(action, event.id)
@@ -236,6 +245,8 @@ class GameViewModelTouchControls(
     companion object {
         const val MENU_LOADING_ANIMATION_MILLIS = 500
         const val TOUCH_MODE_KEY = "mplay_touch_mode"
+        const val NES_AB_KEY = "mplay_nes_pad_ab"
+        const val LANDSCAPE_POSITION_KEY = "mplay_touch_landscape_pos"
         const val TOUCH_MODE_SHOW = "show"
         const val TOUCH_MODE_AUTO = "auto"
         const val TOUCH_MODE_HIDE = "hide"

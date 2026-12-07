@@ -118,6 +118,12 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         ) {
             val localContext = LocalContext.current
             val lifecycle = LocalLifecycleOwner.current
+            // Mplay setting: in landscape, pads at the bottom of the screen (default) or centred.
+            val padsAtBottom =
+                remember {
+                    mplay.mstore.lib.preferences.SharedPreferencesHelper.getSharedPreferences(localContext)
+                        .getString("mplay_touch_landscape_pos", "low") != "middle"
+                }
 
             val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
             val viewportPosition = remember { mutableStateOf<Rect?>(null) }
@@ -154,6 +160,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     GameScreenLayout.buildConstraintSet(
                         isLandscape,
                         currentControllerConfig?.allowTouchOverlay ?: true,
+                        padsAtBottom,
                     ),
             ) {
                 Box(

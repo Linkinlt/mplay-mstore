@@ -10,8 +10,8 @@ plugins {
 
 android {
     defaultConfig {
-        versionCode = 298
-        versionName = "1.17.0-mplay43" // Always remember to update Cores Tag!
+        versionCode = 299
+        versionName = "1.17.0-mplay44" // Always remember to update Cores Tag!
         // Only Vietnamese: the default strings are Vietnamese, so a Chinese-language
         // projector also shows Vietnamese.
         resourceConfigurations += listOf("vi")
