@@ -173,8 +173,7 @@ class TVHomeFragment : Fragment() {
 
         multiList = horizontalList(context, multiAdapter)
         multiSection = section(context, "👥 Chơi 2 người", multiList)
-        multiSection.visibility = View.GONE
-        content.addView(multiSection)
+        multiSection.visibility = View.GONE // row removed from the page (kept for later use)
 
         favoriteList = horizontalList(context, favoriteAdapter)
         favoriteSection = section(context, "Yêu thích", favoriteList)
@@ -403,7 +402,13 @@ class TVHomeFragment : Fragment() {
         roomAdapter.submitList(shown + MORE_ROOMS)
     }
 
-    private fun update(viewState: TVHomeViewModel.HomeViewState) {
+    private fun update(state: TVHomeViewModel.HomeViewState) {
+        // The same game can be in the library twice (copied to two folders): show it once.
+        val viewState =
+            state.copy(
+                recentGames = state.recentGames.distinctBy { it.systemId to it.title.lowercase() },
+                favoritesGames = state.favoritesGames.distinctBy { it.systemId to it.title.lowercase() },
+            )
         val favorites = viewState.favoritesGames.take(TVHomeViewModel.CAROUSEL_MAX_ITEMS)
         recentAdapter.submitList(viewState.recentGames)
         favoriteAdapter.submitList(favorites)
@@ -421,11 +426,6 @@ class TVHomeFragment : Fragment() {
         systemSection.visibility = if (viewState.metaSystems.isEmpty()) View.GONE else View.VISIBLE
         emptyText.visibility = if (viewState.metaSystems.isEmpty()) View.VISIBLE else View.GONE
 
-        val key = "${viewState.metaSystems.sumOf { it.count }}/${viewState.indexInProgress}/${viewState.recentGames.firstOrNull()?.id}"
-        if (key != multiKey) {
-            multiKey = key
-            loadMultiplayerGames()
-        }
 
         if (backgroundGameId == -1) {
             (viewState.recentGames.firstOrNull() ?: favorites.firstOrNull())?.let { showBackground(it) }
