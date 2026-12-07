@@ -182,7 +182,7 @@ class TVHomeFragment : Fragment() {
         content.addView(favoriteSection)
 
         systemList = horizontalList(context, systemAdapter)
-        systemSection = section(context, "🕹 Chơi offline", systemList)
+        systemSection = section(context, "🕹 Game tay cầm", systemList)
         content.addView(systemSection)
 
         emptyText =
@@ -201,7 +201,7 @@ class TVHomeFragment : Fragment() {
 
         recentSection.visibility = View.GONE
         favoriteSection.visibility = View.GONE
-        systemSection.visibility = View.GONE
+        systemAdapter.submitList(systemTiles(emptyList()))
 
         // Button hints only make sense with a remote or gamepad, not on a touch screen alone.
         if (hasRemoteOrGamepad(context)) page.addView(buildHintBar(context), LinearLayout.LayoutParams(MATCH, WRAP))
@@ -412,7 +412,8 @@ class TVHomeFragment : Fragment() {
         val favorites = viewState.favoritesGames.take(TVHomeViewModel.CAROUSEL_MAX_ITEMS)
         recentAdapter.submitList(viewState.recentGames)
         favoriteAdapter.submitList(favorites)
-        systemAdapter.submitList(viewState.metaSystems)
+        lastSystems = viewState.metaSystems
+        systemAdapter.submitList(systemTiles(viewState.metaSystems))
         settingAdapter.submitList(
             buildSettingsRowItems(
                 viewState.indexInProgress,
@@ -423,8 +424,9 @@ class TVHomeFragment : Fragment() {
 
         recentSection.visibility = if (viewState.recentGames.isEmpty()) View.GONE else View.VISIBLE
         favoriteSection.visibility = if (favorites.isEmpty()) View.GONE else View.VISIBLE
-        systemSection.visibility = if (viewState.metaSystems.isEmpty()) View.GONE else View.VISIBLE
-        emptyText.visibility = if (viewState.metaSystems.isEmpty()) View.VISIBLE else View.GONE
+        // Always shown: consoles without games are dimmed and explain how to get games.
+        systemSection.visibility = View.VISIBLE
+        emptyText.visibility = View.GONE
 
 
         if (backgroundGameId == -1) {
@@ -465,7 +467,7 @@ class TVHomeFragment : Fragment() {
         tabsRow.addView(tab(context, "🔍", ::openSearch))
         tabsRow.addView(tab(context, "Chơi online") { jumpTo(roomSection, roomList) })
         tabsRow.addView(tab(context, "Gần đây") { jumpTo(recentSection, recentList) })
-        tabsRow.addView(tab(context, "Chơi offline") { jumpTo(systemSection, systemList) })
+        tabsRow.addView(tab(context, "Game tay cầm") { jumpTo(systemSection, systemList) })
         tabsRow.addView(tab(context, "Tải game") { WebGamesActivity.launch(requireContext()) })
         tabsRow.addView(tab(context, "Cài đặt") { jumpTo(settingSection, settingList) })
         // The tab bar scrolls sideways when the screen is narrow (phones held upright).
@@ -554,11 +556,75 @@ class TVHomeFragment : Fragment() {
     // ======================================================================================
     // Sections
 
+    private var lastSystems: List<MetaSystemInfo> = emptyList()
+
+    /** The three everyday consoles always come first (dimmed without games), then the others, then "+". */
+    private fun systemTiles(present: List<MetaSystemInfo>): List<MetaSystemInfo> {
+        val counts = present.associate { it.metaSystem to it.count }
+        val main = MAIN_SYSTEMS.map { MetaSystemInfo(it, counts[it] ?: 0) }
+        val others = present.filter { it.metaSystem !in MAIN_SYSTEMS }
+        return main + others + MetaSystemInfo(mplay.mstore.lib.library.MetaSystemID.NES, -1)
+    }
+
+    private fun systemLabel(
+        system: mplay.mstore.lib.library.MetaSystemID,
+        context: Context,
+    ): String =
+        when (system) {
+            mplay.mstore.lib.library.MetaSystemID.NES -> "Game 4 nút"
+            mplay.mstore.lib.library.MetaSystemID.GENESIS -> "Game 6 nút"
+            mplay.mstore.lib.library.MetaSystemID.PSX -> "PS1"
+            else -> context.getString(system.titleResId)
+        }
+
+    private fun openSystem(system: mplay.mstore.lib.library.MetaSystemID) {
+        val count = lastSystems.firstOrNull { it.metaSystem == system }?.count ?: 0
+        if (count == 0) {
+            noGamesDialog(systemLabel(system, requireContext()))
+            return
+        }
+        findNavController().navigate(TVHomeFragmentDirections.actionNavigationSystemsToNavigationGames(system.name))
+    }
+
+    /** Same message as online play: no game yet, with a shortcut to "Tải game". */
+    private fun noGamesDialog(name: String) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Máy bạn chưa có game $name")
+            .setMessage("Bấm \"Tải game\" để tìm và tải game về máy. Tải xong game tự hiện ở đây.")
+            .setPositiveButton("Tải game") { _, _ -> WebGamesActivity.launch(requireContext()) }
+            .setNegativeButton("Đã hiểu", null)
+            .show()
+    }
+
+    /** "+": all consoles Mplay plays, with how many games this device has for each. */
+    private fun showSupportedSystems() {
+        val context = requireContext()
+        val counts = lastSystems.associate { it.metaSystem to it.count }
+        val systems = mplay.mstore.lib.library.MetaSystemID.values().toList()
+        val names =
+            systems.map {
+                val n = counts[it] ?: 0
+                systemLabel(it, context).let { label ->
+                    val full = context.getString(it.titleResId)
+                    (if (label != full) "$label ($full)" else label) + if (n > 0) "  ·  $n game" else "  ·  chưa có"
+                }
+            }
+        android.app.AlertDialog.Builder(context)
+            .setTitle("Máy Mplay chơi được")
+            .setItems(names.toTypedArray()) { _, which -> openSystem(systems[which]) }
+            .setNegativeButton("Đóng", null)
+            .show()
+    }
+
     /** "Khu game": Mplay's own games (web games from the Mplay server), remote and touch. */
     private fun buildMiniGamesSection(context: Context): LinearLayout {
         val games =
             listOf(
                 Triple("♟", "Cờ tướng", mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH),
+                // Coming soon (dimmed until they are on the Mplay server).
+                Triple("⭕", "Cờ caro", ""),
+                Triple("♞", "Cờ vua", ""),
+                Triple("🧩", "Xếp hình", ""),
             )
         val row =
             LinearLayout(context).apply {
@@ -589,7 +655,7 @@ class TVHomeFragment : Fragment() {
             )
             line.addView(
                 TextView(context).apply {
-                    text = "$name\nChơi với máy · online"
+                    text = if (path.isEmpty()) "$name\nSắp có" else "$name\nChơi với máy · online"
                     setTextColor(Color.WHITE)
                     setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f)
                     typeface = Typeface.DEFAULT_BOLD
@@ -597,7 +663,18 @@ class TVHomeFragment : Fragment() {
                 },
             )
             card.addView(line, FrameLayout.LayoutParams(MATCH, MATCH))
-            card.setOnClickListener { mplay.mstore.app.shared.minigame.MiniGameActivity.launch(requireContext(), path) }
+            if (path.isEmpty()) card.alpha = 0.45f
+            card.setOnClickListener {
+                if (path.isEmpty()) {
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("$name: sắp có")
+                        .setMessage("Game này Mplay đang làm, có bản mới là chơi được ngay.")
+                        .setPositiveButton("Đã hiểu", null)
+                        .show()
+                } else {
+                    mplay.mstore.app.shared.minigame.MiniGameActivity.launch(requireContext(), path)
+                }
+            }
             card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
             row.addView(card, LinearLayout.LayoutParams(sz(180), sz(84)).apply { marginEnd = dp(16) })
         }
@@ -605,7 +682,7 @@ class TVHomeFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             addView(
                 TextView(context).apply {
-                    text = "🎲 Khu game"
+                    text = "🎮 Game cho điều khiển"
                     setTextColor(Color.WHITE)
                     setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f)
                     typeface = Typeface.DEFAULT_BOLD
@@ -851,11 +928,11 @@ class TVHomeFragment : Fragment() {
             val holder = Holder(card, image, name, count)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
-                    val action =
-                        TVHomeFragmentDirections.actionNavigationSystemsToNavigationGames(
-                            getItem(it).metaSystem.name,
-                        )
-                    findNavController().navigate(action)
+                    val info = getItem(it)
+                    when {
+                        info.count < 0 -> showSupportedSystems()
+                        else -> openSystem(info.metaSystem)
+                    }
                 }
             }
             card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
@@ -867,6 +944,17 @@ class TVHomeFragment : Fragment() {
             position: Int,
         ) {
             val info = getItem(position)
+            if (info.count < 0) {
+                // "+": every console Mplay can play.
+                holder.card.alpha = 1f
+                holder.card.background =
+                    rounded(0x1FFFFFFF, dp(14).toFloat()).apply { setStroke(dp(2), 0x55FFFFFF) }
+                holder.image.setImageDrawable(null)
+                holder.name.text = "＋  Thêm hệ máy"
+                holder.count.text = "Máy Mplay chơi được"
+                return
+            }
+            holder.card.alpha = if (info.count == 0) 0.45f else 1f
             val accent = info.metaSystem.color()
             holder.card.background =
                 GradientDrawable(
@@ -877,8 +965,8 @@ class TVHomeFragment : Fragment() {
                     setStroke(dp(1), 0x33FFFFFF)
                 }
             holder.image.setImageResource(info.metaSystem.imageResId)
-            holder.name.text = info.getName(holder.card.context)
-            holder.count.text = "${info.count} game"
+            holder.name.text = systemLabel(info.metaSystem, holder.card.context)
+            holder.count.text = if (info.count == 0) "Chưa có game" else "${info.count} game"
         }
     }
 
@@ -1208,12 +1296,19 @@ class TVHomeFragment : Fragment() {
                 ) = oldItem == newItem
             }
 
+        private val MAIN_SYSTEMS =
+            listOf(
+                mplay.mstore.lib.library.MetaSystemID.NES,
+                mplay.mstore.lib.library.MetaSystemID.GENESIS,
+                mplay.mstore.lib.library.MetaSystemID.PSX,
+            )
+
         private val SYSTEM_DIFF =
             object : DiffUtil.ItemCallback<MetaSystemInfo>() {
                 override fun areItemsTheSame(
                     oldItem: MetaSystemInfo,
                     newItem: MetaSystemInfo,
-                ) = oldItem.metaSystem == newItem.metaSystem
+                ) = oldItem.metaSystem == newItem.metaSystem && (oldItem.count < 0) == (newItem.count < 0)
 
                 override fun areContentsTheSame(
                     oldItem: MetaSystemInfo,
