@@ -47,6 +47,20 @@
     flex-direction: column; gap: 10px; align-items: center; min-width: 300px; max-width: 90vw; }
   #dialog .title { font-size: 22px; font-weight: 700; text-align: center; }
   #dialog .msg { color: #cfc6ee; text-align: center; white-space: pre-line; }
+  #clocks { display: none; gap: 8px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #clocks.on { display: flex; }
+  #clocks span { flex: 1; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.06); text-align: center; opacity: .65; }
+  #clocks span.run { opacity: 1; background: rgba(255,213,74,.18); outline: 2px solid #ffd54a; }
+  #clocks span.low { color: #ff6b6b; }
+  #chatLog { font-size: 13px; line-height: 1.45; color: #d7cffa; max-height: 90px; overflow: hidden; }
+  #chatLog b { color: #ffd54a; font-weight: 600; }
+  #toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(20,14,40,.92); border: 1px solid #ffd54a;
+    padding: 8px 16px; border-radius: 14px; font-size: 16px; display: none; max-width: 80vw; text-align: center; z-index: 5; }
+  #chatBox { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 6; }
+  #chatBox.on { display: flex; }
+  #chatBox .box { background: #221a3d; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; padding: 20px; display: flex;
+    flex-direction: column; gap: 12px; align-items: stretch; width: min(520px, 90vw); }
+  #chatInput { font-size: 20px; padding: 12px; border-radius: 10px; border: 2px solid #ffd54a; background: #120d22; color: #fff; outline: none; }
   #thinking { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6);
     padding: 6px 14px; border-radius: 20px; font-size: 14px; display: none; }
 </style>
@@ -61,6 +75,8 @@
   <div class="btn" data-act="local">👥 Hai người cùng máy</div>
   <div class="btn" data-act="online">🌐 Chơi online</div>
   <div class="btn" data-act="labels">🀄 Chữ trên quân: <b id="labelMode">Chữ Hán</b></div>
+  <div class="btn" data-act="clock">⏱ Thời gian mỗi bên: <b id="clockMode">Không giới hạn</b></div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
 
 <!-- AI level -->
@@ -93,14 +109,23 @@
   <div id="boardWrap"><canvas id="board"></canvas></div>
   <div id="panel">
     <div id="status"></div>
+    <div id="clocks"><span id="clkR">🔴 10:00</span><span id="clkB">⚫ 10:00</span></div>
     <div class="who" id="who"></div>
+    <div id="chatLog"></div>
     <div class="btn small" data-act="undo" id="undoBtn">↶ Đi lại</div>
+    <div class="btn small" data-act="chat" id="chatBtn">💬 Nhắn tin</div>
     <div class="btn small" data-act="newgame">↻ Ván mới</div>
     <div class="btn small" data-act="quit">☰ Menu</div>
     <div id="hint">Mũi tên: di chuyển ô chọn<br>OK: chọn quân / đi quân<br>Quay lại: bỏ chọn, mở menu</div>
   </div>
   <div id="thinking">Máy đang nghĩ…</div>
 </div>
+<div id="toast"></div>
+<div id="chatBox"><div class="box">
+  <div class="title" style="font-size:20px;font-weight:700;text-align:center">💬 Nhắn tin</div>
+  <input id="chatInput" maxlength="120" placeholder="Gõ tin nhắn rồi bấm OK / Enter" autocomplete="off">
+  <div class="row"><div class="btn small" id="chatSend">Gửi</div><div class="btn small" id="chatCancel">Huỷ</div></div>
+</div></div>
 
 <div id="dialog"><div class="box"><div class="title" id="dlgTitle"></div><div class="msg" id="dlgMsg"></div><div class="row" id="dlgBtns"></div></div></div>
 
@@ -167,6 +192,197 @@
   }
   function closeDialog() { $("dialog").classList.remove("on"); setFocus(null); if (current !== "game") focusFirst(); }
 
+  // ------------------------------------------------------------------ sound (made with Web Audio, no files)
+  var LV = [0, 0.3, 0.65, 1], LV_NAMES = ["Tắt", "Nhỏ", "Vừa", "To"];
+  function storedLevel(key, def) { var v = localStorage.getItem(key); return v === null ? def : Math.max(0, Math.min(3, +v || 0)); }
+  var snd = {
+    ctx: null, sfx: null, music: null, musicIn: null, noise: null,
+    sfxLevel: storedLevel("xq_sfx", 2), musicLevel: storedLevel("xq_music", 1),
+    init: function () {
+      if (snd.ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { snd.ctx = new AC(); } catch (e) { return false; }
+      var c = snd.ctx;
+      snd.sfx = c.createGain(); snd.sfx.connect(c.destination);
+      snd.music = c.createGain(); snd.music.connect(c.destination);
+      // A soft echo makes the music sound like a quiet room.
+      snd.musicIn = c.createGain(); snd.musicIn.connect(snd.music);
+      var delay = c.createDelay(); delay.delayTime.value = 0.42;
+      var fb = c.createGain(); fb.gain.value = 0.38;
+      var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      snd.musicIn.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(snd.music);
+      var len = Math.floor(c.sampleRate * 0.2), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      snd.noise = buf;
+      snd.apply();
+      return true;
+    },
+    unlock: function () { if (snd.init() && snd.ctx.state === "suspended") snd.ctx.resume(); },
+    apply: function () {
+      localStorage.setItem("xq_sfx", snd.sfxLevel); localStorage.setItem("xq_music", snd.musicLevel);
+      if (!snd.ctx) return;
+      snd.sfx.gain.value = LV[snd.sfxLevel];
+      snd.music.gain.value = LV[snd.musicLevel] * 0.55;
+    },
+    // Wooden "clack" of a piece put down on the board.
+    clack: function (at, vol, freq) {
+      var c = snd.ctx, t = c.currentTime + at;
+      var src = c.createBufferSource(); src.buffer = snd.noise;
+      var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 2.5;
+      var g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      src.connect(bp); bp.connect(g); g.connect(snd.sfx); src.start(t); src.stop(t + 0.1);
+      var o = c.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(85, t + 0.1);
+      var g2 = c.createGain(); g2.gain.setValueAtTime(vol * 0.9, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g2); g2.connect(snd.sfx); o.start(t); o.stop(t + 0.15);
+    },
+    tone: function (dest, freq, at, dur, vol, type, attack) {
+      var c = snd.ctx, t = c.currentTime + at;
+      var o = c.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + (attack || 0.01));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    },
+    play: function (name) {
+      if (!snd.ctx || snd.sfxLevel === 0) return;
+      try {
+        var S = snd.sfx;
+        switch (name) {
+          case "select": snd.clack(0, 0.25, 2600); break;
+          case "move": snd.clack(0, 0.9, 1500); break;
+          case "capture": snd.clack(0, 1, 1150); snd.clack(0.07, 0.75, 1900); break;
+          case "check": snd.tone(S, 880, 0.12, 0.35, 0.25, "triangle"); snd.tone(S, 1320, 0.24, 0.45, 0.22, "triangle"); break;
+          case "win": [523, 659, 784, 1047].forEach(function (f, i) { snd.tone(S, f, i * 0.13, 0.5, 0.22, "triangle"); }); break;
+          case "lose": [440, 392, 330, 262].forEach(function (f, i) { snd.tone(S, f, i * 0.18, 0.55, 0.2, "sine"); }); break;
+          case "draw": snd.tone(S, 523, 0, 0.5, 0.2, "triangle"); snd.tone(S, 523, 0.25, 0.6, 0.2, "triangle"); break;
+          case "chat": snd.tone(S, 988, 0, 0.18, 0.18, "sine"); snd.tone(S, 1319, 0.09, 0.25, 0.15, "sine"); break;
+          case "tick": snd.tone(S, 1000, 0, 0.06, 0.12, "square"); break;
+          case "knock": snd.tone(S, 660, 0, 0.3, 0.25, "triangle"); snd.tone(S, 880, 0.18, 0.4, 0.25, "triangle"); break;
+        }
+      } catch (e) { /* sound is never essential */ }
+    },
+  };
+  // Calm background music while thinking: slow notes of a pentatonic scale over a soft pad.
+  var musicState = { next: 0, pad: 0, last: 4 };
+  var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+  setInterval(function () {
+    if (!snd.ctx || snd.musicLevel === 0 || current !== "game" || document.hidden || snd.ctx.state !== "running") { musicState.next = 0; musicState.pad = 0; return; }
+    var t = snd.ctx.currentTime;
+    if (musicState.next < t) musicState.next = t + 0.3;
+    if (musicState.pad < t) musicState.pad = t + 0.2;
+    while (musicState.next < t + 1.2) {
+      // Small steps sound like a melody; sometimes rest.
+      musicState.last = Math.max(0, Math.min(SCALE.length - 1, musicState.last + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
+      if (Math.random() < 0.8) snd.tone(snd.musicIn, SCALE[musicState.last], musicState.next - t, 2.6, 0.09, "triangle", 0.25);
+      musicState.next += [1.2, 1.6, 1.6, 2.4, 3.2][Math.floor(Math.random() * 5)];
+    }
+    while (musicState.pad < t + 1.2) {
+      var root = [110, 98, 87.31, 98][Math.floor(Math.random() * 4)];
+      snd.tone(snd.musicIn, root, musicState.pad - t, 9, 0.06, "sine", 3);
+      snd.tone(snd.musicIn, root * 1.5, musicState.pad - t, 9, 0.035, "sine", 3);
+      musicState.pad += 8;
+    }
+  }, 400);
+  ["keydown", "pointerdown", "click", "touchstart"].forEach(function (ev) { document.addEventListener(ev, snd.unlock, true); });
+
+  function soundDialog() {
+    dialog("🔊 Âm thanh", "Bấm để đổi mức: Tắt → Nhỏ → Vừa → To", [
+      ["Tiếng quân cờ: " + LV_NAMES[snd.sfxLevel], function () { snd.sfxLevel = (snd.sfxLevel + 1) % 4; snd.apply(); snd.unlock(); snd.play("move"); soundDialog(); }],
+      ["Nhạc nền: " + LV_NAMES[snd.musicLevel], function () { snd.musicLevel = (snd.musicLevel + 1) % 4; snd.apply(); snd.unlock(); soundDialog(); }],
+      ["✔ Xong", null],
+    ]);
+  }
+
+  var toastTimer = 0;
+  function toast(text, ms) {
+    var t = $("toast"); t.textContent = text; t.style.display = "block";
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.style.display = "none"; }, ms || 3500);
+  }
+
+  // ------------------------------------------------------------------ clock (time per side)
+  var CLOCK_CHOICES = [0, 10, 15, 20];
+  var clockMin = +(localStorage.getItem("xq_clock") || 0);
+  if (CLOCK_CHOICES.indexOf(clockMin) < 0) clockMin = 0;
+  var clock = { min: 0, r: 0, b: 0, last: Date.now(), lastSec: -1 };
+  function clockReset(min) { clock.min = min; clock.r = clock.b = min * 60000; clock.last = Date.now(); clock.lastSec = -1; renderClock(); }
+  function fmt(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function renderClock() {
+    $("clocks").classList.toggle("on", clock.min > 0 && current === "game");
+    if (!clock.min) return;
+    var r = $("clkR"), b = $("clkB");
+    r.textContent = "🔴 " + fmt(clock.r); b.textContent = "⚫ " + fmt(clock.b);
+    r.classList.toggle("run", !over && side === 1); b.classList.toggle("run", !over && side === -1);
+    r.classList.toggle("low", clock.r < 30000); b.classList.toggle("low", clock.b < 30000);
+  }
+  function clockRunning() {
+    if (!clock.min || current !== "game" || over || !board) return false;
+    if (mode === "online") return net.meReady && net.peerReady;
+    return !$("dialog").classList.contains("on"); // offline: a menu pauses the clock
+  }
+  setInterval(function () {
+    var now = Date.now(), dt = now - clock.last; clock.last = now;
+    if (!clockRunning()) { renderClock(); return; }
+    if (side === 1) clock.r -= dt; else clock.b -= dt;
+    var left = side === 1 ? clock.r : clock.b;
+    var mine = mode === "local" || side === myColor;
+    if (mine && left < 10000 && left > 0) {
+      var sec = Math.ceil(left / 1000);
+      if (sec !== clock.lastSec) { clock.lastSec = sec; snd.play("tick"); }
+    }
+    if (left <= 0) {
+      if (side === 1) clock.r = 0; else clock.b = 0;
+      if (mode === "online") {
+        if (side === myColor) {
+          over = true; net.send({ op: "timeout" });
+          endDialog("⏱ Hết giờ", "Bạn đã hết thời gian, ván này thua.", -1);
+        }
+        // The other player's own device reports their time running out.
+      } else {
+        over = true; pendingAi++; $("thinking").style.display = "none";
+        var loser = side;
+        if (mode === "local") endDialog((loser === 1 ? "Đen" : "Đỏ") + " thắng!", "Bên " + (loser === 1 ? "Đỏ" : "Đen") + " hết giờ.", 1);
+        else endDialog(loser === myColor ? "⏱ Hết giờ" : "🎉 Bạn thắng!", loser === myColor ? "Bạn đã hết thời gian." : "Máy hết thời gian.", loser === myColor ? -1 : 1);
+      }
+      updatePanel();
+    }
+    renderClock();
+  }, 200);
+
+  // ------------------------------------------------------------------ chat
+  var chatLines = [];
+  function showChat(who, text, mine) {
+    chatLines.push({ who: who, text: text });
+    if (chatLines.length > 30) chatLines.shift();
+    $("chatLog").innerHTML = chatLines.slice(-3).map(function (l) { return "<b>" + escapeHtml(l.who) + ":</b> " + escapeHtml(l.text); }).join("<br>");
+    if (!mine) { toast("💬 " + who + ": " + text, 5000); snd.play("chat"); }
+  }
+  function sendChat(text) {
+    text = String(text || "").trim().slice(0, 120);
+    if (!text) return;
+    net.send({ op: "chat", text: text });
+    showChat(playerName, text, true);
+  }
+  var QUICK_CHAT = ["Chào bạn! 👋", "Nước hay quá! 👍", "Để mình nghĩ chút…", "Nhanh lên nào 😄", "Ui, sơ suất rồi 😅", "Chơi ván nữa nhé?", "Cảm ơn, ván hay!"];
+  function chatDialog() {
+    if (mode !== "online") { toast("Nhắn tin chỉ dùng khi chơi online."); return; }
+    var btns = QUICK_CHAT.map(function (q) { return [q, function () { sendChat(q); }]; });
+    btns.push(["✍ Tự gõ…", openChatBox]);
+    btns.push(["Huỷ", null]);
+    dialog("💬 Nhắn cho " + (net.peer || "đối thủ"), "Chọn câu có sẵn hoặc tự gõ.", btns);
+  }
+  function chatBoxOpen() { return $("chatBox").classList.contains("on"); }
+  function openChatBox() {
+    $("chatBox").classList.add("on");
+    var input = $("chatInput"); input.value = "";
+    setTimeout(function () { input.focus(); }, 50);
+  }
+  function closeChatBox() { $("chatBox").classList.remove("on"); $("chatInput").blur(); }
+  $("chatSend").onclick = function () { sendChat($("chatInput").value); closeChatBox(); };
+  $("chatCancel").onclick = closeChatBox;
+
   // ------------------------------------------------------------------ game state
   var board, side, history, mode, aiLevel, myColor, selected, targets, cursor, lastMove, over, quietPlies;
   var flipped = false;
@@ -179,6 +395,8 @@
     flipped = myColor === -1;
     cursor = myColor === -1 ? 1 * 9 + 4 : 8 * 9 + 4;
     $("undoBtn").style.display = m === "online" ? "none" : "";
+    $("chatBtn").style.display = m === "online" ? "" : "none";
+    clockReset(opts.clock !== undefined ? opts.clock : clockMin);
     show("game");
     updatePanel();
     maybeAiMove();
@@ -198,7 +416,9 @@
     board[t] = board[f]; board[f] = 0;
     side = -side; lastMove = [f, t]; selected = -1; targets = [];
     quietPlies = captured ? 0 : quietPlies + 1;
-    if (mode === "online" && !remote) net.send({ op: "move", m: m });
+    snd.play(captured ? "capture" : "move");
+    if (XQ.inCheck(board, side)) snd.play("check");
+    if (mode === "online" && !remote) net.send({ op: "move", m: m, t: Math.round(-side === 1 ? clock.r : clock.b) });
     checkEnd();
     updatePanel(); draw();
     maybeAiMove();
@@ -212,13 +432,17 @@
       var who = winner === 1 ? "Đỏ" : "Đen";
       var title = mode === "local" ? who + " thắng!" : (winner === myColor ? "🎉 Bạn thắng!" : "Bạn thua rồi");
       var why = XQ.inCheck(board, side) ? "Chiếu bí." : "Hết nước đi.";
-      setTimeout(function () { endDialog(title, why); }, 400);
+      var res = mode === "local" || winner === myColor ? 1 : -1;
+      setTimeout(function () { endDialog(title, why, res); }, 400);
     } else if (quietPlies >= 120) {
       over = true;
-      setTimeout(function () { endDialog("Hoà", "60 nước không ăn quân nào."); }, 400);
+      setTimeout(function () { endDialog("Hoà", "60 nước không ăn quân nào.", 0); }, 400);
     }
   }
-  function endDialog(title, why) {
+  function endDialog(title, why, result) {
+    if (result !== undefined) snd.play(result > 0 ? "win" : result < 0 ? "lose" : "draw");
+    over = true; updatePanel(); renderClock();
+    clearTimeout(toastTimer); $("toast").style.display = "none";
     dialog(title, why, [["↻ Ván mới", restart], ["☰ Menu", quitToMenu]]);
   }
 
@@ -230,7 +454,9 @@
   function undo() {
     if (mode === "online" || !history.length) return;
     // Vs the computer take back the computer's move too.
-    var steps = mode === "ai" ? (side === myColor ? 2 : 1) : 1;
+    takeBack(mode === "ai" ? (side === myColor ? 2 : 1) : 1);
+  }
+  function takeBack(steps) {
     while (steps-- > 0 && history.length) {
       var h = history.pop();
       board = h.board; side = h.side; lastMove = h.lastMove; quietPlies = h.quiet;
@@ -398,6 +624,7 @@
       return;
     }
     if (owner(sq) === side) {
+      if (selected !== sq) snd.play("select");
       selected = sq;
       targets = XQ.legalMoves(board, side).filter(function (m) { return ((m / 128) | 0) === sq; }).map(function (m) { return m % 128; });
     } else { selected = -1; targets = []; }
@@ -479,6 +706,7 @@
       } else if (d.op === "knock") {
         // Someone asks to join my room: pause my game and ask.
         pendingAi++; $("thinking").style.display = "none";
+        snd.play("knock");
         dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi cùng bạn.\nCho vào thì ván đang chơi sẽ kết thúc, bắt đầu ván mới.", [
           ["Cho vào", function () {
             net.send({ op: "knock_reply", accept: true });
@@ -497,19 +725,56 @@
         net.meReady = net.peerReady = false;
         pendingAi++; $("thinking").style.display = "none";
         closeDialog();
-        newGame("online", { color: d.color === "r" ? 1 : -1 });
+        newGame("online", { color: d.color === "r" ? 1 : -1, clock: net.host ? clockMin : 0 });
+        if (net.host) net.send({ op: "clock", min: clockMin });
+        snd.play("knock");
         net.readyDialog();
       } else if (d.op === "ready") {
         net.peerReady = true; updatePanel();
+      } else if (d.op === "clock") {
+        // The room owner decides the time per side.
+        clockReset(+d.min || 0);
+        if (d.min) toast("⏱ Mỗi bên " + d.min + " phút");
+      } else if (d.op === "chat") {
+        showChat(net.peer || "Đối thủ", String(d.text || "").slice(0, 120));
+      } else if (d.op === "timeout") {
+        if (side === 1) clock.r = 0; else clock.b = 0;
+        endDialog("🎉 Bạn thắng!", (net.peer || "Đối thủ") + " đã hết thời gian.", 1);
+      } else if (d.op === "undo_req") {
+        if (over || history.length !== d.n) { net.send({ op: "undo_reply", ok: false }); return; }
+        snd.play("knock");
+        dialog("↶ " + (net.peer || "Đối thủ") + " xin đi lại", "Đồng ý thì bàn cờ lùi lại " + d.steps + " nước.", [
+          ["Đồng ý", function () {
+            if (history.length !== d.n) { net.send({ op: "undo_reply", ok: false }); return; }
+            net.send({ op: "undo_reply", ok: true, steps: d.steps, n: d.n });
+            takeBack(d.steps); toast("Đã cho đi lại");
+          }],
+          ["Không", function () { net.send({ op: "undo_reply", ok: false }); }],
+        ]);
+      } else if (d.op === "undo_reply") {
+        if (d.ok && history.length === d.n) { takeBack(d.steps); toast("✔ " + (net.peer || "Đối thủ") + " đồng ý cho đi lại"); }
+        else toast((net.peer || "Đối thủ") + " không đồng ý đi lại");
+      } else if (d.op === "draw_req") {
+        if (over) return;
+        snd.play("knock");
+        dialog("🤝 " + (net.peer || "Đối thủ") + " xin hoà", "Đồng ý thì ván này hoà.", [
+          ["Đồng ý hoà", function () { net.send({ op: "draw_reply", ok: true }); endDialog("🤝 Hoà", "Hai bên đồng ý hoà.", 0); }],
+          ["Đánh tiếp", function () { net.send({ op: "draw_reply", ok: false }); }],
+        ]);
+      } else if (d.op === "draw_reply") {
+        if (d.ok) endDialog("🤝 Hoà", (net.peer || "Đối thủ") + " đồng ý hoà.", 0);
+        else toast((net.peer || "Đối thủ") + " muốn đánh tiếp");
       } else if (d.op === "move") {
         if (mode !== "online" || side === myColor) return;
         var legal = XQ.legalMoves(board, side);
-        if (legal.indexOf(d.m) >= 0) applyMove(d.m, true);
+        if (legal.indexOf(d.m) >= 0) {
+          if (typeof d.t === "number" && clock.min) { if (side === 1) clock.r = d.t; else clock.b = d.t; }
+          applyMove(d.m, true);
+        }
       } else if (d.op === "rematch") {
         onlineRestart();
       } else if (d.op === "resign") {
-        over = true; updatePanel();
-        endDialog("🎉 Bạn thắng!", net.peer + " đã đầu hàng.");
+        endDialog("🎉 Bạn thắng!", net.peer + " đã xin thua.", 1);
       } else if (d.op === "peer_left") {
         var who = net.peer || "Đối thủ";
         if (net.host) {
@@ -527,7 +792,7 @@
   };
   function onlineRestart() {
     // New game with colours swapped.
-    newGame("online", { color: -myColor });
+    newGame("online", { color: -myColor, clock: clock.min });
   }
   function renderRooms(rooms) {
     var box = $("rooms"); box.innerHTML = "";
@@ -571,6 +836,11 @@
         labelsVN = !labelsVN; localStorage.setItem("xq_labels", labelsVN ? "vn" : "han"); updateLabels(); break;
       case "color":
         humanColor = -humanColor; updateLabels(); break;
+      case "clock":
+        clockMin = CLOCK_CHOICES[(CLOCK_CHOICES.indexOf(clockMin) + 1) % CLOCK_CHOICES.length];
+        localStorage.setItem("xq_clock", clockMin); updateLabels(); break;
+      case "sound": soundDialog(); break;
+      case "chat": chatDialog(); break;
       case "back": show("home"); break;
       case "create": net.connect(); net.send({ op: "create", name: playerName }); break;
       case "refresh": net.connect(); net.send({ op: "list" }); break;
@@ -585,6 +855,7 @@
   function updateLabels() {
     $("labelMode").textContent = labelsVN ? "Chữ Việt" : "Chữ Hán";
     $("colorMode").textContent = humanColor === 1 ? "Đỏ (đi trước)" : "Đen (đi sau)";
+    $("clockMode").textContent = clockMin ? clockMin + " phút" : "Không giới hạn";
   }
   // Choose how strong the computer is, then start a new game at that level.
   function pickLevel() {
@@ -597,17 +868,46 @@
     btns.push(["Huỷ", null]);
     dialog("Mức độ của máy", "Chọn mức rồi chơi lại ván mới.", btns);
   }
+  function askUndo() {
+    if (over) return toast("Ván đã kết thúc.");
+    var steps = side === myColor ? 2 : 1;
+    if (history.length < steps) return toast("Bạn chưa đi nước nào để xin đi lại.");
+    net.send({ op: "undo_req", steps: steps, n: history.length });
+    toast("Đã xin đi lại, chờ " + (net.peer || "đối thủ") + " đồng ý…", 6000);
+  }
+  function askDraw() {
+    if (over) return toast("Ván đã kết thúc.");
+    net.send({ op: "draw_req" });
+    toast("Đã xin hoà, chờ " + (net.peer || "đối thủ") + " trả lời…", 6000);
+  }
+  function askResign() {
+    if (over) return toast("Ván đã kết thúc.");
+    dialog("🏳 Xin thua?", "Ván này sẽ tính là bạn thua.", [
+      ["Xin thua", function () { net.send({ op: "resign" }); endDialog("Bạn đã xin thua", "Chơi ván mới nhé!", -1); }],
+      ["Đánh tiếp", null],
+    ]);
+  }
   function openGameMenu() {
     var items = [["▶ Chơi tiếp", null]];
+    var playingOnline = mode === "online" && net.meReady && net.peerReady && !over;
     if (mode !== "online") items.push(["↶ Đi lại", undo]);
     if (mode === "ai") items.push(["🎚 Đổi mức máy", pickLevel]);
-    items.push(["↻ Ván mới", function () { document.querySelector('[data-act="newgame"]').click(); }]);
+    if (mode === "online") items.push(["💬 Nhắn tin", chatDialog]);
+    if (playingOnline) {
+      items.push(["↶ Xin đi lại", askUndo]);
+      items.push(["🤝 Xin hoà", askDraw]);
+      items.push(["🏳 Xin thua", askResign]);
+    } else {
+      items.push(["↻ Ván mới", function () { document.querySelector('[data-act="newgame"]').click(); }]);
+    }
+    items.push(["🔊 Âm thanh", soundDialog]);
     items.push(["☰ Về menu", quitToMenu]);
     dialog("Tạm dừng", "", items);
   }
 
   // Back key (from the Mplay app or the keyboard): returns true when handled.
   window.mplayBack = function () {
+    if (chatBoxOpen()) { closeChatBox(); return true; }
     if ($("dialog").classList.contains("on")) { closeDialog(); return true; }
     if (current === "game") {
       if (selected >= 0) { selected = -1; targets = []; draw(); return true; }
@@ -619,6 +919,16 @@
 
   document.addEventListener("keydown", function (e) {
     var k = e.key, code = e.keyCode;
+    if (chatBoxOpen()) {
+      var isBack = k === "Escape" || k === "GoBack" || code === 4 || (k === "Backspace" && !$("chatInput").value);
+      if (isBack) { e.preventDefault(); closeChatBox(); return; }
+      if (k === "Enter" || code === 13 || code === 23) {
+        e.preventDefault();
+        if ($("chatInput").value.trim()) $("chatSend").onclick();
+        else $("chatInput").focus();
+      }
+      return; // typing
+    }
     var dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[k];
     var ok = k === "Enter" || code === 13 || code === 23 || k === " ";
     var back = k === "Escape" || k === "Backspace" || k === "GoBack" || code === 4;

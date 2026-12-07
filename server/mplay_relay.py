@@ -585,7 +585,8 @@ async def ws_handle(reader, writer):
                     xq_knock_answer(conn["room"], room["knock"]["conn"], bool(msg.get("accept")), False)
             elif op == "leave":
                 xq_leave(conn)
-            elif op in ("move", "rematch", "resign", "chat", "ready"):
+            elif op in ("move", "rematch", "resign", "chat", "ready", "clock", "timeout",
+                        "undo_req", "undo_reply", "draw_req", "draw_reply"):
                 room = xq_rooms.get(conn.get("room"))
                 if room:
                     other = room["players"].get(3 - conn["slot"])
