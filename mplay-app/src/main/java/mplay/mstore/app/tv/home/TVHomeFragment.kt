@@ -2,44 +2,62 @@ package mplay.mstore.app.tv.home
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.leanback.app.BrowseSupportFragment
-import androidx.leanback.widget.ArrayObjectAdapter
-import androidx.leanback.widget.ClassPresenterSelector
-import androidx.leanback.widget.DiffCallback
-import androidx.leanback.widget.HeaderItem
-import androidx.leanback.widget.ListRow
-import androidx.leanback.widget.ListRowPresenter
-import androidx.leanback.widget.ObjectAdapter
-import androidx.leanback.widget.OnItemViewClickedListener
+import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.widget.NestedScrollView
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import coil.imageLoader
+import coil.load
+import dagger.android.support.AndroidSupportInjection
 import mplay.mstore.R
+import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
+import mplay.mstore.app.shared.covers.CoverUtils
 import mplay.mstore.app.shared.library.LibraryIndexScheduler
 import mplay.mstore.app.shared.netplay.LobbyActivity
-import mplay.mstore.app.shared.store.GuideActivity
-import mplay.mstore.app.shared.store.WebGamesActivity
 import mplay.mstore.app.shared.savesync.SaveSyncWork
 import mplay.mstore.app.shared.settings.StorageFrameworkPickerLauncher
+import mplay.mstore.app.shared.settings.StorageScanHelper
+import mplay.mstore.app.shared.store.GuideActivity
+import mplay.mstore.app.shared.store.WebGamesActivity
 import mplay.mstore.app.shared.systems.MetaSystemInfo
 import mplay.mstore.app.tv.folderpicker.TVFolderPickerLauncher
 import mplay.mstore.app.tv.settings.TVSettingsActivity
-import mplay.mstore.app.tv.shared.GamePresenter
 import mplay.mstore.app.tv.shared.TVHelper
 import mplay.mstore.common.coroutines.launchOnState
 import mplay.mstore.lib.library.db.MplayLibDatabase
 import mplay.mstore.lib.library.db.entity.Game
 import mplay.mstore.lib.savesync.SaveSyncManager
-import dagger.android.support.AndroidSupportInjection
-import mplay.mstore.app.shared.settings.StorageScanHelper
 import javax.inject.Inject
 
-class TVHomeFragment : BrowseSupportFragment() {
+/**
+ * Mplay TV home: tab bar on top (Chơi online / Gần đây / Hệ thống / Cài đặt), a blurred picture
+ * of the focused game behind everything, big "Chơi gần đây" cards with a "Chơi tiếp" chip,
+ * console tiles, settings tiles and a hint bar for the gamepad buttons at the bottom.
+ */
+class TVHomeFragment : Fragment() {
     @Inject
     lateinit var mplaylibDb: MplayLibDatabase
 
@@ -48,6 +66,29 @@ class TVHomeFragment : BrowseSupportFragment() {
 
     @Inject
     lateinit var saveSyncManager: SaveSyncManager
+
+    private lateinit var background: ImageView
+    private lateinit var scroll: NestedScrollView
+    private lateinit var tabsRow: LinearLayout
+
+    private lateinit var recentSection: LinearLayout
+    private lateinit var favoriteSection: LinearLayout
+    private lateinit var systemSection: LinearLayout
+    private lateinit var settingSection: LinearLayout
+    private lateinit var emptyText: TextView
+
+    private lateinit var recentList: RecyclerView
+    private lateinit var favoriteList: RecyclerView
+    private lateinit var systemList: RecyclerView
+    private lateinit var settingList: RecyclerView
+
+    private val recentAdapter = GameCardAdapter()
+    private val favoriteAdapter = GameCardAdapter()
+    private val systemAdapter = SystemAdapter()
+    private val settingAdapter = SettingAdapter()
+
+    private var backgroundGameId = -1
+    private var initialFocusDone = false
 
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
@@ -58,45 +99,92 @@ class TVHomeFragment : BrowseSupportFragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View? {
-        onItemViewClickedListener =
-            OnItemViewClickedListener { _, item, _, _ ->
-                when (item) {
-                    is Game -> gameInteractor.onGamePlay(item)
-                    is MetaSystemInfo -> {
-                        val action =
-                            TVHomeFragmentDirections.actionNavigationSystemsToNavigationGames(
-                                item.metaSystem.name,
-                            )
-                        findNavController().navigate(action)
-                    }
-                    is TVSetting -> {
-                        when (item.type) {
-                            TVSettingType.STOP_RESCAN ->
-                                LibraryIndexScheduler.cancelLibrarySync(
-                                    requireContext().applicationContext,
-                                )
-                            TVSettingType.RESCAN ->
-                                LibraryIndexScheduler.scheduleLibrarySync(
-                                    requireContext().applicationContext,
-                                )
-                            TVSettingType.CHOOSE_DIRECTORY ->
-                                if (!StorageScanHelper.scanNow(requireActivity())) launchFolderPicker()
-                            TVSettingType.SETTINGS -> launchTVSettings()
-                            TVSettingType.ONLINE -> LobbyActivity.launch(requireContext())
-                            TVSettingType.WEB_GAMES -> WebGamesActivity.launch(requireContext())
-                            TVSettingType.GUIDE -> GuideActivity.launch(requireContext())
-                            TVSettingType.SHOW_ALL_FAVORITES -> launchFavorites()
-                            TVSettingType.SAVE_SYNC ->
-                                SaveSyncWork.enqueueManualWork(
-                                    requireContext().applicationContext,
-                                )
-                        }
-                    }
-                }
-            }
+    ): View {
+        val context = requireContext()
+        val root = FrameLayout(context)
+        root.setBackgroundColor(Color.parseColor("#0B0915"))
 
-        return super.onCreateView(inflater, container, savedInstanceState)
+        // Blurred picture of the focused game: a tiny bitmap stretched to full screen.
+        background =
+            ImageView(context).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                alpha = 0.55f
+            }
+        root.addView(background, FrameLayout.LayoutParams(MATCH, MATCH))
+        root.addView(
+            View(context).apply {
+                background =
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(0x990B0915.toInt(), 0xCC0B0915.toInt(), 0xF20B0915.toInt()),
+                    )
+            },
+            FrameLayout.LayoutParams(MATCH, MATCH),
+        )
+
+        val page = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(page, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        page.addView(buildTopBar(context), LinearLayout.LayoutParams(MATCH, WRAP))
+
+        scroll =
+            NestedScrollView(context).apply {
+                isFillViewport = true
+                isVerticalScrollBarEnabled = false
+                clipToPadding = false
+            }
+        val content =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, 0, 0, dp(16))
+            }
+        scroll.addView(content, FrameLayout.LayoutParams(MATCH, WRAP))
+        page.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))
+
+        recentList = horizontalList(context, recentAdapter)
+        recentSection = section(context, "Chơi gần đây", recentList)
+        content.addView(recentSection)
+
+        favoriteList = horizontalList(context, favoriteAdapter)
+        favoriteSection = section(context, "Yêu thích", favoriteList)
+        content.addView(favoriteSection)
+
+        systemList = horizontalList(context, systemAdapter)
+        systemSection = section(context, "Hệ máy", systemList)
+        content.addView(systemSection)
+
+        emptyText =
+            TextView(context).apply {
+                text = "Máy chưa có game nào.\nVào mục \"Tải game\" hoặc \"Quét game trên máy\" ở dưới để thêm game."
+                setTextColor(Color.parseColor("#D0C8F0"))
+                textSize = 16f
+                setPadding(dp(48), dp(24), dp(48), dp(8))
+                visibility = View.GONE
+            }
+        content.addView(emptyText)
+
+        settingList = horizontalList(context, settingAdapter)
+        settingSection = section(context, "Cài đặt", settingList)
+        content.addView(settingSection)
+
+        recentSection.visibility = View.GONE
+        favoriteSection.visibility = View.GONE
+        systemSection.visibility = View.GONE
+
+        page.addView(buildHintBar(context), LinearLayout.LayoutParams(MATCH, WRAP))
+
+        // Gamepad shortcuts: X = search, Y = settings (A selects and B goes back by themselves).
+        ViewCompat.addOnUnhandledKeyEventListener(root) { _, event ->
+            val action =
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SEARCH -> ::openSearch
+                    KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_MENU -> ::launchTVSettings
+                    else -> null
+                } ?: return@addOnUnhandledKeyEventListener false
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) action()
+            true
+        }
+        return root
     }
 
     override fun onViewCreated(
@@ -104,22 +192,7 @@ class TVHomeFragment : BrowseSupportFragment() {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-
-        // Mplay: deep purple gradient behind the home rows.
-        view.background =
-            android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF2A1F4E.toInt(), 0xFF140F26.toInt(), 0xFF0B0915.toInt()),
-            )
-
-        recreateAdapter(
-            includeFavorites = false,
-            includeRecentGames = false,
-            includeSystems = false,
-        )
-        setOnSearchClickedListener {
-            findNavController().navigate(R.id.navigation_search)
-        }
+        settingAdapter.submitList(buildSettingsRowItems(indexInProgress = false, scanInProgress = false, moreFavorites = false))
 
         val factory = TVHomeViewModel.Factory(mplaylibDb, requireContext().applicationContext)
         val homeViewModel = ViewModelProvider(this, factory)[TVHomeViewModel::class.java]
@@ -131,113 +204,496 @@ class TVHomeFragment : BrowseSupportFragment() {
     }
 
     private fun update(viewState: TVHomeViewModel.HomeViewState) {
-        val adapterHasFavorites = findAdapterById<ObjectAdapter>(FAVORITES_ADAPTER) != null
-        val adapterHasGames = findAdapterById<ObjectAdapter>(RECENTS_ADAPTER) != null
-        val adapterHasSystems = findAdapterById<ObjectAdapter>(SYSTEM_ADAPTER) != null
+        val favorites = viewState.favoritesGames.take(TVHomeViewModel.CAROUSEL_MAX_ITEMS)
+        recentAdapter.submitList(viewState.recentGames)
+        favoriteAdapter.submitList(favorites)
+        systemAdapter.submitList(viewState.metaSystems)
+        settingAdapter.submitList(
+            buildSettingsRowItems(
+                viewState.indexInProgress,
+                viewState.scanInProgress,
+                viewState.favoritesGames.size > TVHomeViewModel.CAROUSEL_MAX_ITEMS,
+            ),
+        )
 
-        val favoritesChanged = adapterHasFavorites != viewState.favoritesGames.isNotEmpty()
-        val recentsChanged = adapterHasGames != viewState.recentGames.isNotEmpty()
-        val systemsChanged = adapterHasSystems != viewState.metaSystems.isNotEmpty()
+        recentSection.visibility = if (viewState.recentGames.isEmpty()) View.GONE else View.VISIBLE
+        favoriteSection.visibility = if (favorites.isEmpty()) View.GONE else View.VISIBLE
+        systemSection.visibility = if (viewState.metaSystems.isEmpty()) View.GONE else View.VISIBLE
+        emptyText.visibility = if (viewState.metaSystems.isEmpty()) View.VISIBLE else View.GONE
 
-        if (favoritesChanged || recentsChanged || systemsChanged) {
-            recreateAdapter(
-                viewState.favoritesGames.isNotEmpty(),
-                viewState.recentGames.isNotEmpty(),
-                viewState.metaSystems.isNotEmpty(),
+        if (backgroundGameId == -1) {
+            (viewState.recentGames.firstOrNull() ?: favorites.firstOrNull())?.let { showBackground(it) }
+        }
+
+        if (!initialFocusDone) {
+            initialFocusDone = true
+            view?.post {
+                val target =
+                    when {
+                        viewState.recentGames.isNotEmpty() -> recentList
+                        favorites.isNotEmpty() -> favoriteList
+                        else -> tabsRow
+                    }
+                focusFirst(target)
+            }
+        }
+    }
+
+    // ======================================================================================
+    // Top bar and hint bar
+
+    private fun buildTopBar(context: Context): View {
+        val bar =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(40), dp(20), dp(40), dp(4))
+            }
+        tabsRow =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(6), dp(4), dp(6), dp(4))
+                background = rounded(0x26FFFFFF, dp(22).toFloat())
+            }
+        tabsRow.addView(tab(context, "🔍", ::openSearch))
+        tabsRow.addView(tab(context, "Chơi online") { LobbyActivity.launch(requireContext()) })
+        tabsRow.addView(tab(context, "Gần đây") { jumpTo(recentSection, recentList) })
+        tabsRow.addView(tab(context, "Hệ máy") { jumpTo(systemSection, systemList) })
+        tabsRow.addView(tab(context, "Tải game") { WebGamesActivity.launch(requireContext()) })
+        tabsRow.addView(tab(context, "Cài đặt") { jumpTo(settingSection, settingList) })
+        bar.addView(tabsRow, LinearLayout.LayoutParams(WRAP, WRAP))
+        bar.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+        bar.addView(
+            TextView(context).apply {
+                text = "Mplay"
+                setTextColor(Color.WHITE)
+                textSize = 20f
+                typeface = Typeface.DEFAULT_BOLD
+            },
+        )
+        return bar
+    }
+
+    private fun tab(
+        context: Context,
+        label: String,
+        onClick: () -> Unit,
+    ): TextView =
+        TextView(context).apply {
+            text = label
+            textSize = 14f
+            setTextColor(Color.parseColor("#E6E1F5"))
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            isFocusable = true
+            isClickable = true
+            background = selector(rounded(Color.WHITE, dp(18).toFloat()), null)
+            setOnFocusChangeListener { _, hasFocus ->
+                setTextColor(if (hasFocus) Color.parseColor("#1A1430") else Color.parseColor("#E6E1F5"))
+                typeface = if (hasFocus) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            }
+            setOnClickListener { onClick() }
+        }
+
+    private fun buildHintBar(context: Context): View {
+        val bar =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(40), dp(6), dp(40), dp(14))
+            }
+        listOf(
+            Triple("A", "Chọn", 0xFF4CD964.toInt()),
+            Triple("B", "Quay lại", 0xFFFF5A5F.toInt()),
+            Triple("X", "Tìm kiếm", 0xFF4DA3FF.toInt()),
+            Triple("Y", "Cài đặt", 0xFFFFC93C.toInt()),
+        ).forEach { (button, label, color) ->
+            bar.addView(
+                TextView(context).apply {
+                    text = button
+                    setTextColor(color)
+                    textSize = 11f
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER
+                    background =
+                        GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setStroke(dp(2), color)
+                        }
+                },
+                LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(6) },
+            )
+            bar.addView(
+                TextView(context).apply {
+                    text = label
+                    setTextColor(Color.parseColor("#D0C8F0"))
+                    textSize = 13f
+                },
+                LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(26) },
             )
         }
-
-        findAdapterById<ArrayObjectAdapter>(FAVORITES_ADAPTER)?.apply {
-            if (viewState.favoritesGames.size <= TVHomeViewModel.CAROUSEL_MAX_ITEMS) {
-                setItems(viewState.favoritesGames, LEANBACK_MULTI_DIFF_CALLBACK)
-            } else {
-                val allItems =
-                    viewState.favoritesGames.subList(0, TVHomeViewModel.CAROUSEL_MAX_ITEMS) +
-                        listOf(TVSetting(TVSettingType.SHOW_ALL_FAVORITES))
-                setItems(allItems, LEANBACK_MULTI_DIFF_CALLBACK)
-            }
-        }
-
-        findAdapterById<ArrayObjectAdapter>(RECENTS_ADAPTER)
-            ?.setItems(viewState.recentGames, LEANBACK_GAME_DIFF_CALLBACK)
-
-        findAdapterById<ArrayObjectAdapter>(SYSTEM_ADAPTER)
-            ?.setItems(viewState.metaSystems, LEANBACK_SYSTEM_DIFF_CALLBACK)
-
-        findAdapterById<ArrayObjectAdapter>(SETTINGS_ADAPTER)?.setItems(
-            buildSettingsRowItems(viewState.indexInProgress, viewState.scanInProgress),
-            LEANBACK_SETTING_DIFF_CALLBACK,
-        )
+        return bar
     }
 
-    private fun <T> findAdapterById(id: Long): T? {
-        for (i: Int in 0 until adapter.size()) {
-            val listRow = adapter.get(i) as ListRow
-            if (listRow.headerItem.id == id) {
-                return listRow.adapter as T
-            }
-        }
-        return null
-    }
+    // ======================================================================================
+    // Sections
 
-    private fun recreateAdapter(
-        includeFavorites: Boolean,
-        includeRecentGames: Boolean,
-        includeSystems: Boolean,
+    private fun section(
+        context: Context,
+        title: String,
+        list: RecyclerView,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(
+                TextView(context).apply {
+                    text = title
+                    setTextColor(Color.WHITE)
+                    textSize = 17f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(dp(48), dp(14), dp(48), dp(2))
+                },
+            )
+            addView(list, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+
+    private fun horizontalList(
+        context: Context,
+        adapter: RecyclerView.Adapter<*>,
+    ): RecyclerView =
+        RecyclerView(context).apply {
+            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+            this.adapter = adapter
+            clipToPadding = false
+            clipChildren = false
+            setPadding(dp(40), dp(10), dp(40), dp(10))
+            itemAnimator = null
+            isFocusable = false
+            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        }
+
+    private fun jumpTo(
+        section: View,
+        list: RecyclerView,
     ) {
-        val result = ArrayObjectAdapter(ListRowPresenter())
-        val cardSize = resources.getDimensionPixelSize(mplay.mstore.lib.R.dimen.card_size)
-        val systemsCardPadding =
-            resources.getDimensionPixelSize(
-                mplay.mstore.lib.R.dimen.systems_card_padding,
+        if (section.visibility != View.VISIBLE) return
+        scroll.smoothScrollTo(0, section.top)
+        focusFirst(list)
+    }
+
+    private fun focusFirst(target: ViewGroup) {
+        if (target is RecyclerView) {
+            target.scrollToPosition(0)
+            target.post { target.getChildAt(0)?.requestFocus() }
+        } else {
+            target.getChildAt(1)?.requestFocus() ?: target.requestFocus()
+        }
+    }
+
+    private fun showBackground(game: Game) {
+        if (game.id == backgroundGameId) return
+        backgroundGameId = game.id
+        val url = game.coverFrontUrl
+        if (url.isNullOrBlank()) {
+            background.setImageDrawable(null)
+            return
+        }
+        background.load(snapUrl(url), background.context.imageLoader) {
+            size(64, 36) // tiny on purpose: stretched to the screen it looks blurred
+            listener(onError = { _, _ ->
+                background.load(url, background.context.imageLoader) { size(48, 48) }
+            })
+        }
+    }
+
+    // ======================================================================================
+    // Cards
+
+    /** Big 16:9 card: screenshot of the game (box art if there is none), title and "Chơi tiếp". */
+    private inner class GameCardAdapter : ListAdapter<Game, GameCardAdapter.Holder>(GAME_DIFF) {
+        inner class Holder(
+            val card: FrameLayout,
+            val image: ImageView,
+            val title: TextView,
+            val chip: TextView,
+        ) : RecyclerView.ViewHolder(card)
+
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): Holder {
+            val context = parent.context
+            val card = focusCard(context, dp(240), dp(135))
+            val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+            card.addView(image, FrameLayout.LayoutParams(MATCH, MATCH))
+            card.addView(
+                View(context).apply {
+                    background =
+                        GradientDrawable(
+                            GradientDrawable.Orientation.TOP_BOTTOM,
+                            intArrayOf(0x00000000, 0x00000000, 0xCC000000.toInt()),
+                        )
+                },
+                FrameLayout.LayoutParams(MATCH, MATCH),
             )
-        val settingsCardPadding =
-            resources.getDimensionPixelSize(
-                mplay.mstore.lib.R.dimen.settings_card_padding,
+            val title =
+                TextView(context).apply {
+                    setTextColor(Color.WHITE)
+                    textSize = 14f
+                    typeface = Typeface.DEFAULT_BOLD
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setShadowLayer(4f, 0f, 1f, Color.BLACK)
+                }
+            card.addView(
+                title,
+                FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
+                    setMargins(dp(12), 0, dp(12), dp(10))
+                },
             )
-
-        // Mplay: hàng "Chơi online" luôn nằm trên cùng
-        val onlineItems = ArrayObjectAdapter(SettingPresenter(cardSize, settingsCardPadding))
-        onlineItems.setItems(listOf(TVSetting(TVSettingType.ONLINE, true)), LEANBACK_SETTING_DIFF_CALLBACK)
-        result.add(ListRow(HeaderItem(ONLINE_ADAPTER, resources.getString(R.string.mplay_online)), onlineItems))
-
-        if (includeFavorites) {
-            val presenter = ClassPresenterSelector()
-            presenter.addClassPresenter(Game::class.java, GamePresenter(cardSize, gameInteractor))
-            presenter.addClassPresenter(TVSetting::class.java, SettingPresenter(cardSize, settingsCardPadding))
-            val favouritesItems = ArrayObjectAdapter(presenter)
-            val title = resources.getString(R.string.tv_home_section_favorites)
-            result.add(ListRow(HeaderItem(FAVORITES_ADAPTER, title), favouritesItems))
+            val chip =
+                TextView(context).apply {
+                    text = "▶ Chơi tiếp"
+                    setTextColor(Color.WHITE)
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(dp(10), dp(4), dp(10), dp(4))
+                    background = rounded(0xCC3A3550.toInt(), dp(12).toFloat())
+                    visibility = View.GONE
+                }
+            card.addView(
+                chip,
+                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
+                    setMargins(dp(10), 0, 0, dp(34))
+                },
+            )
+            val holder = Holder(card, image, title, chip)
+            card.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
+                    gameInteractor.onGamePlay(getItem(it))
+                }
+            }
+            card.onFocusChangeListener =
+                View.OnFocusChangeListener { v, hasFocus ->
+                    animateFocus(v, hasFocus)
+                    chip.visibility = if (hasFocus) View.VISIBLE else View.GONE
+                    if (hasFocus) {
+                        holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
+                            showBackground(getItem(it))
+                        }
+                    }
+                }
+            return holder
         }
 
-        if (includeRecentGames) {
-            val recentItems = ArrayObjectAdapter(GamePresenter(cardSize, gameInteractor))
-            val title = resources.getString(R.string.tv_home_section_recents)
-            result.add(ListRow(HeaderItem(RECENTS_ADAPTER, title), recentItems))
+        override fun onBindViewHolder(
+            holder: Holder,
+            position: Int,
+        ) {
+            val game = getItem(position)
+            holder.title.text = game.title
+            holder.card.setOnCreateContextMenuListener(GameContextMenuListener(gameInteractor, game))
+            val url = game.coverFrontUrl
+            if (url.isNullOrBlank()) {
+                holder.image.setImageDrawable(CoverUtils.getFallbackDrawable(game))
+                return
+            }
+            val fallback = CoverUtils.getFallbackDrawable(game)
+            holder.image.load(snapUrl(url), holder.image.context.imageLoader) {
+                listener(onError = { _, _ ->
+                    holder.image.load(url, holder.image.context.imageLoader) {
+                        error(fallback)
+                        fallback(fallback)
+                    }
+                })
+            }
+        }
+    }
+
+    /** Console tile: picture of the console and how many games it has. */
+    private inner class SystemAdapter : ListAdapter<MetaSystemInfo, SystemAdapter.Holder>(SYSTEM_DIFF) {
+        inner class Holder(val card: FrameLayout, val image: ImageView, val label: TextView) :
+            RecyclerView.ViewHolder(card)
+
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): Holder {
+            val context = parent.context
+            val card = focusCard(context, dp(116), dp(96))
+            card.background = rounded(0x1FFFFFFF, dp(14).toFloat())
+            val image =
+                ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    setPadding(dp(14), dp(10), dp(14), dp(26))
+                }
+            card.addView(image, FrameLayout.LayoutParams(MATCH, MATCH))
+            val label =
+                TextView(context).apply {
+                    setTextColor(Color.parseColor("#E6E1F5"))
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                }
+            card.addView(
+                label,
+                FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
+                    setMargins(dp(4), 0, dp(4), dp(6))
+                },
+            )
+            val holder = Holder(card, image, label)
+            card.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
+                    val action =
+                        TVHomeFragmentDirections.actionNavigationSystemsToNavigationGames(
+                            getItem(it).metaSystem.name,
+                        )
+                    findNavController().navigate(action)
+                }
+            }
+            card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
+            return holder
         }
 
-        if (includeSystems) {
-            val systemItems = ArrayObjectAdapter(SystemPresenter(cardSize, systemsCardPadding))
-            val title = resources.getString(R.string.tv_home_section_systems)
-            result.add(ListRow(HeaderItem(SYSTEM_ADAPTER, title), systemItems))
+        override fun onBindViewHolder(
+            holder: Holder,
+            position: Int,
+        ) {
+            val info = getItem(position)
+            holder.image.setImageResource(info.metaSystem.imageResId)
+            holder.label.text = "${info.getName(holder.card.context)} · ${info.count}"
+        }
+    }
+
+    /** Coloured tiles: download games, scan, settings, guide… */
+    private inner class SettingAdapter : ListAdapter<TVSetting, SettingAdapter.Holder>(SETTING_DIFF) {
+        inner class Holder(val card: FrameLayout, val icon: ImageView, val label: TextView) :
+            RecyclerView.ViewHolder(card)
+
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): Holder {
+            val context = parent.context
+            val card = focusCard(context, dp(150), dp(96))
+            val icon =
+                ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }
+            card.addView(
+                icon,
+                FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply {
+                    topMargin = dp(16)
+                },
+            )
+            val label =
+                TextView(context).apply {
+                    setTextColor(Color.WHITE)
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER
+                    maxLines = 2
+                }
+            card.addView(
+                label,
+                FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
+                    setMargins(dp(6), 0, dp(6), dp(8))
+                },
+            )
+            val holder = Holder(card, icon, label)
+            card.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
+                    val item = getItem(it)
+                    if (item.enabled) onSettingClicked(item.type)
+                }
+            }
+            card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
+            return holder
         }
 
-        val settingsItems = ArrayObjectAdapter(SettingPresenter(cardSize, settingsCardPadding))
-        settingsItems.setItems(
-            buildSettingsRowItems(indexInProgress = false, scanInProgress = false),
-            LEANBACK_SETTING_DIFF_CALLBACK,
-        )
-        val settingsTitle = resources.getString(R.string.tv_home_section_settings)
-        result.add(ListRow(HeaderItem(SETTINGS_ADAPTER, settingsTitle), settingsItems))
+        override fun onBindViewHolder(
+            holder: Holder,
+            position: Int,
+        ) {
+            val item = getItem(position)
+            val (top, bottom) = item.type.colors
+            holder.card.background =
+                GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(top.toInt(), bottom.toInt())).apply {
+                    cornerRadius = dp(14).toFloat()
+                }
+            holder.icon.setImageResource(item.type.icon)
+            holder.label.text = holder.card.context.getString(item.type.text)
+            holder.card.alpha = if (item.enabled) 1f else 0.5f
+        }
+    }
 
-        adapter = result
+    private fun focusCard(
+        context: Context,
+        width: Int,
+        height: Int,
+    ): FrameLayout =
+        FrameLayout(context).apply {
+            layoutParams =
+                RecyclerView.LayoutParams(width, height).apply {
+                    setMargins(dp(8), 0, dp(8), 0)
+                }
+            isFocusable = true
+            isClickable = true
+            background = rounded(0x33FFFFFF, dp(14).toFloat())
+            foreground = selector(strokeOnly(), null)
+            outlineProvider =
+                object : ViewOutlineProvider() {
+                    override fun getOutline(
+                        view: View,
+                        outline: Outline,
+                    ) {
+                        outline.setRoundRect(0, 0, view.width, view.height, dp(14).toFloat())
+                    }
+                }
+            clipToOutline = true
+        }
+
+    private fun animateFocus(
+        view: View,
+        hasFocus: Boolean,
+    ) {
+        val scale = if (hasFocus) 1.08f else 1f
+        view.animate().scaleX(scale).scaleY(scale).setDuration(150).start()
+        ViewCompat.setElevation(view, if (hasFocus) dp(8).toFloat() else 0f)
+    }
+
+    // ======================================================================================
+    // Actions
+
+    private fun onSettingClicked(type: TVSettingType) {
+        when (type) {
+            TVSettingType.STOP_RESCAN ->
+                LibraryIndexScheduler.cancelLibrarySync(requireContext().applicationContext)
+            TVSettingType.RESCAN ->
+                LibraryIndexScheduler.scheduleLibrarySync(requireContext().applicationContext)
+            TVSettingType.CHOOSE_DIRECTORY ->
+                if (!StorageScanHelper.scanNow(requireActivity())) launchFolderPicker()
+            TVSettingType.SETTINGS -> launchTVSettings()
+            TVSettingType.ONLINE -> LobbyActivity.launch(requireContext())
+            TVSettingType.WEB_GAMES -> WebGamesActivity.launch(requireContext())
+            TVSettingType.GUIDE -> GuideActivity.launch(requireContext())
+            TVSettingType.SHOW_ALL_FAVORITES -> launchFavorites()
+            TVSettingType.SAVE_SYNC -> SaveSyncWork.enqueueManualWork(requireContext().applicationContext)
+        }
     }
 
     private fun buildSettingsRowItems(
         indexInProgress: Boolean,
         scanInProgress: Boolean,
+        moreFavorites: Boolean,
     ): List<TVSetting> {
         return mutableListOf<TVSetting>().apply {
+            add(TVSetting(TVSettingType.ONLINE, true))
+            add(TVSetting(TVSettingType.WEB_GAMES, true))
+            add(TVSetting(TVSettingType.CHOOSE_DIRECTORY, !indexInProgress))
+            if (moreFavorites) add(TVSetting(TVSettingType.SHOW_ALL_FAVORITES, true))
             if (saveSyncManager.isSupported() && saveSyncManager.isConfigured()) {
                 add(TVSetting(TVSettingType.SAVE_SYNC, !indexInProgress))
             }
@@ -246,11 +702,14 @@ class TVHomeFragment : BrowseSupportFragment() {
             } else {
                 add(TVSetting(TVSettingType.RESCAN, !indexInProgress))
             }
-
-            add(TVSetting(TVSettingType.WEB_GAMES, true))
-            add(TVSetting(TVSettingType.CHOOSE_DIRECTORY, !indexInProgress))
             add(TVSetting(TVSettingType.SETTINGS, !indexInProgress))
             add(TVSetting(TVSettingType.GUIDE, true))
+        }
+    }
+
+    private fun openSearch() {
+        if (findNavController().currentDestination?.id == R.id.navigation_home) {
+            findNavController().navigate(R.id.navigation_search)
         }
     }
 
@@ -270,95 +729,78 @@ class TVHomeFragment : BrowseSupportFragment() {
         findNavController().navigate(R.id.navigation_favorites)
     }
 
+    // ======================================================================================
+    // Small helpers
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun rounded(
+        color: Int,
+        radius: Float,
+    ) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = radius
+    }
+
+    private fun strokeOnly() =
+        GradientDrawable().apply {
+            setColor(Color.TRANSPARENT)
+            cornerRadius = dp(14).toFloat()
+            setStroke(dp(3), Color.WHITE)
+        }
+
+    private fun selector(
+        focused: android.graphics.drawable.Drawable,
+        normal: android.graphics.drawable.Drawable?,
+    ) = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), focused)
+        addState(intArrayOf(), normal ?: android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+    }
+
     companion object {
-        const val RECENTS_ADAPTER = 1L
-        const val SYSTEM_ADAPTER = 2L
-        const val SETTINGS_ADAPTER = 3L
-        const val FAVORITES_ADAPTER = 4L
-        const val ONLINE_ADAPTER = 5L
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-        val LEANBACK_MULTI_DIFF_CALLBACK =
-            object : DiffCallback<Any>() {
-                override fun areContentsTheSame(
-                    oldItem: Any,
-                    newItem: Any,
-                ): Boolean {
-                    return when {
-                        (oldItem is Game && newItem is Game) -> {
-                            LEANBACK_GAME_DIFF_CALLBACK.areContentsTheSame(oldItem, newItem)
-                        }
-                        (oldItem is TVSetting && newItem is TVSetting) -> {
-                            LEANBACK_SETTING_DIFF_CALLBACK.areContentsTheSame(oldItem, newItem)
-                        }
-                        else -> false
-                    }
-                }
+        /** libretro keeps screenshots next to the box art: wide pictures for the big cards. */
+        fun snapUrl(coverUrl: String) = coverUrl.replace("/Named_Boxarts/", "/Named_Snaps/")
 
-                override fun areItemsTheSame(
-                    oldItem: Any,
-                    newItem: Any,
-                ): Boolean {
-                    return when {
-                        (oldItem is Game && newItem is Game) -> {
-                            LEANBACK_GAME_DIFF_CALLBACK.areItemsTheSame(oldItem, newItem)
-                        }
-                        (oldItem is TVSetting && newItem is TVSetting) -> {
-                            LEANBACK_SETTING_DIFF_CALLBACK.areItemsTheSame(oldItem, newItem)
-                        }
-                        else -> false
-                    }
-                }
-            }
-
-        val LEANBACK_GAME_DIFF_CALLBACK =
-            object : DiffCallback<Game>() {
-                override fun areContentsTheSame(
-                    oldItem: Game,
-                    newItem: Game,
-                ): Boolean {
-                    return oldItem == newItem
-                }
-
+        private val GAME_DIFF =
+            object : DiffUtil.ItemCallback<Game>() {
                 override fun areItemsTheSame(
                     oldItem: Game,
                     newItem: Game,
-                ): Boolean {
-                    return oldItem.id == newItem.id
-                }
+                ) = oldItem.id == newItem.id
+
+                override fun areContentsTheSame(
+                    oldItem: Game,
+                    newItem: Game,
+                ) = oldItem == newItem
             }
 
-        val LEANBACK_SYSTEM_DIFF_CALLBACK =
-            object : DiffCallback<MetaSystemInfo>() {
-                override fun areContentsTheSame(
-                    oldInfo: MetaSystemInfo,
-                    newInfo: MetaSystemInfo,
-                ): Boolean {
-                    return oldInfo == newInfo
-                }
-
+        private val SYSTEM_DIFF =
+            object : DiffUtil.ItemCallback<MetaSystemInfo>() {
                 override fun areItemsTheSame(
-                    oldInfo: MetaSystemInfo,
-                    newInfo: MetaSystemInfo,
-                ): Boolean {
-                    return oldInfo.metaSystem.name == newInfo.metaSystem.name
-                }
+                    oldItem: MetaSystemInfo,
+                    newItem: MetaSystemInfo,
+                ) = oldItem.metaSystem == newItem.metaSystem
+
+                override fun areContentsTheSame(
+                    oldItem: MetaSystemInfo,
+                    newItem: MetaSystemInfo,
+                ) = oldItem == newItem
             }
 
-        val LEANBACK_SETTING_DIFF_CALLBACK =
-            object : DiffCallback<TVSetting>() {
-                override fun areContentsTheSame(
-                    oldItem: TVSetting,
-                    newItem: TVSetting,
-                ): Boolean {
-                    return oldItem == newItem
-                }
-
+        private val SETTING_DIFF =
+            object : DiffUtil.ItemCallback<TVSetting>() {
                 override fun areItemsTheSame(
                     oldItem: TVSetting,
                     newItem: TVSetting,
-                ): Boolean {
-                    return oldItem.type == newItem.type
-                }
+                ) = oldItem.type == newItem.type
+
+                override fun areContentsTheSame(
+                    oldItem: TVSetting,
+                    newItem: TVSetting,
+                ) = oldItem == newItem
             }
     }
 
