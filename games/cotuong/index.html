@@ -242,7 +242,7 @@
   }
 
   // ------------------------------------------------------------------ AI (Web Worker)
-  var worker = null, pendingAi = 0, soloLevel = 1;
+  var worker = null, pendingAi = 0, soloLevel = +(localStorage.getItem("xq_level") || 1);
   try { worker = new Worker("engine.js"); } catch (e) { worker = null; }
   if (worker) worker.onmessage = function (e) {
     if (e.data.id !== pendingAi || mode !== "ai" || side === myColor || over) return;
@@ -475,7 +475,7 @@
         net.room = d.room; net.host = true;
         closeDialog();
         net.soloGame();
-        dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy trong lúc chờ. Có người xin vào, bạn sẽ được hỏi.", [["OK", null]]);
+        dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy (mức " + XQ.LEVELS[soloLevel].name + ") trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi.\nĐổi mức máy: bấm Back → Đổi mức máy.", [["▶ Chơi", null], ["🎚 Đổi mức máy", pickLevel]]);
       } else if (d.op === "knock") {
         // Someone asks to join my room: pause my game and ask.
         pendingAi++; $("thinking").style.display = "none";
@@ -562,7 +562,7 @@
     if (!b) return;
     setFocus(b);
     var act = b.getAttribute("data-act"), level = b.getAttribute("data-level");
-    if (level !== null) { newGame("ai", { level: +level }); return; }
+    if (level !== null) { soloLevel = +level; localStorage.setItem("xq_level", level); newGame("ai", { level: +level }); return; }
     switch (act) {
       case "ai": show("levels"); break;
       case "local": newGame("local"); break;
@@ -586,9 +586,21 @@
     $("labelMode").textContent = labelsVN ? "Chữ Việt" : "Chữ Hán";
     $("colorMode").textContent = humanColor === 1 ? "Đỏ (đi trước)" : "Đen (đi sau)";
   }
+  // Choose how strong the computer is, then start a new game at that level.
+  function pickLevel() {
+    var btns = XQ.LEVELS.map(function (lv, i) {
+      return [(i === aiLevel ? "✔ " : "") + lv.name, function () {
+        soloLevel = i; localStorage.setItem("xq_level", i);
+        newGame("ai", { level: i, color: myColor });
+      }];
+    });
+    btns.push(["Huỷ", null]);
+    dialog("Mức độ của máy", "Chọn mức rồi chơi lại ván mới.", btns);
+  }
   function openGameMenu() {
     var items = [["▶ Chơi tiếp", null]];
     if (mode !== "online") items.push(["↶ Đi lại", undo]);
+    if (mode === "ai") items.push(["🎚 Đổi mức máy", pickLevel]);
     items.push(["↻ Ván mới", function () { document.querySelector('[data-act="newgame"]').click(); }]);
     items.push(["☰ Về menu", quitToMenu]);
     dialog("Tạm dừng", "", items);
