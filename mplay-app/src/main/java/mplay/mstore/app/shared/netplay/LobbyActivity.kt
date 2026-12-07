@@ -205,7 +205,7 @@ class LobbyActivity : AppCompatActivity() {
                         c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }.trim()
                     }.getOrDefault("")
                 }
-            notice.text = text
+            notice.text = noticeText(text)
             notice.visibility = if (text.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
         }
     }
@@ -511,6 +511,16 @@ class LobbyActivity : AppCompatActivity() {
         grid.getChildAt(0)?.requestFocus()
     }
 
+    /**
+     * sanh.txt may use simple HTML: <b>, <i>, <u>, <big>, <small>, <font color="#FF5555">, <br>.
+     * Each line of the file is also shown on its own line.
+     */
+    private fun noticeText(text: String): CharSequence {
+        if (text.isEmpty()) return text
+        val html = text.replace("\r\n", "\n").replace("\n", "<br>")
+        return androidx.core.text.HtmlCompat.fromHtml(html, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY)
+    }
+
     // --- local games ---------------------------------------------------------------------
 
     private fun localGames(systems: Set<String>): List<LocalGame> =
@@ -577,7 +587,10 @@ class LobbyActivity : AppCompatActivity() {
                 AlertDialog.Builder(this@LobbyActivity)
                     .setTitle("Chưa có game")
                     .setMessage("Máy chưa có game NES, SNES, Mega Drive, Master System, PC Engine hay PS1 nào. Hãy chép hoặc tải game về trước.")
-                    .setPositiveButton("Đã hiểu", null)
+                    .setPositiveButton("Mở trang tải game") { _, _ ->
+                        mplay.mstore.app.shared.store.WebGamesActivity.launch(this@LobbyActivity)
+                    }
+                    .setNegativeButton("Đóng", null)
                     .show()
                 return@launch
             }
@@ -622,7 +635,10 @@ class LobbyActivity : AppCompatActivity() {
                         "Phòng đang chơi \"${room.gameName.ifBlank { room.game }}\" (file ${room.game}).\n\n" +
                             "Hãy chép hoặc tải đúng file game này vào máy rồi vào lại phòng.",
                     )
-                    .setPositiveButton("Đã hiểu", null)
+                    .setPositiveButton("Mở trang tải game") { _, _ ->
+                        mplay.mstore.app.shared.store.WebGamesActivity.launch(this@LobbyActivity)
+                    }
+                    .setNegativeButton("Đóng", null)
                     .show()
                 return@launch
             }
