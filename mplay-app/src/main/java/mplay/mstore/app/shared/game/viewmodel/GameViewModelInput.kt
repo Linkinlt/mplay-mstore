@@ -423,6 +423,15 @@ class GameViewModelInput(
                             return@safeCollect
                         }
                     }
+
+                    // Mplay: Select + Start always opens the menu too, for pads whose L3 / R3
+                    // don't send anything in some modes (many 2.4G receivers).
+                    if (action == KeyEvent.ACTION_DOWN &&
+                        pressedKeys.containsAll(listOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_START))
+                    ) {
+                        sideEffects.showMenu(tilt, this)
+                        return@safeCollect
+                    }
                 }
 
                 port?.let {
