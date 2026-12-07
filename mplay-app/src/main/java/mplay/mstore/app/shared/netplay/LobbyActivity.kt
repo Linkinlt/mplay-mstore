@@ -157,7 +157,6 @@ class LobbyActivity : AppCompatActivity() {
         } else {
             intent.getStringExtra(EXTRA_JOIN_ROOM)?.let { joinByCode(it) }
             if (intent.getBooleanExtra(EXTRA_CREATE_ROOM, false)) createRoom()
-            if (intent.getBooleanExtra(EXTRA_CREATE, false)) createRoom()
         }
 
         // Refresh the room list every few seconds while the screen is open.
@@ -859,14 +858,6 @@ class LobbyActivity : AppCompatActivity() {
         /** Opens the lobby straight on "Tạo phòng" (used by the TV home). */
         fun launchCreate(context: Context) {
             val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_CREATE_ROOM, true)
-            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-        }
-        const val EXTRA_CREATE = "mplay_create_room"
-
-        /** Opens the lobby straight on "Tạo phòng" (system and game pickers). */
-        fun launchCreate(context: Context) {
-            val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_CREATE, true)
             if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }
