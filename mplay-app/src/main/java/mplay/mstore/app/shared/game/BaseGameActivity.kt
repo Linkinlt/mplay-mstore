@@ -447,8 +447,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             loadSave: Boolean,
             useLeanback: Boolean,
         ) {
+            // Mplay: phones also open the TV home, but they need the touch pad: the TV game
+            // screen (gamepad only) is used on real TVs and devices without a touch screen.
+            val tvGameScreen = mplay.mstore.app.tv.shared.TVHelper.isTVScreen(activity)
             val gameActivity =
-                if (useLeanback) {
+                if (tvGameScreen) {
                     TVGameActivity::class.java
                 } else {
                     GameActivity::class.java
@@ -457,7 +460,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 Intent(activity, gameActivity).apply {
                     putExtra(EXTRA_GAME, game)
                     putExtra(EXTRA_LOAD_SAVE, loadSave)
-                    putExtra(EXTRA_LEANBACK, useLeanback)
+                    putExtra(EXTRA_LEANBACK, tvGameScreen)
                     putExtra(EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
                 },
                 REQUEST_PLAY_GAME,

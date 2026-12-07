@@ -162,9 +162,9 @@ class TVHomeFragment : Fragment() {
         page.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
         // Open online rooms, refreshed every few seconds while the home screen is shown.
+        // "Chơi online" on top: name, create/join/refresh buttons, the newest rooms, "Xem thêm".
         roomList = horizontalList(context, roomAdapter)
-        roomSection = section(context, "🎮 Phòng đang mở · bấm để vào chơi cùng", roomList)
-        roomSection.visibility = View.GONE
+        roomSection = buildOnlineSection(context)
         content.addView(roomSection)
 
         recentList = horizontalList(context, recentAdapter)
@@ -188,7 +188,7 @@ class TVHomeFragment : Fragment() {
             TextView(context).apply {
                 text = "Máy chưa có game nào.\nVào mục \"Tải game\" hoặc \"Quét game trên máy\" ở dưới để thêm game."
                 setTextColor(Color.parseColor("#D0C8F0"))
-                textSize = 16f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f)
                 setPadding(side + dp(8), dp(24), side + dp(8), dp(8))
                 visibility = View.GONE
             }
@@ -221,6 +221,7 @@ class TVHomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        if (::nameButton.isInitialized) updateNameButton()
         CustomCovers.onChanged = {
             recentAdapter.notifyDataSetChanged()
             multiAdapter.notifyDataSetChanged()
@@ -275,6 +276,119 @@ class TVHomeFragment : Fragment() {
         }
     }
 
+    private lateinit var nameButton: TextView
+
+    private fun buildOnlineSection(context: Context): LinearLayout {
+        val sectionView =
+            LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        sectionView.addView(
+            TextView(context).apply {
+                text = "🎮 Chơi online"
+                setTextColor(Color.WHITE)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f)
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(side + dp(8), dp(8), side + dp(8), 0)
+            },
+        )
+        val buttons =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(side + dp(4), dp(8), side, dp(2))
+            }
+        nameButton = pill(context, "") { askPlayerName() }
+        buttons.addView(nameButton)
+        buttons.addView(pill(context, "➕ Tạo phòng") { LobbyActivity.launchCreate(requireContext()) })
+        buttons.addView(pill(context, "🔑 Vào phòng") { askRoomCode() })
+        buttons.addView(pill(context, "⟳ Làm mới") { viewLifecycleOwner.lifecycleScope.launch { refreshRooms() } })
+        sectionView.addView(
+            android.widget.HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                addView(buttons)
+            },
+        )
+        sectionView.addView(roomList, LinearLayout.LayoutParams(MATCH, WRAP))
+        updateNameButton()
+        roomAdapter.submitList(listOf(EMPTY_ROOM, MORE_ROOMS))
+        return sectionView
+    }
+
+    private fun pill(
+        context: Context,
+        label: String,
+        onClick: () -> Unit,
+    ): TextView =
+        TextView(context).apply {
+            text = label
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            isFocusable = true
+            isClickable = true
+            background =
+                android.graphics.drawable.StateListDrawable().apply {
+                    val active = rounded(Color.WHITE, dp(18).toFloat())
+                    addState(intArrayOf(android.R.attr.state_pressed), active)
+                    addState(intArrayOf(android.R.attr.state_focused), active)
+                    addState(intArrayOf(), rounded(0x33FFFFFF, dp(18).toFloat()))
+                }
+            setOnFocusChangeListener { _, hasFocus -> setTextColor(if (hasFocus) Color.parseColor("#1A1430") else Color.WHITE) }
+            setOnClickListener { onClick() }
+            layoutParams =
+                LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(8) }
+        }
+
+    private fun playerPrefs() = SharedPreferencesHelper.getSharedPreferences(requireContext())
+
+    private fun updateNameButton() {
+        val saved = playerPrefs().getString(NetplayPending.PLAYER_NAME_KEY, null)
+        nameButton.text = if (saved.isNullOrBlank()) "👋 Chào bạn! Đặt tên" else "👋 Chào, $saved"
+    }
+
+    private fun askPlayerName() {
+        val input =
+            android.widget.EditText(requireContext()).apply {
+                hint = "Ví dụ: Tùng Sơn La"
+                setSingleLine()
+                setText(playerPrefs().getString(NetplayPending.PLAYER_NAME_KEY, "") ?: "")
+                imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            }
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Tên chơi online")
+            .setMessage("Tên này hiện ở phòng chờ và cho người chơi cùng thấy.")
+            .setView(input)
+            .setNegativeButton("Huỷ", null)
+            .setPositiveButton("Lưu") { _, _ ->
+                val name = input.text.toString().trim().take(24)
+                if (name.isNotEmpty()) playerPrefs().edit().putString(NetplayPending.PLAYER_NAME_KEY, name).apply()
+                updateNameButton()
+            }
+            .show()
+    }
+
+    private fun askRoomCode() {
+        val input =
+            android.widget.EditText(requireContext()).apply {
+                hint = "Ví dụ: 1234"
+                setSingleLine()
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            }
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Vào phòng bằng số phòng")
+            .setMessage("Nhập số phòng (4 chữ số) mà bạn bè đọc cho bạn.")
+            .setView(input)
+            .setNegativeButton("Huỷ", null)
+            .setPositiveButton("Vào phòng") { _, _ ->
+                val code = input.text.toString().trim()
+                if (code.isNotEmpty()) LobbyActivity.launchJoin(requireContext(), code)
+            }
+            .show()
+    }
+
     /** One tiny request to the Mplay server; shows the rooms still waiting for a player. */
     private suspend fun refreshRooms() {
         val appContext = requireContext().applicationContext
@@ -285,8 +399,8 @@ class TVHomeFragment : Fragment() {
                     NetplaySession.listRooms(server).filter { !it.playing }
                 }.getOrDefault(emptyList())
             }
-        roomAdapter.submitList(rooms)
-        roomSection.visibility = if (rooms.isEmpty()) View.GONE else View.VISIBLE
+        val shown = rooms.take(4).ifEmpty { listOf(EMPTY_ROOM) }
+        roomAdapter.submitList(shown + MORE_ROOMS)
     }
 
     private fun update(viewState: TVHomeViewModel.HomeViewState) {
@@ -349,7 +463,7 @@ class TVHomeFragment : Fragment() {
                 background = rounded(0x26FFFFFF, dp(22).toFloat())
             }
         tabsRow.addView(tab(context, "🔍", ::openSearch))
-        tabsRow.addView(tab(context, "Chơi online") { LobbyActivity.launch(requireContext()) })
+        tabsRow.addView(tab(context, "Chơi online") { jumpTo(roomSection, roomList) })
         tabsRow.addView(tab(context, "Gần đây") { jumpTo(recentSection, recentList) })
         tabsRow.addView(tab(context, "Hệ máy") { jumpTo(systemSection, systemList) })
         tabsRow.addView(tab(context, "Tải game") { WebGamesActivity.launch(requireContext()) })
@@ -367,7 +481,7 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = "Mplay"
                     setTextColor(Color.WHITE)
-                    textSize = 20f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 20f)
                     typeface = Typeface.DEFAULT_BOLD
                     setPadding(dp(16), 0, 0, 0)
                 },
@@ -383,7 +497,7 @@ class TVHomeFragment : Fragment() {
     ): TextView =
         TextView(context).apply {
             text = label
-            textSize = 14f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
             setTextColor(Color.parseColor("#E6E1F5"))
             gravity = Gravity.CENTER
             setPadding(dp(14), dp(6), dp(14), dp(6))
@@ -414,7 +528,7 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = button
                     setTextColor(color)
-                    textSize = 11f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     background =
@@ -429,7 +543,7 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = label
                     setTextColor(Color.parseColor("#D0C8F0"))
-                    textSize = 13f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f)
                 },
                 LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(26) },
             )
@@ -451,7 +565,7 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = title
                     setTextColor(Color.WHITE)
-                    textSize = 16f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f)
                     typeface = Typeface.DEFAULT_BOLD
                     setPadding(side + dp(8), dp(8), side + dp(8), 0)
                 },
@@ -555,7 +669,7 @@ class TVHomeFragment : Fragment() {
             val title =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 14f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
                     typeface = Typeface.DEFAULT_BOLD
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
@@ -571,7 +685,7 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = "▶ Chơi tiếp"
                     setTextColor(Color.WHITE)
-                    textSize = 12f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12f)
                     typeface = Typeface.DEFAULT_BOLD
                     setPadding(dp(10), dp(4), dp(10), dp(4))
                     background = rounded(0xCC3A3550.toInt(), dp(12).toFloat())
@@ -656,7 +770,7 @@ class TVHomeFragment : Fragment() {
             val name =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 12f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12f)
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 1
@@ -667,7 +781,7 @@ class TVHomeFragment : Fragment() {
             val count =
                 TextView(context).apply {
                     setTextColor(Color.parseColor("#B8B0D8"))
-                    textSize = 11f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
                     gravity = Gravity.CENTER
                 }
             column.addView(count, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -734,7 +848,7 @@ class TVHomeFragment : Fragment() {
             val label =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 11f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 2
@@ -780,12 +894,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, sz(212), sz(84))
-            card.background =
-                GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(0xFF7C4DFF.toInt(), 0xFF3A1F8C.toInt()),
-                ).apply { cornerRadius = dp(14).toFloat() }
+            val card = focusCard(context, sz(200), sz(80))
             val column =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -795,7 +904,7 @@ class TVHomeFragment : Fragment() {
             val title =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 15f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15f)
                     typeface = Typeface.DEFAULT_BOLD
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
@@ -804,7 +913,7 @@ class TVHomeFragment : Fragment() {
             val detail =
                 TextView(context).apply {
                     setTextColor(Color.parseColor("#E0D8FF"))
-                    textSize = 12f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12f)
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
                     setPadding(0, dp(4), 0, 0)
@@ -814,7 +923,11 @@ class TVHomeFragment : Fragment() {
             val holder = Holder(card, title, detail)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
-                    LobbyActivity.launchJoin(requireContext(), getItem(it).room)
+                    when (val room = getItem(it)) {
+                        MORE_ROOMS -> LobbyActivity.launch(requireContext())
+                        EMPTY_ROOM -> LobbyActivity.launchCreate(requireContext())
+                        else -> LobbyActivity.launchJoin(requireContext(), room.room)
+                    }
                 }
             }
             card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
@@ -826,6 +939,18 @@ class TVHomeFragment : Fragment() {
             position: Int,
         ) {
             val room = getItem(position)
+            if (room == MORE_ROOMS || room == EMPTY_ROOM) {
+                val more = room == MORE_ROOMS
+                holder.card.background = rounded(0x26FFFFFF, dp(14).toFloat()).apply { setStroke(dp(1), 0x55FFFFFF) }
+                holder.title.text = if (more) "Xem thêm ›" else "Chưa có phòng nào"
+                holder.detail.text = if (more) "Tất cả phòng, mật khẩu, máy chủ" else "Bấm để tạo phòng mới"
+                return
+            }
+            holder.card.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF7C4DFF.toInt(), 0xFF3A1F8C.toInt()),
+                ).apply { cornerRadius = dp(14).toFloat() }
             val lock = if (room.locked) "🔒 " else ""
             holder.title.text = lock + room.gameName.ifBlank { room.game }
             val host = room.host.ifBlank { "?" }
@@ -899,7 +1024,6 @@ class TVHomeFragment : Fragment() {
         moreFavorites: Boolean,
     ): List<TVSetting> {
         return mutableListOf<TVSetting>().apply {
-            add(TVSetting(TVSettingType.ONLINE, true))
             add(TVSetting(TVSettingType.WEB_GAMES, true))
             add(TVSetting(TVSettingType.CHOOSE_DIRECTORY, !indexInProgress))
             if (moreFavorites) add(TVSetting(TVSettingType.SHOW_ALL_FAVORITES, true))
@@ -952,8 +1076,7 @@ class TVHomeFragment : Fragment() {
     private fun sz(value: Int): Int = dp(if (compact) (value * 0.85f).toInt() else value)
 
     private fun hasRemoteOrGamepad(context: Context): Boolean {
-        if (mplay.mstore.app.tv.shared.TVHelper.isTV(context)) return true
-        if (context.resources.configuration.touchscreen == android.content.res.Configuration.TOUCHSCREEN_NOTOUCH) return true
+        if (mplay.mstore.app.tv.shared.TVHelper.isTVScreen(context)) return true
         return android.view.InputDevice.getDeviceIds().any { id ->
             val sources = android.view.InputDevice.getDevice(id)?.sources ?: 0
             sources and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD
@@ -992,6 +1115,10 @@ class TVHomeFragment : Fragment() {
         fun snapUrl(coverUrl: String) = coverUrl.replace("/Named_Boxarts/", "/Named_Snaps/")
 
         private const val ROOMS_REFRESH_MS = 8000L
+
+        /** Pseudo rooms for the "Chưa có phòng" and "Xem thêm" tiles. */
+        private val EMPTY_ROOM = NetplaySession.RoomInfo("__empty__", "", "", "", "", false, false)
+        private val MORE_ROOMS = NetplaySession.RoomInfo("__more__", "", "", "", "", false, false)
 
         private val ROOM_DIFF =
             object : DiffUtil.ItemCallback<NetplaySession.RoomInfo>() {

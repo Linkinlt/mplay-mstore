@@ -45,6 +45,7 @@ class LobbyActivity : AppCompatActivity() {
         val fileName: String,
         val systemId: String,
         val cover: String?,
+        val lastPlayedAt: Long = 0,
     )
 
     private lateinit var serverLine: TextView
@@ -117,7 +118,6 @@ class LobbyActivity : AppCompatActivity() {
             menuButton("") { lastGame()?.let { askPasswordAndHost(server(), it) } }.apply {
                 visibility = android.view.View.GONE
             }
-        menu.addView(quickHost)
         menu.addView(menuButton("⟳  Làm mới") { refresh() })
         menu.addView(menuButton("⚙  Máy chủ") { askServer() })
         column.addView(
@@ -156,6 +156,8 @@ class LobbyActivity : AppCompatActivity() {
             askName(first = true)
         } else {
             intent.getStringExtra(EXTRA_JOIN_ROOM)?.let { joinByCode(it) }
+            if (intent.getBooleanExtra(EXTRA_CREATE_ROOM, false)) createRoom()
+            if (intent.getBooleanExtra(EXTRA_CREATE, false)) createRoom()
         }
 
         // Refresh the room list every few seconds while the screen is open.
@@ -432,6 +434,7 @@ class LobbyActivity : AppCompatActivity() {
     /** Step 1 of "Tạo phòng": pick the console, then the game. */
     private fun showSystemPicker(
         games: List<LocalGame>,
+        onPickGame: ((LocalGame) -> Unit)? = null,
         onPick: (List<LocalGame>) -> Unit,
     ) {
         val bySystem = games.groupBy { it.systemId }
@@ -494,19 +497,85 @@ class LobbyActivity : AppCompatActivity() {
                 },
             )
         }
+        // "Game vừa chơi": the last played games, one tap to create the room.
+        val recent = games.filter { it.lastPlayedAt > 0 }.sortedByDescending { it.lastPlayedAt }.take(8)
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var firstRecent: android.view.View? = null
+        if (onPickGame != null && recent.isNotEmpty()) {
+            content.addView(sectionLabel("Game vừa chơi"))
+            val row =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(dp(8f), 0, dp(8f), dp(4f))
+                }
+            recent.forEach { game ->
+                val item =
+                    LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        isFocusable = true
+                        isClickable = true
+                        background = focusBackground()
+                        setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
+                        setOnClickListener {
+                            dialog?.dismiss()
+                            onPickGame(game)
+                        }
+                    }
+                item.addView(
+                    coverView(
+                        mplay.mstore.app.shared.covers.CustomCovers.urlFor(this, game.fileName, game.title) ?: game.cover,
+                        game.title,
+                        80f,
+                    ),
+                    LinearLayout.LayoutParams(dp(80f), dp(80f)),
+                )
+                item.addView(
+                    TextView(this).apply {
+                        text = game.title
+                        setTextColor(Color.WHITE)
+                        textSize = 12f
+                        gravity = Gravity.CENTER
+                        maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setPadding(0, dp(4f), 0, 0)
+                    },
+                    LinearLayout.LayoutParams(dp(88f), ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+                if (firstRecent == null) firstRecent = item
+                row.addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6f) })
+            }
+            content.addView(
+                android.widget.HorizontalScrollView(this).apply {
+                    isHorizontalScrollBarEnabled = false
+                    addView(row)
+                },
+            )
+            content.addView(sectionLabel("Hoặc chọn hệ máy"))
+        }
+        content.addView(grid)
         dialog =
             AlertDialog.Builder(this)
-                .setTitle("Bước 1: Chọn hệ máy")
+                .setTitle(if (firstRecent != null) "Tạo phòng: chọn game" else "Bước 1: Chọn hệ máy")
                 .setView(
                     ScrollView(this).apply {
                         setBackgroundColor(Color.parseColor("#17132A"))
-                        addView(grid)
+                        addView(content)
                     },
                 )
                 .setNegativeButton("Huỷ", null)
                 .show()
-        grid.getChildAt(0)?.requestFocus()
+        (firstRecent ?: grid.getChildAt(0))?.requestFocus()
     }
+
+    private fun sectionLabel(text: String) =
+        TextView(this).apply {
+            this.text = text
+            setTextColor(Color.parseColor("#FFD23F"))
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(16f), dp(10f), dp(16f), dp(4f))
+        }
 
     private fun showGamePicker(
         games: List<LocalGame>,
@@ -590,11 +659,18 @@ class LobbyActivity : AppCompatActivity() {
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
                 val placeholders = systems.joinToString(",") { "?" }
                 db.rawQuery(
-                    "SELECT id, title, fileName, systemId, coverFrontUrl FROM games WHERE systemId IN ($placeholders) ORDER BY title",
+                    "SELECT id, title, fileName, systemId, coverFrontUrl, lastPlayedAt FROM games WHERE systemId IN ($placeholders) ORDER BY title",
                     systems.toTypedArray(),
                 ).use { c ->
                     val result = mutableListOf<LocalGame>()
-                    while (c.moveToNext()) result.add(LocalGame(c.getInt(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4)))
+                    while (c.moveToNext()) {
+                        result.add(
+                            LocalGame(
+                                c.getInt(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4),
+                                if (c.isNull(5)) 0L else c.getLong(5),
+                            ),
+                        )
+                    }
                     result
                 }
             }
@@ -655,7 +731,9 @@ class LobbyActivity : AppCompatActivity() {
                     .show()
                 return@launch
             }
-            showSystemPicker(games) { systemGames -> showGamePicker(systemGames) { askPasswordAndHost(address, it) } }
+            showSystemPicker(games, onPickGame = { askPasswordAndHost(address, it) }) { systemGames ->
+                showGamePicker(systemGames) { askPasswordAndHost(address, it) }
+            }
         }
     }
 
@@ -776,6 +854,22 @@ class LobbyActivity : AppCompatActivity() {
         private const val LAST_GAME_KEY = "mplay_netplay_last_game_id"
 
         const val EXTRA_JOIN_ROOM = "mplay_join_room"
+        const val EXTRA_CREATE_ROOM = "mplay_create_room"
+
+        /** Opens the lobby straight on "Tạo phòng" (used by the TV home). */
+        fun launchCreate(context: Context) {
+            val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_CREATE_ROOM, true)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
+        const val EXTRA_CREATE = "mplay_create_room"
+
+        /** Opens the lobby straight on "Tạo phòng" (system and game pickers). */
+        fun launchCreate(context: Context) {
+            val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_CREATE, true)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
 
         /** Opens the lobby and joins room [code] (used by the room tiles on the TV home). */
         fun launchJoin(

@@ -98,7 +98,7 @@ class TVSearchFragment : Fragment() {
                 hint = "🔍  Gõ tên game (ví dụ: contra, mario…)"
                 setHintTextColor(Color.parseColor("#9C94C0"))
                 setTextColor(Color.WHITE)
-                textSize = 18f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18f)
                 setSingleLine()
                 setPadding(dp(20), dp(12), dp(20), dp(12))
                 background =
@@ -156,7 +156,7 @@ class TVSearchFragment : Fragment() {
         info =
             TextView(context).apply {
                 setTextColor(Color.parseColor("#D0C8F0"))
-                textSize = 14f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
                 setPadding(dp(6), dp(12), 0, dp(4))
             }
         page.addView(info)
@@ -284,7 +284,7 @@ class TVSearchFragment : Fragment() {
             val title =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 12f
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12f)
                     gravity = Gravity.CENTER
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
