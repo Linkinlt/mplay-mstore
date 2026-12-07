@@ -25,7 +25,7 @@ import struct
 import time
 
 MAX_MESSAGE = 16 * 1024 * 1024  # save states of bigger systems fit; NES is a few KB
-ROOM_TIMEOUT = 10 * 60  # a created room waits this long for the second player
+ROOM_TIMEOUT = 6 * 60 * 60  # an open room lives this long (the host pings it while playing alone)
 
 log = logging.getLogger("mplay")
 
@@ -58,6 +58,7 @@ class Room:
         self.players = {}  # 1 / 2 -> writer
         self.ready = asyncio.Event()
         self.knock = None  # future: the host's yes / no for the player asking to join
+        self.guest_left = asyncio.Event()  # player 2 left: the host plays on alone, room stays open
 
 
 rooms: dict[str, Room] = {}
@@ -179,6 +180,24 @@ def write_stats_page():
         os.replace(tmp, os.path.join(STATS_WEB, "index.html"))
     except Exception as e:
         log.warning("cannot write stats page: %s", e)
+
+
+async def host_relay(reader, room):
+    """Forwards the host's messages to player 2 until player 2 leaves (returns) or the host
+    leaves (raises). The host pings every second, so a guest leaving is noticed quickly."""
+    while True:
+        payload = await asyncio.wait_for(read_message(reader), PEER_TIMEOUT)
+        if room.guest_left.is_set():
+            return
+        guest = room.players.get(2)
+        if guest is None:
+            return
+        try:
+            write_message(guest, payload)
+            await guest.drain()
+        except (ConnectionError, RuntimeError):
+            room.players.pop(2, None)
+            return
 
 
 async def wait_for_guest(reader, room):
@@ -314,21 +333,45 @@ async def handle(reader, writer):
             write_json(writer, {"ok": False, "error": "unknown op"})
             return
 
-        other = room.players[2 if player == 1 else 1]
-        peer_name = getattr(room, "guest_name", "") if player == 1 else room.host_name
-        write_json(writer, {"op": "start", "peer": peer_name})
-        await writer.drain()
-        if player == 1 and pending_read is not None:
-            # A read started while waiting for the guest: forward what it gets.
-            payload = await pending_read
-            write_message(other, payload)
-            await other.drain()
-        await relay(reader, other)
+        if player == 2:
+            host = room.players[1]
+            write_json(writer, {"op": "start", "peer": room.host_name})
+            await writer.drain()
+            await relay(reader, host)
+        else:
+            # The host may welcome one player after another: when player 2 leaves, the room
+            # goes back to "waiting" and the host keeps playing alone.
+            while True:
+                guest = room.players[2]
+                write_json(writer, {"op": "start", "peer": getattr(room, "guest_name", "")})
+                await writer.drain()
+                if pending_read is not None:
+                    # A read started while waiting for the guest: forward what it gets.
+                    payload = await pending_read
+                    try:
+                        write_message(guest, payload)
+                        await guest.drain()
+                    except (ConnectionError, RuntimeError):
+                        room.guest_left.set()
+                if not room.guest_left.is_set():
+                    await host_relay(reader, room)
+                room.ready.clear()
+                room.guest_left.clear()
+                room.knock = None
+                write_json(writer, {"op": "peer_left"})
+                await writer.drain()
+                log.info("guest left room %s, host plays on", room.code)
+                pending_read = await wait_for_guest(reader, room)
     except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, ValueError, json.JSONDecodeError):
         pass
     except Exception:  # keep the server alive whatever a client sends
         log.exception("client error")
     finally:
+        if room is not None and player == 2 and 1 in room.players and room.code in rooms:
+            # Only the guest left: keep the room, the host plays on alone.
+            room.players.pop(2, None)
+            room.guest_left.set()
+            room = None
         if room is not None:
             if player == 1 and room.knock is not None and not room.knock.done():
                 room.knock.set_result(False)

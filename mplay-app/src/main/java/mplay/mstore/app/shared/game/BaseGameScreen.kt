@@ -50,7 +50,8 @@ fun BaseGameScreen(
                         NetplaySession.Phase.PLAYING ->
                             "Online · P${online.player}" + (if (online.peerName.isNotEmpty()) " · với ${online.peerName}" else "") + (if (online.pingMs >= 0) " · ${online.pingMs} ms" else "") +
                                 (if (online.message.isNotEmpty()) " · ${online.message}" else "")
-                        NetplaySession.Phase.WAITING_PLAYER -> "Phòng ${online.room} · đang chờ người chơi 2"
+                        NetplaySession.Phase.WAITING_PLAYER ->
+                            online.message.ifEmpty { "Phòng ${online.room} · đang chờ người chơi 2" }
                         else -> online.message
                     }
                 Text(

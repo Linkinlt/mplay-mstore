@@ -404,6 +404,17 @@ object NetplaySession : FrameController {
                 FrameHooks.controller = this
             }
             "bye" -> end(id, "Người chơi kia đã thoát · bạn chơi tiếp một mình")
+            "peer_left" -> {
+                // Player 2 left: the room stays open and the host plays on alone.
+                runCatching { socket?.soTimeout = 0 }
+                statusFlow.value =
+                    statusFlow.value.copy(
+                        phase = Phase.WAITING_PLAYER,
+                        peerName = "",
+                        knockName = null,
+                        message = "Phòng ${statusFlow.value.room} · người chơi 2 đã thoát, phòng vẫn mở",
+                    )
+            }
             "knock_cancel" -> {
                 // The player who asked gave up / the server stopped waiting: play on alone.
                 statusFlow.value = statusFlow.value.copy(knockName = null)
@@ -482,6 +493,12 @@ object NetplaySession : FrameController {
         if (!status.isActive) {
             FrameHooks.controller = null
             releaseAll()
+            return true
+        }
+        // Host alone in an open room (player 2 left / was refused): hand the game back.
+        if (status.phase == Phase.WAITING_PLAYER && status.knockName == null && player == 1) {
+            releaseAll()
+            FrameHooks.controller = null
             return true
         }
 
