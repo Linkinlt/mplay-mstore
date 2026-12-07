@@ -1,6 +1,7 @@
 package mplay.mstore.app.shared.covers
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import coil.ImageLoader
 import coil.disk.DiskCache
@@ -10,6 +11,7 @@ import coil.memory.MemoryCache
 import coil.request.CachePolicy
 import mplay.mstore.common.drawable.TextDrawable
 import mplay.mstore.common.graphics.ColorUtils
+import mplay.mstore.lib.library.GameSystem
 import mplay.mstore.lib.library.db.entity.Game
 import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
@@ -20,13 +22,58 @@ object CoverUtils {
         imageView: ImageView?,
     ) {
         if (imageView == null) return
+        loadFirstWorking(imageView, coverUrls(game), getFallbackDrawable(game))
+    }
 
-        imageView.load(game.coverFrontUrl, imageView.context.imageLoader) {
-            val fallbackDrawable = getFallbackDrawable(game)
-            fallback(fallbackDrawable)
-            error(fallbackDrawable)
+    /**
+     * Box art addresses to try for [game]. Games the library recognised have their own address;
+     * for the others (renamed files, other dumps) the picture is guessed from the title:
+     * "Contra (Konami) (USA)" -> "Contra (USA)", "Contra (World)", "Contra (Japan)"…
+     */
+    fun coverUrls(game: Game): List<String> {
+        game.coverFrontUrl?.takeIf { it.isNotBlank() }?.let { return listOf(it) }
+        val system = runCatching { GameSystem.findById(game.systemId) }.getOrNull() ?: return emptyList()
+        val base = cleanTitle(game.title)
+        if (base.length < 2) return emptyList()
+        val ownRegion =
+            Regex("\\(([^)]*)\\)").findAll(game.title)
+                .map { it.groupValues[1].trim() }
+                .firstOrNull { tag -> REGIONS.any { tag.contains(it, ignoreCase = true) } }
+        val regions = (listOfNotNull(ownRegion) + listOf("USA", "World", "Japan", "Europe")).distinct().take(4)
+        val folder = "http://thumbnails.libretro.com/${system.libretroFullName}/Named_Boxarts/"
+        return regions.map { folder + "$base ($it)".replace(THUMB_REPLACE, "_") + ".png" }
+    }
+
+    /** Title without "(…)", "[…]" and leading list numbers such as "012 - ". */
+    fun cleanTitle(title: String): String =
+        title
+            .replace(Regex("\\([^)]*\\)|\\[[^\\]]*\\]"), " ")
+            .replace(Regex("^\\s*\\d+\\s*[-.]\\s*"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** Loads the first address of [urls] that works; shows [fallback] (or calls [onAllFailed]) if none does. */
+    fun loadFirstWorking(
+        imageView: ImageView,
+        urls: List<String>,
+        fallback: Drawable?,
+        smallSize: Int = 0,
+        onAllFailed: (() -> Unit)? = null,
+    ) {
+        if (urls.isEmpty()) {
+            if (onAllFailed != null) onAllFailed() else imageView.setImageDrawable(fallback)
+            return
+        }
+        imageView.load(urls.first(), imageView.context.imageLoader) {
+            if (smallSize > 0) size(smallSize, smallSize * 9 / 16)
+            listener(onError = { _, _ ->
+                loadFirstWorking(imageView, urls.drop(1), fallback, smallSize, onAllFailed)
+            })
         }
     }
+
+    private val REGIONS = listOf("USA", "World", "Japan", "Europe", "Asia", "Korea", "Brazil")
+    private val THUMB_REPLACE = Regex("[&*/:`<>?\\\\|]")
 
     fun buildImageLoader(applicationContext: Context): ImageLoader {
         return ImageLoader.Builder(applicationContext)
@@ -43,6 +90,9 @@ object CoverUtils {
             }
             .okHttpClient {
                 OkHttpClient.Builder()
+                    .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                    .addInterceptor(ThumbnailMirrorInterceptor)
                     .addNetworkInterceptor(ThrottleFailedThumbnailsInterceptor)
                     .build()
             }

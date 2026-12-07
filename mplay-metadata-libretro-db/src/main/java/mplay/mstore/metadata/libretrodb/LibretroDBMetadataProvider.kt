@@ -16,6 +16,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
     GameMetadataProvider {
     companion object {
         private val THUMB_REPLACE = Regex("[&*/:`<>?\\\\|]")
+        private val BAD_TAGS = Regex("\\((Beta|Proto|Demo|Sample|Pirate|Unl|Hack)", RegexOption.IGNORE_CASE)
+        private val REGION_ORDER = listOf("usa", "world", "europe", "japan")
     }
 
     private val sortedSystemIds: List<String> by lazy {
@@ -35,6 +37,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
                     ?: findBySerial(storageFile, db)
                     ?: findByFilename(db, storageFile)
                     ?: findByPathAndFilename(db, storageFile)
+                    ?: findByCleanName(db, storageFile)
                     ?: findByUniqueExtension(storageFile)
                     ?: findByKnownSystem(storageFile)
                     ?: findByPathAndSupportedExtension(storageFile)
@@ -77,6 +80,41 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             .filterNullable { extractGameSystem(it).scanOptions.scanByPathAndFilename }
             .filterNullable { parentContainsSystem(file.path, extractGameSystem(it).id.dbname) }
             ?.let { convertToGameMetadata(it) }
+    }
+
+    /**
+     * Mplay: files that are not the exact dumps the database knows (renamed, other sets) are
+     * matched by their name without tags: "Contra (Konami) (USA).nes" -> "Contra (USA)".
+     * This gives them the proper title and box art.
+     */
+    private suspend fun findByCleanName(
+        db: LibretroDatabase,
+        file: StorageFile,
+    ): GameMetadata? {
+        val system =
+            file.systemID?.let { id -> GameSystem.all().firstOrNull { it.id == id } }
+                ?: GameSystem.findByUniqueFileExtension(file.extension)
+                ?: return null
+        val base =
+            file.extensionlessName
+                .replace(Regex("\\([^)]*\\)|\\[[^\\]]*\\]"), " ")
+                .replace(Regex("^\\s*\\d+\\s*[-.]\\s*"), "")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+        if (base.length < 2) return null
+        val candidates =
+            db.gameDao().findByBaseName(system.id.dbname, base, "$base (%")
+                .filter { it.name != null && !BAD_TAGS.containsMatchIn(it.name) }
+        if (candidates.isEmpty()) return null
+        val ownTags = file.extensionlessName.lowercase(Locale.ROOT)
+        val best =
+            candidates.minByOrNull { rom ->
+                val name = rom.name!!.lowercase(Locale.ROOT)
+                val region = REGION_ORDER.indexOfFirst { name.contains("($it") || name.contains(", $it") }
+                val sameRegion = REGION_ORDER.any { ownTags.contains(it) && name.contains(it) }
+                (if (sameRegion) 0 else 100) + (if (region < 0) 50 else region) + name.length / 100
+            } ?: return null
+        return convertToGameMetadata(best)
     }
 
     private fun findByPathAndSupportedExtension(file: StorageFile): GameMetadata? {

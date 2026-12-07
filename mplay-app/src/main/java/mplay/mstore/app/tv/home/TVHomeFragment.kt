@@ -34,7 +34,6 @@ import dagger.android.support.AndroidSupportInjection
 import mplay.mstore.R
 import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
-import mplay.mstore.app.shared.covers.CoverUtils
 import mplay.mstore.app.shared.library.LibraryIndexScheduler
 import mplay.mstore.app.shared.netplay.LobbyActivity
 import mplay.mstore.app.shared.savesync.SaveSyncWork
@@ -47,6 +46,9 @@ import mplay.mstore.app.tv.folderpicker.TVFolderPickerLauncher
 import mplay.mstore.app.tv.settings.TVSettingsActivity
 import mplay.mstore.app.tv.shared.TVHelper
 import mplay.mstore.common.coroutines.launchOnState
+import mplay.mstore.lib.library.GameSystem
+import mplay.mstore.lib.library.metaSystemID
+import androidx.core.graphics.ColorUtils
 import mplay.mstore.lib.library.db.MplayLibDatabase
 import mplay.mstore.lib.library.db.entity.Game
 import mplay.mstore.lib.savesync.SaveSyncManager
@@ -108,7 +110,7 @@ class TVHomeFragment : Fragment() {
         background =
             ImageView(context).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                alpha = 0.55f
+                setImageResource(R.drawable.mplay_home_bg)
             }
         root.addView(background, FrameLayout.LayoutParams(MATCH, MATCH))
         root.addView(
@@ -116,7 +118,7 @@ class TVHomeFragment : Fragment() {
                 background =
                     GradientDrawable(
                         GradientDrawable.Orientation.TOP_BOTTOM,
-                        intArrayOf(0x990B0915.toInt(), 0xCC0B0915.toInt(), 0xF20B0915.toInt()),
+                        intArrayOf(0x660B0915, 0x990B0915.toInt(), 0xE60B0915.toInt()),
                     )
             },
             FrameLayout.LayoutParams(MATCH, MATCH),
@@ -396,15 +398,30 @@ class TVHomeFragment : Fragment() {
         backgroundGameId = game.id
         val url = game.coverFrontUrl
         if (url.isNullOrBlank()) {
-            background.setImageDrawable(null)
+            showDefaultBackground()
             return
         }
         background.load(snapUrl(url), background.context.imageLoader) {
             size(64, 36) // tiny on purpose: stretched to the screen it looks blurred
-            listener(onError = { _, _ ->
-                background.load(url, background.context.imageLoader) { size(48, 48) }
-            })
+            listener(
+                onSuccess = { _, _ -> background.alpha = 0.6f },
+                onError = { _, _ ->
+                    background.load(url, background.context.imageLoader) {
+                        size(48, 48)
+                        listener(
+                            onSuccess = { _, _ -> background.alpha = 0.6f },
+                            onError = { _, _ -> showDefaultBackground() },
+                        )
+                    }
+                },
+            )
         }
+    }
+
+    /** Games without a picture: Mplay's own neon background. */
+    private fun showDefaultBackground() {
+        background.alpha = 1f
+        background.setImageResource(R.drawable.mplay_home_bg)
     }
 
     // ======================================================================================
@@ -415,6 +432,7 @@ class TVHomeFragment : Fragment() {
         inner class Holder(
             val card: FrameLayout,
             val image: ImageView,
+            val placeholder: ImageView,
             val title: TextView,
             val chip: TextView,
         ) : RecyclerView.ViewHolder(card)
@@ -425,6 +443,15 @@ class TVHomeFragment : Fragment() {
         ): Holder {
             val context = parent.context
             val card = focusCard(context, dp(240), dp(135))
+            val placeholder =
+                ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    alpha = 0.35f
+                }
+            card.addView(
+                placeholder,
+                FrameLayout.LayoutParams(dp(72), dp(72), Gravity.CENTER).apply { bottomMargin = dp(14) },
+            )
             val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
             card.addView(image, FrameLayout.LayoutParams(MATCH, MATCH))
             card.addView(
@@ -468,7 +495,7 @@ class TVHomeFragment : Fragment() {
                     setMargins(dp(10), 0, 0, dp(34))
                 },
             )
-            val holder = Holder(card, image, title, chip)
+            val holder = Holder(card, image, placeholder, title, chip)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
                     gameInteractor.onGamePlay(getItem(it))
@@ -494,56 +521,74 @@ class TVHomeFragment : Fragment() {
             val game = getItem(position)
             holder.title.text = game.title
             holder.card.setOnCreateContextMenuListener(GameContextMenuListener(gameInteractor, game))
-            val url = game.coverFrontUrl
-            if (url.isNullOrBlank()) {
-                holder.image.setImageDrawable(CoverUtils.getFallbackDrawable(game))
-                return
-            }
-            val fallback = CoverUtils.getFallbackDrawable(game)
+            // Until (or unless) a picture loads: a dark card in the console's colour with its icon.
+            val system = runCatching { GameSystem.findById(game.systemId).metaSystemID() }.getOrNull()
+            val accent = system?.color() ?: 0xFF5E4B9C.toInt()
+            holder.card.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(ColorUtils.blendARGB(accent, Color.BLACK, 0.35f), ColorUtils.blendARGB(accent, Color.BLACK, 0.8f)),
+                ).apply { cornerRadius = dp(14).toFloat() }
+            holder.placeholder.setImageResource(system?.imageResId ?: R.drawable.ic_mplay_online)
+            holder.placeholder.visibility = View.VISIBLE
+            holder.image.setImageDrawable(null)
+            val url = game.coverFrontUrl ?: return
             holder.image.load(snapUrl(url), holder.image.context.imageLoader) {
-                listener(onError = { _, _ ->
-                    holder.image.load(url, holder.image.context.imageLoader) {
-                        error(fallback)
-                        fallback(fallback)
-                    }
-                })
+                listener(
+                    onSuccess = { _, _ -> holder.placeholder.visibility = View.GONE },
+                    onError = { _, _ ->
+                        holder.image.load(url, holder.image.context.imageLoader) {
+                            listener(onSuccess = { _, _ -> holder.placeholder.visibility = View.GONE })
+                        }
+                    },
+                )
             }
         }
     }
 
-    /** Console tile: picture of the console and how many games it has. */
+    /** Console tile: console picture on a glass card tinted with the console's colour. */
     private inner class SystemAdapter : ListAdapter<MetaSystemInfo, SystemAdapter.Holder>(SYSTEM_DIFF) {
-        inner class Holder(val card: FrameLayout, val image: ImageView, val label: TextView) :
-            RecyclerView.ViewHolder(card)
+        inner class Holder(
+            val card: FrameLayout,
+            val image: ImageView,
+            val name: TextView,
+            val count: TextView,
+        ) : RecyclerView.ViewHolder(card)
 
         override fun onCreateViewHolder(
             parent: ViewGroup,
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(116), dp(96))
-            card.background = rounded(0x1FFFFFFF, dp(14).toFloat())
-            val image =
-                ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setPadding(dp(14), dp(10), dp(14), dp(26))
+            val card = focusCard(context, dp(150), dp(118))
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
                 }
-            card.addView(image, FrameLayout.LayoutParams(MATCH, MATCH))
-            val label =
+            val image = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            column.addView(image, LinearLayout.LayoutParams(dp(64), dp(48)))
+            val name =
                 TextView(context).apply {
-                    setTextColor(Color.parseColor("#E6E1F5"))
-                    textSize = 11f
+                    setTextColor(Color.WHITE)
+                    textSize = 13f
+                    typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(8), 0, 0)
                 }
-            card.addView(
-                label,
-                FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
-                    setMargins(dp(4), 0, dp(4), dp(6))
-                },
-            )
-            val holder = Holder(card, image, label)
+            column.addView(name, LinearLayout.LayoutParams(MATCH, WRAP))
+            val count =
+                TextView(context).apply {
+                    setTextColor(Color.parseColor("#B8B0D8"))
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                }
+            column.addView(count, LinearLayout.LayoutParams(MATCH, WRAP))
+            card.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
+            val holder = Holder(card, image, name, count)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
                     val action =
@@ -562,12 +607,22 @@ class TVHomeFragment : Fragment() {
             position: Int,
         ) {
             val info = getItem(position)
+            val accent = info.metaSystem.color()
+            holder.card.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(ColorUtils.setAlphaComponent(accent, 0x66), 0x33FFFFFF),
+                ).apply {
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), 0x33FFFFFF)
+                }
             holder.image.setImageResource(info.metaSystem.imageResId)
-            holder.label.text = "${info.getName(holder.card.context)} · ${info.count}"
+            holder.name.text = info.getName(holder.card.context)
+            holder.count.text = "${info.count} game"
         }
     }
 
-    /** Coloured tiles: download games, scan, settings, guide… */
+    /** Settings tiles: glass card, icon in a coloured circle, name centred below. */
     private inner class SettingAdapter : ListAdapter<TVSetting, SettingAdapter.Holder>(SETTING_DIFF) {
         inner class Holder(val card: FrameLayout, val icon: ImageView, val label: TextView) :
             RecyclerView.ViewHolder(card)
@@ -577,31 +632,33 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(150), dp(96))
+            val card = focusCard(context, dp(150), dp(118))
+            card.background =
+                rounded(0x26FFFFFF, dp(14).toFloat()).apply { setStroke(dp(1), 0x33FFFFFF) }
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                }
             val icon =
                 ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setPadding(dp(13), dp(13), dp(13), dp(13))
                 }
-            card.addView(
-                icon,
-                FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply {
-                    topMargin = dp(16)
-                },
-            )
+            column.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
             val label =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 12f
+                    textSize = 13f
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(10), 0, 0)
                 }
-            card.addView(
-                label,
-                FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
-                    setMargins(dp(6), 0, dp(6), dp(8))
-                },
-            )
+            column.addView(label, LinearLayout.LayoutParams(MATCH, WRAP))
+            card.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
             val holder = Holder(card, icon, label)
             card.setOnClickListener {
                 holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
@@ -619,9 +676,9 @@ class TVHomeFragment : Fragment() {
         ) {
             val item = getItem(position)
             val (top, bottom) = item.type.colors
-            holder.card.background =
+            holder.icon.background =
                 GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(top.toInt(), bottom.toInt())).apply {
-                    cornerRadius = dp(14).toFloat()
+                    shape = GradientDrawable.OVAL
                 }
             holder.icon.setImageResource(item.type.icon)
             holder.label.text = holder.card.context.getString(item.type.text)

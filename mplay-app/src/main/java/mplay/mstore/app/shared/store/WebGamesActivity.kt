@@ -201,6 +201,8 @@ class WebGamesActivity : AppCompatActivity() {
                 ) {
                     // Only show real web addresses; the start page leaves the box empty.
                     address.setText(if (url.startsWith("http") && url != START_BASE_URL) url else "")
+                    // Remote control: arrows jump between links/buttons, OK opens them.
+                    view.evaluateJavascript(REMOTE_NAV_JS, null)
                 }
             }
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
@@ -538,6 +540,73 @@ class WebGamesActivity : AppCompatActivity() {
             <p>Bấm <b>Lưu trang</b> để lần sau mở lại nhanh từ <b>Trang đã lưu</b>.</p>
             <p>Bấm nút Back để quay lại trang trước.</p>
             </body></html>
+            """.trimIndent()
+
+        /**
+         * Spatial navigation for any web page: the arrow keys move a yellow frame to the nearest
+         * link/button in that direction, OK clicks it. Touch keeps working as usual. When there
+         * is nothing further up at the top of the page, Up goes back to the address bar.
+         */
+        private val REMOTE_NAV_JS =
+            """
+            (function(){
+              if (window.__mplayNav) return; window.__mplayNav = 1;
+              var st = document.createElement('style');
+              st.textContent = '.mplay-focus{outline:4px solid #FFD23F !important;outline-offset:3px !important;' +
+                'box-shadow:0 0 0 8px rgba(255,210,63,.30) !important;border-radius:8px}';
+              (document.head || document.documentElement).appendChild(st);
+              var SEL = 'a[href],button,input,select,textarea,[onclick],[role=button],[tabindex]:not([tabindex="-1"])';
+              var cur = null;
+              function visible(e){ var r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+                var cs = getComputedStyle(e); return cs.visibility != 'hidden' && cs.display != 'none'; }
+              function items(){ return Array.prototype.filter.call(document.querySelectorAll(SEL), visible); }
+              function setCur(e){ if (cur) cur.classList.remove('mplay-focus'); cur = e; if (!e) return;
+                e.classList.add('mplay-focus');
+                try { e.focus({preventScroll:true}); } catch(x) {}
+                var r = e.getBoundingClientRect();
+                if (r.top < 60 || r.bottom > innerHeight - 60) e.scrollIntoView({block:'center'}); }
+              function mid(r){ return {x:r.left + r.width/2, y:r.top + r.height/2}; }
+              function move(dir){
+                var list = items();
+                if (!cur || list.indexOf(cur) < 0 || !document.body.contains(cur)) {
+                  var first = list.filter(function(e){ var r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })[0] || list[0];
+                  if (first) { setCur(first); return true; } return false; }
+                var a = cur.getBoundingClientRect(), ca = mid(a), best = null, bs = 1e12;
+                list.forEach(function(e){
+                  if (e === cur) return;
+                  var r = e.getBoundingClientRect(), c = mid(r);
+                  var ok = dir == 'down' ? c.y > a.bottom - 4 : dir == 'up' ? c.y < a.top + 4 :
+                           dir == 'right' ? c.x > a.right - 4 : c.x < a.left + 4;
+                  if (!ok) return;
+                  var v = dir == 'down' || dir == 'up';
+                  var main = v ? Math.abs(c.y - ca.y) : Math.abs(c.x - ca.x);
+                  var cross = v ? Math.abs(c.x - ca.x) : Math.abs(c.y - ca.y);
+                  var score = main + cross * 3;
+                  if (score < bs) { bs = score; best = e; }
+                });
+                if (best) { setCur(best); return true; }
+                return false;
+              }
+              document.addEventListener('keydown', function(ev){
+                var t = ev.target, tag = t && t.tagName;
+                var typing = (tag == 'INPUT' || tag == 'TEXTAREA') && (ev.key == 'ArrowLeft' || ev.key == 'ArrowRight');
+                if (typing) return;
+                var d = {ArrowDown:'down', ArrowUp:'up', ArrowLeft:'left', ArrowRight:'right'}[ev.key];
+                if (d) {
+                  if (move(d)) { ev.preventDefault(); ev.stopPropagation(); return; }
+                  if (d == 'down') { window.scrollBy(0, innerHeight * 0.6); ev.preventDefault(); }
+                  else if (d == 'up' && window.scrollY > 0) { window.scrollBy(0, -innerHeight * 0.6); ev.preventDefault(); }
+                  return;
+                }
+                if ((ev.key == 'Enter' || ev.keyCode == 13) && cur && tag != 'INPUT' && tag != 'TEXTAREA') {
+                  ev.preventDefault(); ev.stopPropagation(); cur.click();
+                }
+              }, true);
+              document.addEventListener('click', function(e){
+                var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
+                if (el && el !== cur) { if (cur) cur.classList.remove('mplay-focus'); cur = el; }
+              }, true);
+            })();
             """.trimIndent()
 
         fun launch(context: Context) {

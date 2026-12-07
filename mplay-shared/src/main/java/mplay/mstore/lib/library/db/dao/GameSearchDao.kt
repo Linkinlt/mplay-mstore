@@ -64,18 +64,21 @@ class GameSearchDao(private val internalDao: Internal) {
         }
     }
 
-    fun search(query: String): PagingSource<Int, Game> =
-        internalDao.rawSearch(
-            SimpleSQLiteQuery(
-                """
-                SELECT games.*
-                    FROM fts_games
-                    JOIN games ON games.id = fts_games.docid
-                    WHERE fts_games MATCH ?
-                """,
-                arrayOf(query),
-            ),
+    /** Mplay: any part of the title matches ("con" finds "Contra"); every word must appear. */
+    fun search(query: String): PagingSource<Int, Game> {
+        val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(5)
+        if (words.isEmpty()) {
+            return internalDao.rawSearch(SimpleSQLiteQuery("SELECT * FROM games WHERE 0"))
+        }
+        val where = words.joinToString(" AND ") { "title LIKE ? ESCAPE '\\'" }
+        val args =
+            words.map { word ->
+                "%" + word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            }
+        return internalDao.rawSearch(
+            SimpleSQLiteQuery("SELECT * FROM games WHERE $where ORDER BY title", args.toTypedArray()),
         )
+    }
 
     @Dao
     interface Internal {

@@ -32,7 +32,7 @@ fun MplaySmallGameImage(
     AsyncImage(
         model =
             ImageRequest.Builder(LocalContext.current)
-                .data(game.coverFrontUrl)
+                .data(CoverUtils.coverUrls(game).firstOrNull())
                 .build(),
         contentDescription = game.title,
         modifier =
