@@ -565,6 +565,36 @@ class LobbyActivity : AppCompatActivity() {
                 .setNegativeButton("Huỷ", null)
                 .show()
         (firstRecent ?: grid.getChildAt(0))?.requestFocus()
+        // The dialog can be narrower than guessed (car screens, tablets): fit the tiles to it.
+        fitGridToDialog(grid, minCell = dp(150f), maxColumns = grid.columnCount, resizeChildren = true)
+    }
+
+    /**
+     * Once the dialog is on screen, uses its real width: fewer columns if they don't fit and,
+     * for [resizeChildren], tiles stretched to share the width evenly.
+     */
+    private fun fitGridToDialog(
+        grid: android.widget.GridLayout,
+        minCell: Int,
+        maxColumns: Int,
+        resizeChildren: Boolean,
+    ) {
+        grid.post {
+            val container = (grid.parent as? android.view.View)?.width ?: grid.width
+            val usable = container - grid.paddingLeft - grid.paddingRight
+            if (usable <= 0) return@post
+            val margin = dp(12f)
+            val columns = (usable / (minCell + margin)).coerceIn(1, maxOf(1, maxColumns))
+            if (columns != grid.columnCount) grid.columnCount = columns
+            if (resizeChildren) {
+                val width = usable / columns - margin
+                for (i in 0 until grid.childCount) {
+                    val child = grid.getChildAt(i)
+                    child.layoutParams = child.layoutParams.apply { this.width = width }
+                }
+            }
+            grid.requestLayout()
+        }
     }
 
     private fun sectionLabel(text: String) =
@@ -638,6 +668,7 @@ class LobbyActivity : AppCompatActivity() {
                 .setNegativeButton("Huỷ", null)
                 .show()
         grid.getChildAt(0)?.requestFocus()
+        fitGridToDialog(grid, minCell = cell, maxColumns = 12, resizeChildren = false)
     }
 
     /**
