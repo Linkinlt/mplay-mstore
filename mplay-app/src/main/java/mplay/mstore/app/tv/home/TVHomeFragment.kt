@@ -298,7 +298,6 @@ class TVHomeFragment : Fragment() {
         nameButton = pill(context, "") { askPlayerName() }
         buttons.addView(nameButton)
         buttons.addView(pill(context, "➕ Tạo phòng") { LobbyActivity.launchCreate(requireContext()) })
-        buttons.addView(pill(context, "🔑 Vào phòng") { askRoomCode() })
         buttons.addView(pill(context, "⟳ Làm mới") { viewLifecycleOwner.lifecycleScope.launch { refreshRooms() } })
         sectionView.addView(
             android.widget.HorizontalScrollView(context).apply {
@@ -364,26 +363,6 @@ class TVHomeFragment : Fragment() {
                 val name = input.text.toString().trim().take(24)
                 if (name.isNotEmpty()) playerPrefs().edit().putString(NetplayPending.PLAYER_NAME_KEY, name).apply()
                 updateNameButton()
-            }
-            .show()
-    }
-
-    private fun askRoomCode() {
-        val input =
-            android.widget.EditText(requireContext()).apply {
-                hint = "Ví dụ: 1234"
-                setSingleLine()
-                inputType = android.text.InputType.TYPE_CLASS_NUMBER
-                imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            }
-        android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Vào phòng bằng số phòng")
-            .setMessage("Nhập số phòng (4 chữ số) mà bạn bè đọc cho bạn.")
-            .setView(input)
-            .setNegativeButton("Huỷ", null)
-            .setPositiveButton("Vào phòng") { _, _ ->
-                val code = input.text.toString().trim()
-                if (code.isNotEmpty()) LobbyActivity.launchJoin(requireContext(), code)
             }
             .show()
     }

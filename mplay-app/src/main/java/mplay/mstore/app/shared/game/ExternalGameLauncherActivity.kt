@@ -94,7 +94,9 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
             gameLauncher.launchGameAsync(
                 this,
                 game,
-                true,
+                // Online play starts from the power-on screen, so both players can pick
+                // "2 players" (the guest receives the host's game anyway).
+                !mplay.mstore.app.shared.netplay.NetplayPending.isPending(applicationContext, game.fileName),
                 TVHelper.isTV(applicationContext),
             )
 

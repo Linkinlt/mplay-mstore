@@ -78,6 +78,16 @@ object NetplayPending {
         SharedPreferencesHelper.getSharedPreferences(context).edit().putString(KEY, json.toString()).commit()
     }
 
+    /** True when the lobby just asked to host / join with [gameFile] (the game then starts fresh). */
+    fun isPending(
+        context: Context,
+        gameFile: String,
+    ): Boolean {
+        val raw = SharedPreferencesHelper.getSharedPreferences(context).getString(KEY, null) ?: return false
+        val json = runCatching { JSONObject(raw) }.getOrNull() ?: return false
+        return json.optString("game") == gameFile && System.currentTimeMillis() - json.optLong("time") <= MAX_AGE_MS
+    }
+
     /** Called when a game opens: starts hosting / joining if the lobby asked for it for this game. */
     fun consume(
         context: Context,
