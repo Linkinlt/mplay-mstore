@@ -1,7 +1,6 @@
 package mplay.mstore.app.tv.search
 
 import android.content.Context
-import android.database.Cursor
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
@@ -32,7 +31,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import androidx.sqlite.db.SimpleSQLiteQuery
 import coil.imageLoader
 import coil.load
 import dagger.android.support.AndroidSupportInjection
@@ -42,6 +40,7 @@ import kotlinx.coroutines.withContext
 import mplay.mstore.R
 import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
+import mplay.mstore.app.shared.library.GameQueries
 import mplay.mstore.lib.library.GameSystem
 import mplay.mstore.lib.library.db.MplayLibDatabase
 import mplay.mstore.lib.library.db.entity.Game
@@ -238,29 +237,7 @@ class TVSearchFragment : Fragment() {
                 listOf(like, like)
             }
         val sql = "SELECT * FROM games WHERE $where ORDER BY title COLLATE NOCASE LIMIT 300"
-        return mplaylibDb.openHelper.readableDatabase.query(SimpleSQLiteQuery(sql, args.toTypedArray())).use { c ->
-            val result = mutableListOf<Game>()
-            while (c.moveToNext()) result.add(c.toGame())
-            result
-        }
-    }
-
-    private fun Cursor.toGame(): Game {
-        fun col(name: String) = getColumnIndexOrThrow(name)
-
-        fun strOrNull(name: String) = col(name).let { if (isNull(it)) null else getString(it) }
-        return Game(
-            id = getInt(col("id")),
-            fileName = getString(col("fileName")),
-            fileUri = getString(col("fileUri")),
-            title = getString(col("title")),
-            systemId = getString(col("systemId")),
-            developer = strOrNull("developer"),
-            coverFrontUrl = strOrNull("coverFrontUrl"),
-            lastIndexedAt = getLong(col("lastIndexedAt")),
-            lastPlayedAt = col("lastPlayedAt").let { if (isNull(it)) null else getLong(it) },
-            isFavorite = getInt(col("isFavorite")) != 0,
-        )
+        return GameQueries.query(mplaylibDb, sql, args.toTypedArray<Any?>())
     }
 
     /** Box-art card with the name under it. */

@@ -35,7 +35,11 @@ import mplay.mstore.R
 import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
 import mplay.mstore.app.shared.library.LibraryIndexScheduler
+import mplay.mstore.app.shared.library.GameQueries
+import mplay.mstore.app.shared.library.MultiplayerGames
 import mplay.mstore.app.shared.netplay.LobbyActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import mplay.mstore.app.shared.netplay.NetplayPending
 import mplay.mstore.app.shared.netplay.NetplaySession
 import mplay.mstore.lib.preferences.SharedPreferencesHelper
@@ -95,6 +99,10 @@ class TVHomeFragment : Fragment() {
     private lateinit var settingList: RecyclerView
 
     private val recentAdapter = GameCardAdapter()
+    private val multiAdapter = GameCardAdapter()
+    private lateinit var multiSection: LinearLayout
+    private lateinit var multiList: RecyclerView
+    private var multiKey = ""
     private val favoriteAdapter = GameCardAdapter()
     private val systemAdapter = SystemAdapter()
     private val settingAdapter = SettingAdapter()
@@ -163,6 +171,11 @@ class TVHomeFragment : Fragment() {
         recentSection = section(context, "Chơi gần đây", recentList)
         content.addView(recentSection)
 
+        multiList = horizontalList(context, multiAdapter)
+        multiSection = section(context, "👥 Chơi 2 người", multiList)
+        multiSection.visibility = View.GONE
+        content.addView(multiSection)
+
         favoriteList = horizontalList(context, favoriteAdapter)
         favoriteSection = section(context, "Yêu thích", favoriteList)
         content.addView(favoriteSection)
@@ -228,6 +241,25 @@ class TVHomeFragment : Fragment() {
         }
     }
 
+    /** Games for 2 players or more in the library: last played first. */
+    private fun loadMultiplayerGames() {
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val games =
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        GameQueries.query(
+                            mplaylibDb,
+                            "SELECT * FROM games ORDER BY lastPlayedAt IS NULL, lastPlayedAt DESC, title COLLATE NOCASE",
+                        ).filter { MultiplayerGames.isMultiplayer(appContext, it.title) }
+                            .take(30)
+                    }.getOrDefault(emptyList())
+                }
+            multiAdapter.submitList(games)
+            multiSection.visibility = if (games.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
     /** One tiny request to the Mplay server; shows the rooms still waiting for a player. */
     private suspend fun refreshRooms() {
         val appContext = requireContext().applicationContext
@@ -260,6 +292,12 @@ class TVHomeFragment : Fragment() {
         systemSection.visibility = if (viewState.metaSystems.isEmpty()) View.GONE else View.VISIBLE
         emptyText.visibility = if (viewState.metaSystems.isEmpty()) View.VISIBLE else View.GONE
 
+        val key = "${viewState.metaSystems.sumOf { it.count }}/${viewState.indexInProgress}/${viewState.recentGames.firstOrNull()?.id}"
+        if (key != multiKey) {
+            multiKey = key
+            loadMultiplayerGames()
+        }
+
         if (backgroundGameId == -1) {
             (viewState.recentGames.firstOrNull() ?: favorites.firstOrNull())?.let { showBackground(it) }
         }
@@ -286,7 +324,7 @@ class TVHomeFragment : Fragment() {
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(40), dp(20), dp(40), dp(4))
+                setPadding(dp(40), dp(14), dp(40), dp(2))
             }
         tabsRow =
             LinearLayout(context).apply {
@@ -340,7 +378,7 @@ class TVHomeFragment : Fragment() {
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(40), dp(6), dp(40), dp(14))
+                setPadding(dp(40), dp(4), dp(40), dp(10))
             }
         listOf(
             Triple("A", "Chọn", 0xFF4CD964.toInt()),
@@ -389,9 +427,9 @@ class TVHomeFragment : Fragment() {
                 TextView(context).apply {
                     text = title
                     setTextColor(Color.WHITE)
-                    textSize = 17f
+                    textSize = 16f
                     typeface = Typeface.DEFAULT_BOLD
-                    setPadding(dp(48), dp(14), dp(48), dp(2))
+                    setPadding(dp(48), dp(8), dp(48), 0)
                 },
             )
             addView(list, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -406,7 +444,7 @@ class TVHomeFragment : Fragment() {
             this.adapter = adapter
             clipToPadding = false
             clipChildren = false
-            setPadding(dp(40), dp(10), dp(40), dp(10))
+            setPadding(dp(40), dp(8), dp(40), dp(8))
             itemAnimator = null
             isFocusable = false
             descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
@@ -479,7 +517,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(240), dp(135))
+            val card = focusCard(context, dp(212), dp(119))
             val placeholder =
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
@@ -597,24 +635,24 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(150), dp(118))
+            val card = focusCard(context, dp(128), dp(96))
             val column =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
                 }
             val image = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-            column.addView(image, LinearLayout.LayoutParams(dp(64), dp(48)))
+            column.addView(image, LinearLayout.LayoutParams(dp(52), dp(38)))
             val name =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 13f
+                    textSize = 12f
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
-                    setPadding(0, dp(8), 0, 0)
+                    setPadding(0, dp(5), 0, 0)
                 }
             column.addView(name, LinearLayout.LayoutParams(MATCH, WRAP))
             val count =
@@ -669,30 +707,30 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(150), dp(118))
+            val card = focusCard(context, dp(112), dp(84))
             card.background =
                 rounded(0x26FFFFFF, dp(14).toFloat()).apply { setStroke(dp(1), 0x33FFFFFF) }
             val column =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
                 }
             val icon =
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.CENTER_INSIDE
-                    setPadding(dp(13), dp(13), dp(13), dp(13))
+                    setPadding(dp(9), dp(9), dp(9), dp(9))
                 }
-            column.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
+            column.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)))
             val label =
                 TextView(context).apply {
                     setTextColor(Color.WHITE)
-                    textSize = 13f
+                    textSize = 11f
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
-                    setPadding(0, dp(10), 0, 0)
+                    setPadding(0, dp(5), 0, 0)
                 }
             column.addView(label, LinearLayout.LayoutParams(MATCH, WRAP))
             card.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -733,7 +771,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(230), dp(96))
+            val card = focusCard(context, dp(212), dp(84))
             card.background =
                 GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
