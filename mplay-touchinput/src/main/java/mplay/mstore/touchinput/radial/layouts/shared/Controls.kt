@@ -14,9 +14,12 @@ import gg.padkit.layouts.radial.secondarydials.LayoutRadialSecondaryDialsScope
 
 context(PadKitScope, LayoutRadialSecondaryDialsScope)
 @Composable
-fun SecondaryButtonSelect(position: Int = 0) {
+fun SecondaryButtonSelect(
+    position: Int = 0,
+    angle: Float? = null,
+) {
     MplayControlButton(
-        modifier = Modifier.radialPosition(120f - 30f * position),
+        modifier = Modifier.radialPosition(angle ?: (120f - 30f * position)),
         id = Id.Key(KeyEvent.KEYCODE_BUTTON_SELECT),
         icon = R.drawable.button_select,
     )
@@ -84,9 +87,12 @@ fun SecondaryButtonR() {
 
 context(PadKitScope, LayoutRadialSecondaryDialsScope)
 @Composable
-fun SecondaryButtonStart(position: Int = 0) {
+fun SecondaryButtonStart(
+    position: Int = 0,
+    angle: Float? = null,
+) {
     MplayControlButton(
-        modifier = Modifier.radialPosition(60f + 30f * position),
+        modifier = Modifier.radialPosition(angle ?: (60f + 30f * position)),
         id = Id.Key(KeyEvent.KEYCODE_BUTTON_START),
         icon = R.drawable.button_start,
     )

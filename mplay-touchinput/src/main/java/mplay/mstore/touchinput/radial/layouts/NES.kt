@@ -28,7 +28,8 @@ fun PadKitScope.NESLeft(
         modifier = modifier,
         primaryDial = { MplayControlCross(id = Id.DiscreteDirection(ComposeTouchLayouts.MOTION_SOURCE_DPAD)) },
         secondaryDials = {
-            SecondaryButtonSelect()
+            // Like a real NES pad: Select sits low, towards the middle of the screen.
+            SecondaryButtonSelect(angle = -40f)
             SecondaryButtonMenuPlaceholder(settings)
         },
     )
@@ -67,7 +68,8 @@ fun PadKitScope.NESRight(
             )
         },
         secondaryDials = {
-            SecondaryButtonStart()
+            // Start sits low, towards the middle (next to Select), away from the A / B buttons.
+            SecondaryButtonStart(angle = -140f)
             SecondaryButtonMenu(settings)
         },
     )
