@@ -46,7 +46,7 @@
   #dialog .box { background: #221a3d; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; padding: 20px; display: flex;
     flex-direction: column; gap: 10px; align-items: center; min-width: 300px; max-width: 90vw; }
   #dialog .title { font-size: 22px; font-weight: 700; text-align: center; }
-  #dialog .msg { color: #cfc6ee; text-align: center; }
+  #dialog .msg { color: #cfc6ee; text-align: center; white-space: pre-line; }
   #thinking { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6);
     padding: 6px 14px; border-radius: 20px; font-size: 14px; display: none; }
 </style>
@@ -186,6 +186,7 @@
 
   function isMyTurn() {
     if (over) return false;
+    if (mode === "online" && !(net.meReady && net.peerReady)) return false;
     if (mode === "local") return true;
     return side === myColor;
   }
@@ -241,7 +242,7 @@
   }
 
   // ------------------------------------------------------------------ AI (Web Worker)
-  var worker = null, pendingAi = 0;
+  var worker = null, pendingAi = 0, soloLevel = 1;
   try { worker = new Worker("engine.js"); } catch (e) { worker = null; }
   if (worker) worker.onmessage = function (e) {
     if (e.data.id !== pendingAi || mode !== "ai" || side === myColor || over) return;
@@ -264,11 +265,14 @@
     var st;
     if (over) st = "Ván đã kết thúc";
     else if (mode === "local") st = turn + " đi";
+    else if (mode === "online" && !net.meReady) st = "Bấm OK khi bạn sẵn sàng";
+    else if (mode === "online" && !net.peerReady) st = "Chờ " + escapeHtml(net.peer || "đối thủ") + " sẵn sàng…";
     else st = side === myColor ? "Đến lượt bạn" : (mode === "ai" ? "Máy đang đi…" : "Chờ đối thủ…");
     if (!over && XQ.inCheck(board, side)) st += ' · <span style="color:#ff5a5f">Chiếu!</span>';
     $("status").innerHTML = st;
     var me = myColor === 1 ? '<span class="dot red"></span>' : '<span class="dot black"></span>';
-    if (mode === "ai") $("who").innerHTML = me + "Bạn<br>🤖 Máy · " + XQ.LEVELS[aiLevel].name;
+    if (mode === "ai") $("who").innerHTML = me + "Bạn<br>🤖 Máy · " + XQ.LEVELS[aiLevel].name +
+      (net.host && net.room ? '<br><span style="color:#ffd54a">🏠 Phòng ' + net.room + " · chờ người vào</span>" : "");
     else if (mode === "online") $("who").innerHTML = me + escapeHtml(playerName) + "<br>⚔ " + escapeHtml(net.peer || "Đối thủ");
     else $("who").innerHTML = '<span class="dot red"></span>Đỏ · <span class="dot black"></span>Đen<br>Hai người cùng máy';
   }
@@ -386,6 +390,7 @@
   // ------------------------------------------------------------------ playing
   function owner(sq) { return board[sq] > 0 ? 1 : board[sq] < 0 ? -1 : 0; }
   function activate(sq) {
+    if (mode === "online" && !over && !net.meReady) { net.markReady(); return; }
     if (!isMyTurn()) return;
     cursor = sq;
     if (selected >= 0 && targets.indexOf(sq) >= 0) {
@@ -415,7 +420,23 @@
 
   // ------------------------------------------------------------------ online (WebSocket via the Mplay VPS)
   var net = {
-    ws: null, peer: "", room: "",
+    ws: null, peer: "", room: "", host: false, meReady: false, peerReady: false,
+    markReady: function () {
+      if (net.meReady) return;
+      net.meReady = true; net.send({ op: "ready" });
+      closeDialog(); updatePanel(); draw();
+    },
+    readyDialog: function () {
+      var color = myColor === 1 ? "Đỏ (đi trước)" : "Đen (đi sau)";
+      dialog("Ván mới với " + net.peer, "Bạn cầm quân " + color + ". Bấm Sẵn sàng để bắt đầu.", [
+        ["✔ Sẵn sàng", net.markReady],
+      ]);
+    },
+    soloGame: function () {
+      // Host waits in the room playing the computer, like the emulator rooms.
+      net.peer = ""; net.meReady = net.peerReady = false;
+      newGame("ai", { level: soloLevel });
+    },
     url: function () {
       if (params.get("ws")) return params.get("ws");
       var host = location.host && location.protocol.indexOf("http") === 0 ? location.host : "103.77.172.160";
@@ -432,9 +453,9 @@
         q.forEach(function (o) { net.send(o); });
       };
       net.ws.onclose = function () {
-        if (mode === "online" && current === "game" && !over) dialog("Mất kết nối", "Không còn kết nối tới máy chủ.", [["☰ Menu", quitToMenu]]);
+        if ((mode === "online" || net.host) && current === "game") dialog("Mất kết nối", "Không còn kết nối tới máy chủ.", [["☰ Menu", quitToMenu]]);
         $("onlineInfo").textContent = "Mất kết nối máy chủ. Bấm Làm mới để thử lại.";
-        net.ws = null;
+        net.ws = null; net.room = ""; net.host = false;
       };
       net.ws.onmessage = function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } net.on(d); };
     },
@@ -451,24 +472,35 @@
     on: function (d) {
       if (d.op === "rooms") renderRooms(d.rooms || []);
       else if (d.op === "created") {
-        net.room = d.room;
-        net.waitingDialog();
+        net.room = d.room; net.host = true;
+        closeDialog();
+        net.soloGame();
+        dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy trong lúc chờ. Có người xin vào, bạn sẽ được hỏi.", [["OK", null]]);
       } else if (d.op === "knock") {
-        // Someone asks to join my room: I decide.
-        dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi cùng bạn.", [
-          ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
-          ["Không", function () { net.send({ op: "knock_reply", accept: false }); net.waitingDialog(); }],
+        // Someone asks to join my room: pause my game and ask.
+        pendingAi++; $("thinking").style.display = "none";
+        dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi cùng bạn.\nCho vào thì ván đang chơi sẽ kết thúc, bắt đầu ván mới.", [
+          ["Cho vào", function () {
+            net.send({ op: "knock_reply", accept: true });
+            dialog("Đang bắt đầu ván mới…", "", []);
+          }],
+          ["Không", function () { net.send({ op: "knock_reply", accept: false }); maybeAiMove(); }],
         ]);
       } else if (d.op === "knock_cancel") {
-        net.waitingDialog();
+        closeDialog(); maybeAiMove();
       } else if (d.op === "waiting") {
         dialog("Đang xin vào phòng " + d.room, "Chờ " + (d.host || "chủ phòng") + " đồng ý…", [
           ["Huỷ", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }],
         ]);
       } else if (d.op === "start") {
-        net.peer = d.peer || "Đối thủ";
+        net.peer = d.peer || "Đối thủ"; net.room = d.room || net.room;
+        net.meReady = net.peerReady = false;
+        pendingAi++; $("thinking").style.display = "none";
         closeDialog();
         newGame("online", { color: d.color === "r" ? 1 : -1 });
+        net.readyDialog();
+      } else if (d.op === "ready") {
+        net.peerReady = true; updatePanel();
       } else if (d.op === "move") {
         if (mode !== "online" || side === myColor) return;
         var legal = XQ.legalMoves(board, side);
@@ -479,9 +511,14 @@
         over = true; updatePanel();
         endDialog("🎉 Bạn thắng!", net.peer + " đã đầu hàng.");
       } else if (d.op === "peer_left") {
-        if (current === "game" && mode === "online") {
-          over = true; updatePanel();
-          dialog("Đối thủ đã thoát", "", [["☰ Menu", quitToMenu]]);
+        var who = net.peer || "Đối thủ";
+        if (net.host) {
+          // My room stays open: back to playing the computer while waiting.
+          net.soloGame();
+          dialog(who + " đã thoát", "Phòng " + net.room + " vẫn mở. Bạn chơi với máy trong lúc chờ người khác vào.", [["OK", null]]);
+        } else if (current === "game" && mode === "online") {
+          over = true; net.room = ""; updatePanel();
+          dialog("Chủ phòng đã thoát", "", [["☰ Menu", quitToMenu]]);
         }
       } else if (d.op === "error") {
         dialog("Không vào được", d.msg || "", [["OK", function () { net.send({ op: "list" }); }]]);
@@ -514,7 +551,8 @@
 
   // ------------------------------------------------------------------ menu actions
   function quitToMenu() {
-    if (mode === "online") { net.send({ op: "leave" }); }
+    if (mode === "online" || net.room) { net.send({ op: "leave" }); }
+    net.room = ""; net.host = false; net.meReady = net.peerReady = false;
     pendingAi++; $("thinking").style.display = "none";
     mode = null; over = true;
     show("home");

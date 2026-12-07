@@ -480,6 +480,14 @@ def xq_leave(conn):
     if not room:
         return
     other = room["players"].get(3 - slot)
+    if slot == 2:
+        # The guest left: the room stays open, the host plays on alone (like the emulator rooms).
+        room["players"].pop(2, None)
+        room["names"].pop(2, None)
+        room["conns"].pop(2, None)
+        if other is not None:
+            ws_send(other, {"op": "peer_left"})
+        return
     xq_rooms.pop(code, None)
     knock = room.get("knock")
     if knock:
@@ -577,7 +585,7 @@ async def ws_handle(reader, writer):
                     xq_knock_answer(conn["room"], room["knock"]["conn"], bool(msg.get("accept")), False)
             elif op == "leave":
                 xq_leave(conn)
-            elif op in ("move", "rematch", "resign", "chat"):
+            elif op in ("move", "rematch", "resign", "chat", "ready"):
                 room = xq_rooms.get(conn.get("room"))
                 if room:
                     other = room["players"].get(3 - conn["slot"])
