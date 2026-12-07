@@ -31,8 +31,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import coil.imageLoader
-import coil.load
 import dagger.android.support.AndroidSupportInjection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -40,6 +38,7 @@ import kotlinx.coroutines.withContext
 import mplay.mstore.R
 import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
+import mplay.mstore.app.shared.covers.CoverUtils
 import mplay.mstore.app.shared.library.GameQueries
 import mplay.mstore.lib.library.GameSystem
 import mplay.mstore.lib.library.db.MplayLibDatabase
@@ -344,10 +343,13 @@ class TVSearchFragment : Fragment() {
             holder.placeholder.setImageResource(system?.imageResId ?: R.drawable.ic_mplay_online)
             holder.placeholder.visibility = View.VISIBLE
             holder.image.setImageDrawable(null)
-            val url = game.coverFrontUrl ?: return
-            holder.image.load(url, holder.image.context.imageLoader) {
-                listener(onSuccess = { _, _ -> holder.placeholder.visibility = View.GONE })
-            }
+            CoverUtils.loadFirstWorking(
+                holder.image,
+                CoverUtils.allCoverUrls(holder.image.context, game),
+                null,
+                onAllFailed = {},
+                onSuccess = { holder.placeholder.visibility = View.GONE },
+            )
         }
     }
 

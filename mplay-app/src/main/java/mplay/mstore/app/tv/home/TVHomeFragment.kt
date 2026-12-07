@@ -28,13 +28,13 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import coil.imageLoader
-import coil.load
 import dagger.android.support.AndroidSupportInjection
 import mplay.mstore.R
 import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
 import mplay.mstore.app.shared.library.LibraryIndexScheduler
+import mplay.mstore.app.shared.covers.CoverUtils
+import mplay.mstore.app.shared.covers.CustomCovers
 import mplay.mstore.app.shared.library.GameQueries
 import mplay.mstore.app.shared.library.MultiplayerGames
 import mplay.mstore.app.shared.netplay.LobbyActivity
@@ -217,6 +217,20 @@ class TVHomeFragment : Fragment() {
             true
         }
         return root
+    }
+
+    override fun onResume() {
+        super.onResume()
+        CustomCovers.onChanged = {
+            recentAdapter.notifyDataSetChanged()
+            multiAdapter.notifyDataSetChanged()
+            favoriteAdapter.notifyDataSetChanged()
+        }
+    }
+
+    override fun onPause() {
+        CustomCovers.onChanged = null
+        super.onPause()
     }
 
     override fun onViewCreated(
@@ -481,26 +495,15 @@ class TVHomeFragment : Fragment() {
     private fun showBackground(game: Game) {
         if (game.id == backgroundGameId) return
         backgroundGameId = game.id
-        val url = game.coverFrontUrl
-        if (url.isNullOrBlank()) {
-            showDefaultBackground()
-            return
-        }
-        background.load(snapUrl(url), background.context.imageLoader) {
-            size(64, 36) // tiny on purpose: stretched to the screen it looks blurred
-            listener(
-                onSuccess = { _, _ -> background.alpha = 0.6f },
-                onError = { _, _ ->
-                    background.load(url, background.context.imageLoader) {
-                        size(48, 48)
-                        listener(
-                            onSuccess = { _, _ -> background.alpha = 0.6f },
-                            onError = { _, _ -> showDefaultBackground() },
-                        )
-                    }
-                },
-            )
-        }
+        // A tiny picture stretched to the whole screen looks blurred.
+        CoverUtils.loadFirstWorking(
+            background,
+            CoverUtils.allCoverUrls(requireContext(), game, wide = true),
+            null,
+            smallSize = 64,
+            onAllFailed = { showDefaultBackground() },
+            onSuccess = { background.alpha = 0.6f },
+        )
     }
 
     /** Games without a picture: Mplay's own neon background. */
@@ -617,17 +620,13 @@ class TVHomeFragment : Fragment() {
             holder.placeholder.setImageResource(system?.imageResId ?: R.drawable.ic_mplay_online)
             holder.placeholder.visibility = View.VISIBLE
             holder.image.setImageDrawable(null)
-            val url = game.coverFrontUrl ?: return
-            holder.image.load(snapUrl(url), holder.image.context.imageLoader) {
-                listener(
-                    onSuccess = { _, _ -> holder.placeholder.visibility = View.GONE },
-                    onError = { _, _ ->
-                        holder.image.load(url, holder.image.context.imageLoader) {
-                            listener(onSuccess = { _, _ -> holder.placeholder.visibility = View.GONE })
-                        }
-                    },
-                )
-            }
+            CoverUtils.loadFirstWorking(
+                holder.image,
+                CoverUtils.allCoverUrls(holder.image.context, game, wide = true),
+                null,
+                onAllFailed = {},
+                onSuccess = { holder.placeholder.visibility = View.GONE },
+            )
         }
     }
 

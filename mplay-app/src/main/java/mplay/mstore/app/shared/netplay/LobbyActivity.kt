@@ -274,7 +274,9 @@ class LobbyActivity : AppCompatActivity() {
                 status.text = if (rooms.isEmpty()) "Chưa có phòng nào. Bấm \"Tạo phòng\" để mở phòng mới." else "${rooms.size} phòng đang mở"
                 val covers =
                     withContext(Dispatchers.IO) {
-                        localGames(NetplayActivity.SUPPORTED_SYSTEMS).associate { it.fileName to it.cover }
+                        localGames(NetplayActivity.SUPPORTED_SYSTEMS).associate {
+                            it.fileName to (mplay.mstore.app.shared.covers.CustomCovers.urlFor(this@LobbyActivity, it.fileName, it.title) ?: it.cover)
+                        }
                     }
                 showRooms(rooms, covers)
             }.onFailure {
@@ -535,7 +537,7 @@ class LobbyActivity : AppCompatActivity() {
                         onPick(game)
                     }
                 }
-            item.addView(coverView(game.cover, game.title, 96f), LinearLayout.LayoutParams(dp(96f), dp(96f)))
+            item.addView(coverView(mplay.mstore.app.shared.covers.CustomCovers.urlFor(this, game.fileName, game.title) ?: game.cover, game.title, 96f), LinearLayout.LayoutParams(dp(96f), dp(96f)))
             item.addView(
                 TextView(this).apply {
                     text = if (game.id == lastId) "⭐ ${game.title}" else game.title

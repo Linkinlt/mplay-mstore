@@ -22,7 +22,22 @@ object CoverUtils {
         imageView: ImageView?,
     ) {
         if (imageView == null) return
-        loadFirstWorking(imageView, coverUrls(game), getFallbackDrawable(game))
+        loadFirstWorking(imageView, allCoverUrls(imageView.context, game), getFallbackDrawable(game))
+    }
+
+    /**
+     * Every picture address to try, best first: Mplay's own picture on the server (see
+     * [CustomCovers]), then for [wide] cards the libretro screenshot, then the box art.
+     */
+    fun allCoverUrls(
+        context: Context,
+        game: Game,
+        wide: Boolean = false,
+    ): List<String> {
+        val own = CustomCovers.urlFor(context, game)
+        val box = coverUrls(game)
+        val snap = if (wide) box.firstOrNull()?.replace("/Named_Boxarts/", "/Named_Snaps/") else null
+        return (listOfNotNull(own, snap) + box).distinct()
     }
 
     /**
@@ -59,6 +74,7 @@ object CoverUtils {
         fallback: Drawable?,
         smallSize: Int = 0,
         onAllFailed: (() -> Unit)? = null,
+        onSuccess: (() -> Unit)? = null,
     ) {
         if (urls.isEmpty()) {
             if (onAllFailed != null) onAllFailed() else imageView.setImageDrawable(fallback)
@@ -66,9 +82,12 @@ object CoverUtils {
         }
         imageView.load(urls.first(), imageView.context.imageLoader) {
             if (smallSize > 0) size(smallSize, smallSize * 9 / 16)
-            listener(onError = { _, _ ->
-                loadFirstWorking(imageView, urls.drop(1), fallback, smallSize, onAllFailed)
-            })
+            listener(
+                onSuccess = { _, _ -> onSuccess?.invoke() },
+                onError = { _, _ ->
+                    loadFirstWorking(imageView, urls.drop(1), fallback, smallSize, onAllFailed, onSuccess)
+                },
+            )
         }
     }
 
