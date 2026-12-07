@@ -18,7 +18,7 @@ echo.
 rem Moi ban moi deu bat buoc cap nhat
 set FORCE=true
 set "MSG="
-set /p MSG=Noi dung cap nhat (go khong dau, Enter de bo qua): 
+rem Khong hoi noi dung cap nhat nua: phat hanh thang
 > "APK\version.json" echo {"versionCode": %VC%, "versionName": "%VN%", "force": %FORCE%, "url": "http://103.77.172.160/files/Mplay.apk", "message": "%MSG%"}
 echo.
 echo Dang tai Mplay.apk len VPS...
