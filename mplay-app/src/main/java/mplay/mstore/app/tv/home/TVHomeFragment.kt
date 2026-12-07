@@ -618,13 +618,15 @@ class TVHomeFragment : Fragment() {
 
     /** "Khu game": Mplay's own games (web games from the Mplay server), remote and touch. */
     private fun buildMiniGamesSection(context: Context): LinearLayout {
+        // icon, name, path on the Mplay server ("" = coming soon), cover picture (0 = none)
+        data class MiniGame(val icon: String, val name: String, val path: String, val cover: Int)
         val games =
             listOf(
-                Triple("♟", "Cờ tướng", mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH),
+                MiniGame("♟", "Cờ tướng", mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH, R.drawable.game_cotuong),
                 // Coming soon (dimmed until they are on the Mplay server).
-                Triple("⭕", "Cờ caro", ""),
-                Triple("♞", "Cờ vua", ""),
-                Triple("🧩", "Xếp hình", ""),
+                MiniGame("⭕", "Cờ caro", "", 0),
+                MiniGame("♞", "Cờ vua", "", 0),
+                MiniGame("🧩", "Xếp hình", "", 0),
             )
         val row =
             LinearLayout(context).apply {
@@ -633,36 +635,47 @@ class TVHomeFragment : Fragment() {
                 clipChildren = false
                 clipToPadding = false
             }
-        games.forEach { (icon, name, path) ->
-            val card = focusCard(context, sz(180), sz(84))
+        games.forEach { game ->
+            val (icon, name, path, cover) = game
+            val card = focusCard(context, sz(212), sz(119))
             card.background =
                 GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     intArrayOf(0xFFE0533D.toInt(), 0xFF8E1F2C.toInt()),
                 ).apply { cornerRadius = dp(14).toFloat() }
-            val line =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(14), 0, dp(10), 0)
-                }
-            line.addView(
-                TextView(context).apply {
-                    text = icon
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 30f)
-                    setTextColor(Color.WHITE)
-                },
-            )
-            line.addView(
-                TextView(context).apply {
-                    text = if (path.isEmpty()) "$name\nSắp có" else "$name\nChơi với máy · online"
-                    setTextColor(Color.WHITE)
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f)
-                    typeface = Typeface.DEFAULT_BOLD
-                    setPadding(dp(10), 0, 0, 0)
-                },
-            )
-            card.addView(line, FrameLayout.LayoutParams(MATCH, MATCH))
+            if (cover != 0) {
+                card.addView(
+                    ImageView(context).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        setImageResource(cover)
+                    },
+                    FrameLayout.LayoutParams(MATCH, MATCH),
+                )
+            } else {
+                val line =
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(dp(14), 0, dp(10), 0)
+                    }
+                line.addView(
+                    TextView(context).apply {
+                        text = icon
+                        setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 30f)
+                        setTextColor(Color.WHITE)
+                    },
+                )
+                line.addView(
+                    TextView(context).apply {
+                        text = if (path.isEmpty()) "$name\nSắp có" else name
+                        setTextColor(Color.WHITE)
+                        setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
+                        typeface = Typeface.DEFAULT_BOLD
+                        setPadding(dp(10), 0, 0, 0)
+                    },
+                )
+                card.addView(line, FrameLayout.LayoutParams(MATCH, MATCH))
+            }
             if (path.isEmpty()) card.alpha = 0.45f
             card.setOnClickListener {
                 if (path.isEmpty()) {
@@ -676,7 +689,7 @@ class TVHomeFragment : Fragment() {
                 }
             }
             card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
-            row.addView(card, LinearLayout.LayoutParams(sz(180), sz(84)).apply { marginEnd = dp(16) })
+            row.addView(card, LinearLayout.LayoutParams(sz(212), sz(119)).apply { marginEnd = dp(16) })
         }
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
