@@ -189,7 +189,7 @@ class TVHomeFragment : Fragment() {
                 text = "Máy chưa có game nào.\nVào mục \"Tải game\" hoặc \"Quét game trên máy\" ở dưới để thêm game."
                 setTextColor(Color.parseColor("#D0C8F0"))
                 textSize = 16f
-                setPadding(dp(48), dp(24), dp(48), dp(8))
+                setPadding(side + dp(8), dp(24), side + dp(8), dp(8))
                 visibility = View.GONE
             }
         content.addView(emptyText)
@@ -202,7 +202,8 @@ class TVHomeFragment : Fragment() {
         favoriteSection.visibility = View.GONE
         systemSection.visibility = View.GONE
 
-        page.addView(buildHintBar(context), LinearLayout.LayoutParams(MATCH, WRAP))
+        // Button hints only make sense with a remote or gamepad, not on a touch screen alone.
+        if (hasRemoteOrGamepad(context)) page.addView(buildHintBar(context), LinearLayout.LayoutParams(MATCH, WRAP))
 
         // Gamepad shortcuts: X = search, Y = settings (A selects and B goes back by themselves).
         ViewCompat.addOnUnhandledKeyEventListener(root) { _, event ->
@@ -324,7 +325,7 @@ class TVHomeFragment : Fragment() {
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(40), dp(14), dp(40), dp(2))
+                setPadding(side, dp(14), side, dp(2))
             }
         tabsRow =
             LinearLayout(context).apply {
@@ -339,16 +340,25 @@ class TVHomeFragment : Fragment() {
         tabsRow.addView(tab(context, "Hệ máy") { jumpTo(systemSection, systemList) })
         tabsRow.addView(tab(context, "Tải game") { WebGamesActivity.launch(requireContext()) })
         tabsRow.addView(tab(context, "Cài đặt") { jumpTo(settingSection, settingList) })
-        bar.addView(tabsRow, LinearLayout.LayoutParams(WRAP, WRAP))
-        bar.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+        // The tab bar scrolls sideways when the screen is narrow (phones held upright).
         bar.addView(
-            TextView(context).apply {
-                text = "Mplay"
-                setTextColor(Color.WHITE)
-                textSize = 20f
-                typeface = Typeface.DEFAULT_BOLD
+            android.widget.HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(tabsRow)
             },
+            LinearLayout.LayoutParams(0, WRAP, 1f),
         )
+        if (!compact) {
+            bar.addView(
+                TextView(context).apply {
+                    text = "Mplay"
+                    setTextColor(Color.WHITE)
+                    textSize = 20f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(dp(16), 0, 0, 0)
+                },
+            )
+        }
         return bar
     }
 
@@ -378,7 +388,7 @@ class TVHomeFragment : Fragment() {
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(40), dp(4), dp(40), dp(10))
+                setPadding(side, dp(4), side, dp(10))
             }
         listOf(
             Triple("A", "Chọn", 0xFF4CD964.toInt()),
@@ -429,7 +439,7 @@ class TVHomeFragment : Fragment() {
                     setTextColor(Color.WHITE)
                     textSize = 16f
                     typeface = Typeface.DEFAULT_BOLD
-                    setPadding(dp(48), dp(8), dp(48), 0)
+                    setPadding(side + dp(8), dp(8), side + dp(8), 0)
                 },
             )
             addView(list, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -444,7 +454,7 @@ class TVHomeFragment : Fragment() {
             this.adapter = adapter
             clipToPadding = false
             clipChildren = false
-            setPadding(dp(40), dp(8), dp(40), dp(8))
+            setPadding(side, dp(8), side, dp(8))
             itemAnimator = null
             isFocusable = false
             descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
@@ -517,7 +527,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(212), dp(119))
+            val card = focusCard(context, sz(212), sz(119))
             val placeholder =
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
@@ -635,7 +645,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(128), dp(96))
+            val card = focusCard(context, sz(128), sz(96))
             val column =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -707,7 +717,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(112), dp(84))
+            val card = focusCard(context, sz(112), sz(84))
             card.background =
                 rounded(0x26FFFFFF, dp(14).toFloat()).apply { setStroke(dp(1), 0x33FFFFFF) }
             val column =
@@ -771,7 +781,7 @@ class TVHomeFragment : Fragment() {
             viewType: Int,
         ): Holder {
             val context = parent.context
-            val card = focusCard(context, dp(212), dp(84))
+            val card = focusCard(context, sz(212), sz(84))
             card.background =
                 GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
@@ -837,7 +847,12 @@ class TVHomeFragment : Fragment() {
             isFocusable = true
             isClickable = true
             background = rounded(0x33FFFFFF, dp(14).toFloat())
-            foreground = selector(strokeOnly(), null)
+            foreground =
+                android.graphics.drawable.StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_pressed), strokeOnly())
+                    addState(intArrayOf(android.R.attr.state_focused), strokeOnly())
+                    addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                }
             outlineProvider =
                 object : ViewOutlineProvider() {
                     override fun getOutline(
@@ -929,6 +944,23 @@ class TVHomeFragment : Fragment() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    /** Narrow screen (phone held upright): smaller cards and side margins. */
+    private val compact get() = resources.configuration.screenWidthDp < 600
+
+    private val side get() = if (compact) dp(12) else dp(40)
+
+    /** Card sizes: full on TVs and landscape tablets/phones, 85 % on narrow screens. */
+    private fun sz(value: Int): Int = dp(if (compact) (value * 0.85f).toInt() else value)
+
+    private fun hasRemoteOrGamepad(context: Context): Boolean {
+        if (mplay.mstore.app.tv.shared.TVHelper.isTV(context)) return true
+        if (context.resources.configuration.touchscreen == android.content.res.Configuration.TOUCHSCREEN_NOTOUCH) return true
+        return android.view.InputDevice.getDeviceIds().any { id ->
+            val sources = android.view.InputDevice.getDevice(id)?.sources ?: 0
+            sources and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD
+        }
+    }
+
     private fun rounded(
         color: Int,
         radius: Float,
@@ -948,6 +980,7 @@ class TVHomeFragment : Fragment() {
         focused: android.graphics.drawable.Drawable,
         normal: android.graphics.drawable.Drawable?,
     ) = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_pressed), focused)
         addState(intArrayOf(android.R.attr.state_focused), focused)
         addState(intArrayOf(), normal ?: android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
     }
