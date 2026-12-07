@@ -1,0 +1,4 @@
+<big><b><font color="#FFD23F">🎮 CHÀO MỪNG ĐẾN MPLAY ONLINE!</font></b></big>
+<font color="#7CFC00">✔ Game NES chơi online ổn định.</font>
+<font color="#FF6B6B">⚠ Game PS1 đang thử nghiệm.</font>
+<font color="#87CEFA">Chúc mọi người chơi vui vẻ!</font>
