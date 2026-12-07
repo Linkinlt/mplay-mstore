@@ -104,6 +104,12 @@
             android:theme="@style/MplayMaterialTheme" />
 
         <activity
+            android:name=".app.shared.minigame.MiniGameActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <activity
             android:name=".app.shared.netplay.LobbyActivity"
             android:exported="false"
             android:theme="@style/MplayMaterialTheme" />

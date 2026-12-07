@@ -190,6 +190,11 @@ class WebGamesActivity : AppCompatActivity() {
                     view: WebView,
                     request: WebResourceRequest,
                 ): Boolean {
+                    // Mplay "Khu game" pages open full screen in their own player.
+                    if (request.url.path?.startsWith("/games/") == true) {
+                        mplay.mstore.app.shared.minigame.MiniGameActivity.launch(this@WebGamesActivity, request.url.path!!)
+                        return true
+                    }
                     val scheme = request.url.scheme ?: return true
                     // Stay inside the browser for web pages; ignore links that try to open other apps.
                     return scheme != "http" && scheme != "https"
@@ -202,7 +207,7 @@ class WebGamesActivity : AppCompatActivity() {
                     // Only show real web addresses; the start page leaves the box empty.
                     address.setText(if (url.startsWith("http") && url != START_BASE_URL) url else "")
                     // Remote control: arrows jump between links/buttons, OK opens them.
-                    view.evaluateJavascript(REMOTE_NAV_JS, null)
+                    if (!url.contains("/games/")) view.evaluateJavascript(REMOTE_NAV_JS, null)
                 }
             }
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->

@@ -40,7 +40,7 @@ systemctl enable mplay-relay
 systemctl restart mplay-relay
 
 echo "==> Cài nơi để file tải thẳng (thư mục /var/www/mplay/files)…"
-mkdir -p /var/www/mplay/files /var/www/mplay/anh
+mkdir -p /var/www/mplay/files /var/www/mplay/anh /var/www/mplay/games
 echo '{"server":"mplay","ok":true}' > /var/www/mplay/status.json
 cat > /etc/nginx/sites-available/mplay <<'SITE'
 server {
@@ -50,6 +50,13 @@ server {
     charset utf-8;
     location /files/ { autoindex on; }
     location /anh/ { autoindex on; autoindex_format json; }
+    location /ws/ {
+        proxy_pass http://127.0.0.1:7778;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+    }
     location / { try_files $uri $uri/ =404; }
 }
 SITE

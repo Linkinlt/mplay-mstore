@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cờ tướng · Mplay</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #120d22; color: #f3eefc;
+    font-family: "Segoe UI", Roboto, sans-serif; user-select: none; }
+  body { background: radial-gradient(circle at 20% 10%, #3a1d70 0%, transparent 45%),
+                     radial-gradient(circle at 85% 90%, #0b4a73 0%, transparent 45%), #120d22; }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: flex; }
+  /* menus */
+  .menu { flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+  .menu h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: 1px; }
+  .menu h1 span { color: #ff5a5f; }
+  .menu .sub { color: #b9b0d8; margin: 0 0 10px; font-size: 15px; text-align: center; }
+  .btn { min-width: 280px; padding: 13px 22px; border-radius: 14px; border: 2px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.09); color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; outline: none; text-align: center; }
+  .btn.focus, .btn:focus { background: #fff; color: #1b1433; border-color: #fff; transform: scale(1.04); }
+  .btn.small { min-width: 0; padding: 9px 14px; font-size: 15px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .rooms { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; padding: 4px; }
+  .note { color: #b9b0d8; font-size: 14px; text-align: center; max-width: 520px; }
+  /* game */
+  #game { align-items: stretch; justify-content: center; }
+  #boardWrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  canvas { display: block; touch-action: none; }
+  #panel { width: 230px; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; background: rgba(0,0,0,.25); }
+  #panel .who { font-size: 16px; line-height: 1.5; }
+  #status { font-size: 20px; font-weight: 700; min-height: 54px; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+  .red { background: #d8352f; } .black { background: #222; border: 2px solid #ddd; }
+  #hint { color: #9e95c2; font-size: 13px; margin-top: auto; line-height: 1.5; }
+  @media (max-aspect-ratio: 1/1) {
+    #game { flex-direction: column; }
+    #panel { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; }
+    #status { min-height: 0; font-size: 17px; width: 100%; }
+    #hint { display: none; }
+  }
+  /* overlay dialog */
+  #dialog { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
+  #dialog.on { display: flex; }
+  #dialog .box { background: #221a3d; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; padding: 20px; display: flex;
+    flex-direction: column; gap: 10px; align-items: center; min-width: 300px; max-width: 90vw; }
+  #dialog .title { font-size: 22px; font-weight: 700; text-align: center; }
+  #dialog .msg { color: #cfc6ee; text-align: center; }
+  #thinking { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6);
+    padding: 6px 14px; border-radius: 20px; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+
+<!-- Main menu -->
+<div class="screen menu on" id="home">
+  <h1>Cờ <span>Tướng</span></h1>
+  <p class="sub">Dùng phím mũi tên trên điều khiển để chọn, OK để bấm. Điện thoại thì chạm.</p>
+  <div class="btn" data-act="ai">🤖 Chơi với máy</div>
+  <div class="btn" data-act="local">👥 Hai người cùng máy</div>
+  <div class="btn" data-act="online">🌐 Chơi online</div>
+  <div class="btn" data-act="labels">🀄 Chữ trên quân: <b id="labelMode">Chữ Hán</b></div>
+</div>
+
+<!-- AI level -->
+<div class="screen menu" id="levels">
+  <h1>Chọn cấp độ</h1>
+  <div class="btn" data-level="0">😊 Rất dễ</div>
+  <div class="btn" data-level="1">🙂 Dễ</div>
+  <div class="btn" data-level="2">😐 Bình thường</div>
+  <div class="btn" data-level="3">😠 Khó</div>
+  <div class="btn" data-level="4">🔥 Rất khó</div>
+  <div class="btn" data-act="color">Bạn cầm quân: <b id="colorMode">Đỏ (đi trước)</b></div>
+  <div class="btn" data-act="back">← Quay lại</div>
+</div>
+
+<!-- Online lobby -->
+<div class="screen menu" id="online">
+  <h1>Chơi online</h1>
+  <p class="sub" id="onlineInfo">Đang kết nối máy chủ…</p>
+  <div class="row">
+    <div class="btn small" data-act="create">➕ Tạo phòng</div>
+    <div class="btn small" data-act="refresh">⟳ Làm mới</div>
+    <div class="btn small" data-act="back">← Quay lại</div>
+  </div>
+  <div class="rooms" id="rooms"></div>
+  <p class="note">Tạo phòng rồi chờ bạn vào, hoặc chọn một phòng đang chờ trong danh sách.</p>
+</div>
+
+<!-- Game -->
+<div class="screen" id="game">
+  <div id="boardWrap"><canvas id="board"></canvas></div>
+  <div id="panel">
+    <div id="status"></div>
+    <div class="who" id="who"></div>
+    <div class="btn small" data-act="undo" id="undoBtn">↶ Đi lại</div>
+    <div class="btn small" data-act="newgame">↻ Ván mới</div>
+    <div class="btn small" data-act="quit">☰ Menu</div>
+    <div id="hint">Mũi tên: di chuyển ô chọn<br>OK: chọn quân / đi quân<br>Quay lại: bỏ chọn, mở menu</div>
+  </div>
+  <div id="thinking">Máy đang nghĩ…</div>
+</div>
+
+<div id="dialog"><div class="box"><div class="title" id="dlgTitle"></div><div class="msg" id="dlgMsg"></div><div class="row" id="dlgBtns"></div></div></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var playerName = (params.get("name") || localStorage.getItem("xq_name") || "Người chơi").slice(0, 20);
+  var labelsVN = localStorage.getItem("xq_labels") === "vn";
+  var humanColor = 1; // vs AI: 1 = red, -1 = black
+
+  // ------------------------------------------------------------------ screens & focus
+  var current = "home";
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.toggle("on", s.id === id); });
+    current = id;
+    if (id === "game") { resize(); draw(); } else focusFirst();
+  }
+  function focusables() {
+    var root = $("dialog").classList.contains("on") ? $("dialog") : $(current);
+    return Array.prototype.slice.call(root.querySelectorAll(".btn")).filter(function (e) { return e.offsetParent !== null; });
+  }
+  var focused = null;
+  function setFocus(el) {
+    if (focused) focused.classList.remove("focus");
+    focused = el;
+    if (el) { el.classList.add("focus"); el.scrollIntoView({ block: "nearest" }); }
+  }
+  function focusFirst() { var f = focusables(); setFocus(f[0] || null); }
+  function moveFocus(dir) {
+    var list = focusables();
+    if (!list.length) return;
+    if (!focused || list.indexOf(focused) < 0) return setFocus(list[0]);
+    var a = focused.getBoundingClientRect(), best = null, bs = 1e9;
+    list.forEach(function (e) {
+      if (e === focused) return;
+      var r = e.getBoundingClientRect();
+      var dx = (r.left + r.width / 2) - (a.left + a.width / 2), dy = (r.top + r.height / 2) - (a.top + a.height / 2);
+      var ok = dir === "down" ? dy > 4 : dir === "up" ? dy < -4 : dir === "right" ? dx > 4 : dx < -4;
+      if (!ok) return;
+      var main = (dir === "down" || dir === "up") ? Math.abs(dy) : Math.abs(dx);
+      var cross = (dir === "down" || dir === "up") ? Math.abs(dx) : Math.abs(dy);
+      var s = main + cross * 2.5;
+      if (s < bs) { bs = s; best = e; }
+    });
+    if (best) setFocus(best);
+  }
+
+  // ------------------------------------------------------------------ dialog
+  function dialog(title, msg, buttons) {
+    $("dlgTitle").textContent = title;
+    $("dlgMsg").textContent = msg || "";
+    var row = $("dlgBtns"); row.innerHTML = "";
+    buttons.forEach(function (b) {
+      var el = document.createElement("div");
+      el.className = "btn small"; el.textContent = b[0];
+      el.onclick = function () { closeDialog(); if (b[1]) b[1](); };
+      row.appendChild(el);
+    });
+    $("dialog").classList.add("on");
+    focusFirst();
+  }
+  function closeDialog() { $("dialog").classList.remove("on"); setFocus(null); if (current !== "game") focusFirst(); }
+
+  // ------------------------------------------------------------------ game state
+  var board, side, history, mode, aiLevel, myColor, selected, targets, cursor, lastMove, over, quietPlies;
+  var flipped = false;
+
+  function newGame(m, opts) {
+    mode = m; opts = opts || {};
+    board = XQ.startBoard(); side = 1; history = []; selected = -1; targets = []; lastMove = null; over = false; quietPlies = 0;
+    aiLevel = opts.level || 0;
+    myColor = m === "ai" ? humanColor : m === "online" ? opts.color : 0;
+    flipped = myColor === -1;
+    cursor = myColor === -1 ? 1 * 9 + 4 : 8 * 9 + 4;
+    $("undoBtn").style.display = m === "online" ? "none" : "";
+    show("game");
+    updatePanel();
+    maybeAiMove();
+  }
+
+  function isMyTurn() {
+    if (over) return false;
+    if (mode === "local") return true;
+    return side === myColor;
+  }
+
+  function applyMove(m, remote) {
+    var f = (m / 128) | 0, t = m % 128;
+    history.push({ board: new Int8Array(board), side: side, lastMove: lastMove, quiet: quietPlies });
+    var captured = board[t];
+    board[t] = board[f]; board[f] = 0;
+    side = -side; lastMove = [f, t]; selected = -1; targets = [];
+    quietPlies = captured ? 0 : quietPlies + 1;
+    if (mode === "online" && !remote) net.send({ op: "move", m: m });
+    checkEnd();
+    updatePanel(); draw();
+    maybeAiMove();
+  }
+
+  function checkEnd() {
+    var moves = XQ.legalMoves(board, side);
+    if (moves.length === 0) {
+      over = true;
+      var winner = -side;
+      var who = winner === 1 ? "Đỏ" : "Đen";
+      var title = mode === "local" ? who + " thắng!" : (winner === myColor ? "🎉 Bạn thắng!" : "Bạn thua rồi");
+      var why = XQ.inCheck(board, side) ? "Chiếu bí." : "Hết nước đi.";
+      setTimeout(function () { endDialog(title, why); }, 400);
+    } else if (quietPlies >= 120) {
+      over = true;
+      setTimeout(function () { endDialog("Hoà", "60 nước không ăn quân nào."); }, 400);
+    }
+  }
+  function endDialog(title, why) {
+    dialog(title, why, [["↻ Ván mới", restart], ["☰ Menu", quitToMenu]]);
+  }
+
+  function restart() {
+    if (mode === "online") { net.send({ op: "rematch" }); onlineRestart(); return; }
+    newGame(mode, { level: aiLevel, color: myColor });
+  }
+
+  function undo() {
+    if (mode === "online" || !history.length) return;
+    // Vs the computer take back the computer's move too.
+    var steps = mode === "ai" ? (side === myColor ? 2 : 1) : 1;
+    while (steps-- > 0 && history.length) {
+      var h = history.pop();
+      board = h.board; side = h.side; lastMove = h.lastMove; quietPlies = h.quiet;
+    }
+    over = false; selected = -1; targets = []; pendingAi++;
+    $("thinking").style.display = "none";
+    updatePanel(); draw();
+    maybeAiMove();
+  }
+
+  // ------------------------------------------------------------------ AI (Web Worker)
+  var worker = null, pendingAi = 0;
+  try { worker = new Worker("engine.js"); } catch (e) { worker = null; }
+  if (worker) worker.onmessage = function (e) {
+    if (e.data.id !== pendingAi || mode !== "ai" || side === myColor || over) return;
+    $("thinking").style.display = "none";
+    if (e.data.move >= 0) applyMove(e.data.move);
+  };
+  function maybeAiMove() {
+    if (mode !== "ai" || over || side === myColor) return;
+    $("thinking").style.display = "block";
+    var id = ++pendingAi, snapshot = Array.prototype.slice.call(board);
+    setTimeout(function () {
+      if (worker) worker.postMessage({ id: id, board: snapshot, side: side, level: aiLevel });
+      else { var m = XQ.think(board, side, aiLevel); worker = null; if (id === pendingAi) { $("thinking").style.display = "none"; if (m >= 0) applyMove(m); } }
+    }, 250);
+  }
+
+  // ------------------------------------------------------------------ panel
+  function updatePanel() {
+    var turn = side === 1 ? '<span class="dot red"></span>Đỏ' : '<span class="dot black"></span>Đen';
+    var st;
+    if (over) st = "Ván đã kết thúc";
+    else if (mode === "local") st = turn + " đi";
+    else st = side === myColor ? "Đến lượt bạn" : (mode === "ai" ? "Máy đang đi…" : "Chờ đối thủ…");
+    if (!over && XQ.inCheck(board, side)) st += ' · <span style="color:#ff5a5f">Chiếu!</span>';
+    $("status").innerHTML = st;
+    var me = myColor === 1 ? '<span class="dot red"></span>' : '<span class="dot black"></span>';
+    if (mode === "ai") $("who").innerHTML = me + "Bạn<br>🤖 Máy · " + XQ.LEVELS[aiLevel].name;
+    else if (mode === "online") $("who").innerHTML = me + escapeHtml(playerName) + "<br>⚔ " + escapeHtml(net.peer || "Đối thủ");
+    else $("who").innerHTML = '<span class="dot red"></span>Đỏ · <span class="dot black"></span>Đen<br>Hai người cùng máy';
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // ------------------------------------------------------------------ drawing
+  var cv = $("board"), ctx = cv.getContext("2d"), cell = 40, ox = 0, oy = 0, dpr = 1;
+  var HAN_RED = { 1: "帥", 2: "仕", 3: "相", 4: "傌", 5: "俥", 6: "炮", 7: "兵" };
+  var HAN_BLACK = { 1: "將", 2: "士", 3: "象", 4: "馬", 5: "車", 6: "砲", 7: "卒" };
+  var VN = { 1: "Tướng", 2: "Sĩ", 3: "Tượng", 4: "Mã", 5: "Xe", 6: "Pháo", 7: "Tốt" };
+
+  function resize() {
+    var wrap = $("boardWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    dpr = window.devicePixelRatio || 1;
+    cell = Math.floor(Math.min((w - 10) / 9, (h - 10) / 10));
+    var cw = cell * 9, ch = cell * 10;
+    cv.style.width = cw + "px"; cv.style.height = ch + "px";
+    cv.width = cw * dpr; cv.height = ch * dpr;
+    ox = cell / 2; oy = cell / 2;
+  }
+  // board square -> screen point (centre of intersection)
+  function pos(sq) {
+    var r = (sq / 9) | 0, c = sq % 9;
+    if (flipped) { r = 9 - r; c = 8 - c; }
+    return [ox + c * cell, oy + r * cell];
+  }
+  function draw() {
+    if (current !== "game") return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var W = cell * 9, H = cell * 10;
+    // wood
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#e9c88f"); g.addColorStop(1, "#d6a65e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#5b3a17"; ctx.lineWidth = Math.max(1, cell / 28);
+    ctx.beginPath();
+    for (var r = 0; r < 10; r++) { ctx.moveTo(ox, oy + r * cell); ctx.lineTo(ox + 8 * cell, oy + r * cell); }
+    for (var c = 0; c < 9; c++) {
+      if (c === 0 || c === 8) { ctx.moveTo(ox + c * cell, oy); ctx.lineTo(ox + c * cell, oy + 9 * cell); }
+      else {
+        ctx.moveTo(ox + c * cell, oy); ctx.lineTo(ox + c * cell, oy + 4 * cell);
+        ctx.moveTo(ox + c * cell, oy + 5 * cell); ctx.lineTo(ox + c * cell, oy + 9 * cell);
+      }
+    }
+    // palaces
+    ctx.moveTo(ox + 3 * cell, oy); ctx.lineTo(ox + 5 * cell, oy + 2 * cell);
+    ctx.moveTo(ox + 5 * cell, oy); ctx.lineTo(ox + 3 * cell, oy + 2 * cell);
+    ctx.moveTo(ox + 3 * cell, oy + 7 * cell); ctx.lineTo(ox + 5 * cell, oy + 9 * cell);
+    ctx.moveTo(ox + 5 * cell, oy + 7 * cell); ctx.lineTo(ox + 3 * cell, oy + 9 * cell);
+    ctx.stroke();
+    // river
+    ctx.fillStyle = "rgba(91,58,23,.75)";
+    ctx.font = "bold " + Math.round(cell * 0.42) + "px serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("SỞ HÀ", ox + 2 * cell, oy + 4.5 * cell);
+    ctx.fillText("HÁN GIỚI", ox + 6 * cell, oy + 4.5 * cell);
+
+    // last move
+    if (lastMove) lastMove.forEach(function (sq) {
+      var p = pos(sq);
+      ctx.strokeStyle = "rgba(30,120,255,.9)"; ctx.lineWidth = 3;
+      ctx.strokeRect(p[0] - cell * 0.46, p[1] - cell * 0.46, cell * 0.92, cell * 0.92);
+    });
+    // pieces
+    for (var sq = 0; sq < 90; sq++) if (board[sq]) drawPiece(sq, board[sq]);
+    // legal targets
+    targets.forEach(function (t) {
+      var p = pos(t);
+      ctx.fillStyle = board[t] ? "rgba(255,60,60,.55)" : "rgba(20,160,60,.85)";
+      ctx.beginPath(); ctx.arc(p[0], p[1], board[t] ? cell * 0.47 : cell * 0.14, 0, Math.PI * 2);
+      if (board[t]) { ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,40,40,.9)"; ctx.stroke(); } else ctx.fill();
+    });
+    // cursor (remote control)
+    if (cursor >= 0 && isMyTurn()) {
+      var pc = pos(cursor);
+      ctx.strokeStyle = "#1e90ff"; ctx.lineWidth = 4;
+      var s = cell * 0.5;
+      ctx.beginPath();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (k) {
+        ctx.moveTo(pc[0] + k[0] * s, pc[1] + k[1] * s * 0.45);
+        ctx.lineTo(pc[0] + k[0] * s, pc[1] + k[1] * s);
+        ctx.lineTo(pc[0] + k[0] * s * 0.45, pc[1] + k[1] * s);
+      });
+      ctx.stroke();
+    }
+  }
+  function drawPiece(sq, p) {
+    var pt = pos(sq), rad = cell * 0.44, red = p > 0, t = red ? p : -p;
+    var sel = sq === selected;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = sel ? 14 : 5; ctx.shadowOffsetY = sel ? 5 : 2;
+    ctx.beginPath(); ctx.arc(pt[0], pt[1] - (sel ? 3 : 0), rad, 0, Math.PI * 2);
+    var g = ctx.createRadialGradient(pt[0] - rad * 0.3, pt[1] - rad * 0.4, rad * 0.1, pt[0], pt[1], rad);
+    g.addColorStop(0, "#fff8e6"); g.addColorStop(1, "#e7cf9e");
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+    var y = pt[1] - (sel ? 3 : 0);
+    ctx.lineWidth = Math.max(2, cell / 18);
+    ctx.strokeStyle = red ? "#c0281f" : "#1d1d1d";
+    ctx.beginPath(); ctx.arc(pt[0], y, rad * 0.82, 0, Math.PI * 2); ctx.stroke();
+    if (sel) { ctx.strokeStyle = "#1e90ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pt[0], y, rad + 2, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = red ? "#c0281f" : "#1d1d1d";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (labelsVN) {
+      var txt = VN[t];
+      ctx.font = "bold " + Math.round(cell * (txt.length > 3 ? 0.27 : 0.33)) + "px sans-serif";
+      ctx.fillText(txt, pt[0], y + 1);
+    } else {
+      ctx.font = "bold " + Math.round(cell * 0.5) + "px serif";
+      ctx.fillText(red ? HAN_RED[t] : HAN_BLACK[t], pt[0], y + 2);
+    }
+  }
+
+  // ------------------------------------------------------------------ playing
+  function owner(sq) { return board[sq] > 0 ? 1 : board[sq] < 0 ? -1 : 0; }
+  function activate(sq) {
+    if (!isMyTurn()) return;
+    cursor = sq;
+    if (selected >= 0 && targets.indexOf(sq) >= 0) {
+      applyMove(selected * 128 + sq);
+      return;
+    }
+    if (owner(sq) === side) {
+      selected = sq;
+      targets = XQ.legalMoves(board, side).filter(function (m) { return ((m / 128) | 0) === sq; }).map(function (m) { return m % 128; });
+    } else { selected = -1; targets = []; }
+    draw();
+  }
+  function moveCursor(dr, dc) {
+    if (flipped) { dr = -dr; dc = -dc; }
+    var r = ((cursor / 9) | 0) + dr, c = (cursor % 9) + dc;
+    if (r < 0 || r > 9 || c < 0 || c > 8) return false;
+    cursor = r * 9 + c; draw(); return true;
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    var rect = cv.getBoundingClientRect();
+    var x = e.clientX - rect.left - ox, y = e.clientY - rect.top - oy;
+    var c = Math.round(x / cell), r = Math.round(y / cell);
+    if (r < 0 || r > 9 || c < 0 || c > 8) return;
+    if (flipped) { r = 9 - r; c = 8 - c; }
+    activate(r * 9 + c);
+  });
+
+  // ------------------------------------------------------------------ online (WebSocket via the Mplay VPS)
+  var net = {
+    ws: null, peer: "", room: "",
+    url: function () {
+      if (params.get("ws")) return params.get("ws");
+      var host = location.host && location.protocol.indexOf("http") === 0 ? location.host : "103.77.172.160";
+      return (location.protocol === "https:" ? "wss://" : "ws://") + host + "/ws/cotuong";
+    },
+    connect: function () {
+      if (net.ws && net.ws.readyState <= 1) return;
+      $("onlineInfo").textContent = "Đang kết nối máy chủ…";
+      try { net.ws = new WebSocket(net.url()); } catch (e) { $("onlineInfo").textContent = "Không kết nối được máy chủ."; return; }
+      net.ws.onopen = function () { $("onlineInfo").textContent = "Xin chào " + playerName + "!"; net.send({ op: "list" }); };
+      net.ws.onclose = function () {
+        if (mode === "online" && current === "game" && !over) dialog("Mất kết nối", "Không còn kết nối tới máy chủ.", [["☰ Menu", quitToMenu]]);
+        $("onlineInfo").textContent = "Mất kết nối máy chủ. Bấm Làm mới để thử lại.";
+        net.ws = null;
+      };
+      net.ws.onmessage = function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } net.on(d); };
+    },
+    send: function (o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); },
+    on: function (d) {
+      if (d.op === "rooms") renderRooms(d.rooms || []);
+      else if (d.op === "created") {
+        net.room = d.room;
+        dialog("Phòng " + d.room, "Đang chờ người vào chơi…", [["Huỷ phòng", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }]]);
+      } else if (d.op === "start") {
+        net.peer = d.peer || "Đối thủ";
+        closeDialog();
+        newGame("online", { color: d.color === "r" ? 1 : -1 });
+      } else if (d.op === "move") {
+        if (mode !== "online" || side === myColor) return;
+        var legal = XQ.legalMoves(board, side);
+        if (legal.indexOf(d.m) >= 0) applyMove(d.m, true);
+      } else if (d.op === "rematch") {
+        onlineRestart();
+      } else if (d.op === "resign") {
+        over = true; updatePanel();
+        endDialog("🎉 Bạn thắng!", net.peer + " đã đầu hàng.");
+      } else if (d.op === "peer_left") {
+        if (current === "game" && mode === "online") {
+          over = true; updatePanel();
+          dialog("Đối thủ đã thoát", "", [["☰ Menu", quitToMenu]]);
+        }
+      } else if (d.op === "error") {
+        dialog("Không vào được", d.msg || "", [["OK", function () { net.send({ op: "list" }); }]]);
+      }
+    },
+  };
+  function onlineRestart() {
+    // New game with colours swapped.
+    newGame("online", { color: -myColor });
+  }
+  function renderRooms(rooms) {
+    var box = $("rooms"); box.innerHTML = "";
+    if (!rooms.length) {
+      var p = document.createElement("div"); p.className = "note"; p.textContent = "Chưa có phòng nào đang chờ.";
+      box.appendChild(p);
+    }
+    rooms.forEach(function (r) {
+      var el = document.createElement("div");
+      el.className = "btn small";
+      el.textContent = "Phòng " + r.room + " · " + r.host;
+      el.onclick = function () { net.send({ op: "join", room: r.room, name: playerName }); };
+      box.appendChild(el);
+    });
+    if (current === "online" && !$("dialog").classList.contains("on") && (!focused || !document.body.contains(focused))) focusFirst();
+  }
+  setInterval(function () {
+    net.send({ op: "ping" });
+    if (current === "online" && !$("dialog").classList.contains("on")) net.send({ op: "list" });
+  }, 8000);
+
+  // ------------------------------------------------------------------ menu actions
+  function quitToMenu() {
+    if (mode === "online") { net.send({ op: "leave" }); }
+    pendingAi++; $("thinking").style.display = "none";
+    mode = null; over = true;
+    show("home");
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".btn") : null;
+    if (!b) return;
+    setFocus(b);
+    var act = b.getAttribute("data-act"), level = b.getAttribute("data-level");
+    if (level !== null) { newGame("ai", { level: +level }); return; }
+    switch (act) {
+      case "ai": show("levels"); break;
+      case "local": newGame("local"); break;
+      case "online": show("online"); net.connect(); net.send({ op: "list" }); break;
+      case "labels":
+        labelsVN = !labelsVN; localStorage.setItem("xq_labels", labelsVN ? "vn" : "han"); updateLabels(); break;
+      case "color":
+        humanColor = -humanColor; updateLabels(); break;
+      case "back": show("home"); break;
+      case "create": net.connect(); net.send({ op: "create", name: playerName }); break;
+      case "refresh": net.connect(); net.send({ op: "list" }); break;
+      case "undo": undo(); break;
+      case "newgame":
+        if (mode === "online" && !over) dialog("Đầu hàng?", "Bắt đầu ván mới nghĩa là bạn chịu thua ván này.", [["Đầu hàng", function () { net.send({ op: "resign" }); restart(); }], ["Chơi tiếp", null]]);
+        else restart();
+        break;
+      case "quit": openGameMenu(); break;
+    }
+  });
+  function updateLabels() {
+    $("labelMode").textContent = labelsVN ? "Chữ Việt" : "Chữ Hán";
+    $("colorMode").textContent = humanColor === 1 ? "Đỏ (đi trước)" : "Đen (đi sau)";
+  }
+  function openGameMenu() {
+    var items = [["▶ Chơi tiếp", null]];
+    if (mode !== "online") items.push(["↶ Đi lại", undo]);
+    items.push(["↻ Ván mới", function () { document.querySelector('[data-act="newgame"]').click(); }]);
+    items.push(["☰ Về menu", quitToMenu]);
+    dialog("Tạm dừng", "", items);
+  }
+
+  // Back key (from the Mplay app or the keyboard): returns true when handled.
+  window.mplayBack = function () {
+    if ($("dialog").classList.contains("on")) { closeDialog(); return true; }
+    if (current === "game") {
+      if (selected >= 0) { selected = -1; targets = []; draw(); return true; }
+      openGameMenu(); return true;
+    }
+    if (current !== "home") { show("home"); return true; }
+    return false;
+  };
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key, code = e.keyCode;
+    var dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[k];
+    var ok = k === "Enter" || code === 13 || code === 23 || k === " ";
+    var back = k === "Escape" || k === "Backspace" || k === "GoBack" || code === 4;
+    if (!dir && !ok && !back) return;
+    e.preventDefault();
+    if (back) { window.mplayBack(); return; }
+    var inGame = current === "game" && !$("dialog").classList.contains("on");
+    if (inGame) {
+      if (dir === "up") moveCursor(-1, 0);
+      else if (dir === "down") moveCursor(1, 0);
+      else if (dir === "left") moveCursor(0, -1);
+      else if (dir === "right") moveCursor(0, 1);
+      else if (ok) activate(cursor);
+      return;
+    }
+    if (dir) moveFocus(dir);
+    else if (ok && focused) focused.click();
+  });
+
+  window.addEventListener("resize", function () { resize(); draw(); });
+  updateLabels();
+  focusFirst();
+})();
+</script>
+</body>
+</html>

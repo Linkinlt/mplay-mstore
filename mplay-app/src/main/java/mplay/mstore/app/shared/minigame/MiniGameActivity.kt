@@ -1,0 +1,116 @@
+package mplay.mstore.app.shared.minigame
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import mplay.mstore.app.shared.netplay.NetplayPending
+import mplay.mstore.lib.preferences.SharedPreferencesHelper
+
+/**
+ * Mplay "Khu game": a web game from the Mplay server (Cờ tướng…) on the whole screen.
+ * Arrows / OK / Back of the remote or gamepad go to the game; touch works too.
+ */
+class MiniGameActivity : Activity() {
+    private lateinit var web: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+
+        web =
+            WebView(this).apply {
+                setBackgroundColor(Color.parseColor("#120d22"))
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
+                webViewClient = WebViewClient()
+                webChromeClient = WebChromeClient()
+                isFocusable = true
+                isFocusableInTouchMode = true
+            }
+        setContentView(web)
+
+        val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
+        val name = NetplayPending.playerName(SharedPreferencesHelper.getSharedPreferences(this))
+        web.loadUrl(Uri.parse(url).buildUpon().appendQueryParameter("name", name).build().toString())
+        web.requestFocus()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Gamepad A = OK, B = Back; Start / Select open the game menu.
+        val mapped =
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_ENTER
+                KeyEvent.KEYCODE_DPAD_CENTER -> KeyEvent.KEYCODE_ENTER
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
+                KeyEvent.KEYCODE_MENU,
+                -> KeyEvent.KEYCODE_BACK
+                else -> event.keyCode
+            }
+        if (mapped == KeyEvent.KEYCODE_BACK) {
+            if (event.action == KeyEvent.ACTION_UP) onBackPressedCompat()
+            return true
+        }
+        if (mapped != event.keyCode) {
+            return web.dispatchKeyEvent(KeyEvent(event.downTime, event.eventTime, event.action, mapped, event.repeatCount))
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    @Deprecated("Back is handled by dispatchKeyEvent; kept for gesture navigation.")
+    override fun onBackPressed() {
+        onBackPressedCompat()
+    }
+
+    /** Lets the game close its own menus first; leaves the game when it says it didn't. */
+    private fun onBackPressedCompat() {
+        web.evaluateJavascript("(window.mplayBack && window.mplayBack()) ? 'yes' : 'no'") { result ->
+            if (result == null || !result.contains("yes")) finish()
+        }
+    }
+
+    override fun onPause() {
+        web.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val EXTRA_URL = "mplay_minigame_url"
+        const val CO_TUONG_PATH = "/games/cotuong/"
+
+        fun launch(
+            context: Context,
+            path: String,
+        ) {
+            val server = NetplayPending.serverAddress(SharedPreferencesHelper.getSharedPreferences(context))
+            val host = server.substringBeforeLast(':').ifBlank { NetplayPending.DEFAULT_SERVER }
+            val intent = Intent(context, MiniGameActivity::class.java).putExtra(EXTRA_URL, "http://$host$path")
+            if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
+    }
+}

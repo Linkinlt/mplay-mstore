@@ -171,6 +171,8 @@ class TVHomeFragment : Fragment() {
         recentSection = section(context, "Chơi gần đây", recentList)
         content.addView(recentSection)
 
+        content.addView(buildMiniGamesSection(context))
+
         multiList = horizontalList(context, multiAdapter)
         multiSection = section(context, "👥 Chơi 2 người", multiList)
         multiSection.visibility = View.GONE // row removed from the page (kept for later use)
@@ -551,6 +553,68 @@ class TVHomeFragment : Fragment() {
 
     // ======================================================================================
     // Sections
+
+    /** "Khu game": Mplay's own games (web games from the Mplay server), remote and touch. */
+    private fun buildMiniGamesSection(context: Context): LinearLayout {
+        val games =
+            listOf(
+                Triple("♟", "Cờ tướng", mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH),
+            )
+        val row =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(side, dp(8), side, dp(8))
+                clipChildren = false
+                clipToPadding = false
+            }
+        games.forEach { (icon, name, path) ->
+            val card = focusCard(context, sz(180), sz(84))
+            card.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFFE0533D.toInt(), 0xFF8E1F2C.toInt()),
+                ).apply { cornerRadius = dp(14).toFloat() }
+            val line =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), 0, dp(10), 0)
+                }
+            line.addView(
+                TextView(context).apply {
+                    text = icon
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 30f)
+                    setTextColor(Color.WHITE)
+                },
+            )
+            line.addView(
+                TextView(context).apply {
+                    text = "$name\nChơi với máy · online"
+                    setTextColor(Color.WHITE)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f)
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(dp(10), 0, 0, 0)
+                },
+            )
+            card.addView(line, FrameLayout.LayoutParams(MATCH, MATCH))
+            card.setOnClickListener { mplay.mstore.app.shared.minigame.MiniGameActivity.launch(requireContext(), path) }
+            card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
+            row.addView(card, LinearLayout.LayoutParams(sz(180), sz(84)).apply { marginEnd = dp(16) })
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(
+                TextView(context).apply {
+                    text = "🎲 Khu game"
+                    setTextColor(Color.WHITE)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16f)
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(side + dp(8), dp(8), side + dp(8), 0)
+                },
+            )
+            addView(row, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+    }
 
     private fun section(
         context: Context,

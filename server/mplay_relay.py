@@ -397,6 +397,163 @@ async def cleanup():
                 rooms.pop(code, None)
 
 
+
+# ---------------------------------------------------------------------------- mini games
+# Turn-based web games (Cờ tướng…) talk WebSocket to /ws/<game>; nginx forwards it here.
+import base64
+import hashlib
+
+WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+WS_MAX = 64 * 1024
+xq_rooms = {}  # code -> {"game", "host", "players": {1: writer, 2: writer}, "names": {1: str, 2: str}}
+
+
+async def ws_read(reader):
+    """One WebSocket message: (opcode, bytes)."""
+    head = await reader.readexactly(2)
+    opcode = head[0] & 0x0F
+    masked = head[1] & 0x80
+    length = head[1] & 0x7F
+    if length == 126:
+        length = struct.unpack(">H", await reader.readexactly(2))[0]
+    elif length == 127:
+        length = struct.unpack(">Q", await reader.readexactly(8))[0]
+    if length > WS_MAX:
+        raise ValueError("ws frame too big")
+    mask = await reader.readexactly(4) if masked else b"\0\0\0\0"
+    data = bytearray(await reader.readexactly(length))
+    for i in range(length):
+        data[i] ^= mask[i % 4]
+    return opcode, bytes(data)
+
+
+def ws_send(writer, obj):
+    payload = json.dumps(obj, ensure_ascii=False).encode()
+    n = len(payload)
+    if n < 126:
+        head = bytes([0x81, n])
+    elif n < 65536:
+        head = bytes([0x81, 126]) + struct.pack(">H", n)
+    else:
+        head = bytes([0x81, 127]) + struct.pack(">Q", n)
+    try:
+        writer.write(head + payload)
+    except Exception:
+        pass
+
+
+def xq_leave(conn):
+    code, slot = conn.get("room"), conn.get("slot")
+    conn["room"] = None
+    room = xq_rooms.get(code)
+    if not room:
+        return
+    other = room["players"].get(3 - slot)
+    xq_rooms.pop(code, None)
+    if other is not None:
+        ws_send(other, {"op": "peer_left"})
+        other_conn = room["conns"].get(3 - slot)
+        if other_conn is not None:
+            other_conn["room"] = None
+
+
+async def ws_handle(reader, writer):
+    conn = {"room": None, "slot": 0}
+    game = "cotuong"
+    try:
+        request = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 15)
+        lines = request.decode("latin-1").split("\r\n")
+        path = lines[0].split(" ")[1] if " " in lines[0] else "/"
+        game = path.rstrip("/").split("/")[-1][:20] or "cotuong"
+        headers = {}
+        for line in lines[1:]:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                headers[k.strip().lower()] = v.strip()
+        key = headers.get("sec-websocket-key")
+        if not key:
+            writer.write(b"HTTP/1.1 400 Bad Request\r\n\r\n")
+            return
+        accept = base64.b64encode(hashlib.sha1((key + WS_GUID).encode()).digest()).decode()
+        writer.write(
+            (
+                "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                f"Sec-WebSocket-Accept: {accept}\r\n\r\n"
+            ).encode()
+        )
+        await writer.drain()
+        while True:
+            opcode, data = await asyncio.wait_for(ws_read(reader), 120)
+            if opcode == 8:  # close
+                break
+            if opcode == 9:  # ping -> pong
+                writer.write(bytes([0x8A, len(data)]) + data)
+                continue
+            if opcode != 1:
+                continue
+            msg = json.loads(data.decode("utf-8"))
+            op = msg.get("op")
+            if op == "list":
+                rooms = [
+                    {"room": c, "host": r["names"][1]}
+                    for c, r in sorted(xq_rooms.items(), key=lambda kv: -kv[1]["created"])
+                    if r["game"] == game and 2 not in r["players"]
+                ]
+                ws_send(writer, {"op": "rooms", "rooms": rooms[:30]})
+            elif op == "create":
+                xq_leave(conn)
+                code = None
+                for _ in range(50):
+                    c = f"{random.randint(0, 9999):04d}"
+                    if c not in xq_rooms:
+                        code = c
+                        break
+                if code is None:
+                    ws_send(writer, {"op": "error", "msg": "Máy chủ đang bận, thử lại sau."})
+                    continue
+                name = str(msg.get("name") or "Người chơi")[:20]
+                xq_rooms[code] = {
+                    "game": game, "created": time.time(),
+                    "players": {1: writer}, "names": {1: name}, "conns": {1: conn},
+                }
+                conn["room"], conn["slot"] = code, 1
+                ws_send(writer, {"op": "created", "room": code})
+                log.info("%s room %s created by %s", game, code, name)
+            elif op == "join":
+                code = str(msg.get("room") or "")
+                room = xq_rooms.get(code)
+                if not room or room["game"] != game or 2 in room["players"]:
+                    ws_send(writer, {"op": "error", "msg": "Phòng không còn hoặc đã đủ người."})
+                    continue
+                xq_leave(conn)
+                name = str(msg.get("name") or "Người chơi")[:20]
+                room["players"][2] = writer
+                room["names"][2] = name
+                room["conns"][2] = conn
+                conn["room"], conn["slot"] = code, 2
+                ws_send(room["players"][1], {"op": "start", "color": "r", "peer": name, "room": code})
+                ws_send(writer, {"op": "start", "color": "b", "peer": room["names"][1], "room": code})
+            elif op == "leave":
+                xq_leave(conn)
+            elif op in ("move", "rematch", "resign", "chat"):
+                room = xq_rooms.get(conn.get("room"))
+                if room:
+                    other = room["players"].get(3 - conn["slot"])
+                    if other is not None:
+                        ws_send(other, msg)
+            await writer.drain()
+    except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, ValueError, json.JSONDecodeError, asyncio.LimitOverrunError):
+        pass
+    except Exception:
+        log.exception("ws error")
+    finally:
+        xq_leave(conn)
+        try:
+            writer.close()
+        except Exception:
+            pass
+
+
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=7777)
@@ -408,6 +565,10 @@ async def main():
         sock.setsockopt(__import__("socket").IPPROTO_TCP, __import__("socket").TCP_NODELAY, 1)
     log.info("Mplay relay listening on port %d", args.port)
     asyncio.create_task(cleanup())
+    # Mini games (WebSocket, only reachable through nginx /ws/).
+    ws_server = await asyncio.start_server(ws_handle, "127.0.0.1", args.port + 1)
+    log.info("Mini-game WebSocket on 127.0.0.1:%d", args.port + 1)
+    asyncio.create_task(ws_server.serve_forever())
     async with server:
         await server.serve_forever()
 
