@@ -36,6 +36,12 @@ import mplay.mstore.app.shared.GameContextMenuListener
 import mplay.mstore.app.shared.GameInteractor
 import mplay.mstore.app.shared.library.LibraryIndexScheduler
 import mplay.mstore.app.shared.netplay.LobbyActivity
+import mplay.mstore.app.shared.netplay.NetplayPending
+import mplay.mstore.app.shared.netplay.NetplaySession
+import mplay.mstore.lib.preferences.SharedPreferencesHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import mplay.mstore.app.shared.savesync.SaveSyncWork
 import mplay.mstore.app.shared.settings.StorageFrameworkPickerLauncher
 import mplay.mstore.app.shared.settings.StorageScanHelper
@@ -72,6 +78,10 @@ class TVHomeFragment : Fragment() {
     private lateinit var background: ImageView
     private lateinit var scroll: NestedScrollView
     private lateinit var tabsRow: LinearLayout
+
+    private lateinit var roomSection: LinearLayout
+    private lateinit var roomList: RecyclerView
+    private val roomAdapter = RoomAdapter()
 
     private lateinit var recentSection: LinearLayout
     private lateinit var favoriteSection: LinearLayout
@@ -143,6 +153,12 @@ class TVHomeFragment : Fragment() {
         scroll.addView(content, FrameLayout.LayoutParams(MATCH, WRAP))
         page.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
+        // Open online rooms, refreshed every few seconds while the home screen is shown.
+        roomList = horizontalList(context, roomAdapter)
+        roomSection = section(context, "🎮 Phòng đang mở · bấm để vào chơi cùng", roomList)
+        roomSection.visibility = View.GONE
+        content.addView(roomSection)
+
         recentList = horizontalList(context, recentAdapter)
         recentSection = section(context, "Chơi gần đây", recentList)
         content.addView(recentSection)
@@ -203,6 +219,27 @@ class TVHomeFragment : Fragment() {
             homeViewModel.getViewStates()
                 .collect { update(it) }
         }
+
+        launchOnState(Lifecycle.State.RESUMED) {
+            while (true) {
+                refreshRooms()
+                delay(ROOMS_REFRESH_MS)
+            }
+        }
+    }
+
+    /** One tiny request to the Mplay server; shows the rooms still waiting for a player. */
+    private suspend fun refreshRooms() {
+        val appContext = requireContext().applicationContext
+        val rooms =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val server = NetplayPending.serverAddress(SharedPreferencesHelper.getSharedPreferences(appContext))
+                    NetplaySession.listRooms(server).filter { !it.playing }
+                }.getOrDefault(emptyList())
+            }
+        roomAdapter.submitList(rooms)
+        roomSection.visibility = if (rooms.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun update(viewState: TVHomeViewModel.HomeViewState) {
@@ -686,6 +723,69 @@ class TVHomeFragment : Fragment() {
         }
     }
 
+    /** Room tile: game, console, host name; a lock when it has a password. */
+    private inner class RoomAdapter : ListAdapter<NetplaySession.RoomInfo, RoomAdapter.Holder>(ROOM_DIFF) {
+        inner class Holder(val card: FrameLayout, val title: TextView, val detail: TextView) :
+            RecyclerView.ViewHolder(card)
+
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): Holder {
+            val context = parent.context
+            val card = focusCard(context, dp(230), dp(96))
+            card.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF7C4DFF.toInt(), 0xFF3A1F8C.toInt()),
+                ).apply { cornerRadius = dp(14).toFloat() }
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(8), dp(14), dp(8))
+                }
+            val title =
+                TextView(context).apply {
+                    setTextColor(Color.WHITE)
+                    textSize = 15f
+                    typeface = Typeface.DEFAULT_BOLD
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                }
+            column.addView(title)
+            val detail =
+                TextView(context).apply {
+                    setTextColor(Color.parseColor("#E0D8FF"))
+                    textSize = 12f
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(4), 0, 0)
+                }
+            column.addView(detail)
+            card.addView(column, FrameLayout.LayoutParams(MATCH, MATCH))
+            val holder = Holder(card, title, detail)
+            card.setOnClickListener {
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let {
+                    LobbyActivity.launchJoin(requireContext(), getItem(it).room)
+                }
+            }
+            card.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus -> animateFocus(v, hasFocus) }
+            return holder
+        }
+
+        override fun onBindViewHolder(
+            holder: Holder,
+            position: Int,
+        ) {
+            val room = getItem(position)
+            val lock = if (room.locked) "🔒 " else ""
+            holder.title.text = lock + room.gameName.ifBlank { room.game }
+            val host = room.host.ifBlank { "?" }
+            holder.detail.text = "${room.system.uppercase()} · Phòng ${room.room}\nChủ phòng: $host"
+        }
+    }
+
     private fun focusCard(
         context: Context,
         width: Int,
@@ -820,6 +920,21 @@ class TVHomeFragment : Fragment() {
 
         /** libretro keeps screenshots next to the box art: wide pictures for the big cards. */
         fun snapUrl(coverUrl: String) = coverUrl.replace("/Named_Boxarts/", "/Named_Snaps/")
+
+        private const val ROOMS_REFRESH_MS = 8000L
+
+        private val ROOM_DIFF =
+            object : DiffUtil.ItemCallback<NetplaySession.RoomInfo>() {
+                override fun areItemsTheSame(
+                    oldItem: NetplaySession.RoomInfo,
+                    newItem: NetplaySession.RoomInfo,
+                ) = oldItem.room == newItem.room
+
+                override fun areContentsTheSame(
+                    oldItem: NetplaySession.RoomInfo,
+                    newItem: NetplaySession.RoomInfo,
+                ) = oldItem == newItem
+            }
 
         private val GAME_DIFF =
             object : DiffUtil.ItemCallback<Game>() {

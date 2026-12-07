@@ -103,26 +103,32 @@ class LobbyActivity : AppCompatActivity() {
             },
         )
 
-        nameButton = button("") { askName(first = false) }
-        column.addView(nameButton)
-
+        // Top menu in one row (scrolls sideways on narrow phones).
+        val menu =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        nameButton = menuButton("") { askName(first = false) }
+        menu.addView(nameButton)
+        menu.addView(menuButton("➕  Tạo phòng") { createRoom() })
+        menu.addView(menuButton("🔑  Vào phòng") { askRoomCode() })
         quickHost =
-            button("") { lastGame()?.let { askPasswordAndHost(server(), it) } }.apply {
+            menuButton("") { lastGame()?.let { askPasswordAndHost(server(), it) } }.apply {
                 visibility = android.view.View.GONE
             }
-        column.addView(quickHost)
-
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        actions.addView(button("➕  Tạo phòng") { createRoom() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        actions.addView(
-            button("⟳  Làm mới") { refresh() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(8f) },
+        menu.addView(quickHost)
+        menu.addView(menuButton("⟳  Làm mới") { refresh() })
+        menu.addView(menuButton("⚙  Máy chủ") { askServer() })
+        column.addView(
+            android.widget.HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                setPadding(0, dp(4f), 0, dp(4f))
+                addView(menu)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
-        actions.addView(
-            button("Đổi máy chủ") { askServer() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(8f) },
-        )
-        column.addView(actions)
 
         status =
             TextView(this).apply {
@@ -146,7 +152,11 @@ class LobbyActivity : AppCompatActivity() {
         loadNotice()
         updateQuickHost()
         updateNameButton()
-        if (prefs().getString(NetplayPending.PLAYER_NAME_KEY, null).isNullOrBlank()) askName(first = true)
+        if (prefs().getString(NetplayPending.PLAYER_NAME_KEY, null).isNullOrBlank()) {
+            askName(first = true)
+        } else {
+            intent.getStringExtra(EXTRA_JOIN_ROOM)?.let { joinByCode(it) }
+        }
 
         // Refresh the room list every few seconds while the screen is open.
         lifecycleScope.launch {
@@ -162,7 +172,7 @@ class LobbyActivity : AppCompatActivity() {
     // --- player name ----------------------------------------------------------------------
 
     private fun updateNameButton() {
-        nameButton.text = "👤  Tên của bạn: ${NetplayPending.playerName(prefs())}   (bấm để đổi)"
+        nameButton.text = "👤  ${NetplayPending.playerName(prefs())}"
     }
 
     private fun askName(first: Boolean) {
@@ -222,7 +232,7 @@ class LobbyActivity : AppCompatActivity() {
             if (game == null) {
                 quickHost.visibility = android.view.View.GONE
             } else {
-                quickHost.text = "⭐  Tạo phòng nhanh: ${game.title}"
+                quickHost.text = "⭐  Nhanh: ${game.title.take(22)}"
                 quickHost.visibility = android.view.View.VISIBLE
             }
         }
@@ -260,6 +270,7 @@ class LobbyActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { NetplaySession.listRooms(address) } }
             result.onSuccess { rooms ->
+                lastRooms = rooms
                 status.text = if (rooms.isEmpty()) "Chưa có phòng nào. Bấm \"Tạo phòng\" để mở phòng mới." else "${rooms.size} phòng đang mở"
                 val covers =
                     withContext(Dispatchers.IO) {
@@ -271,6 +282,54 @@ class LobbyActivity : AppCompatActivity() {
                 showRooms(emptyList(), emptyMap())
             }
         }
+    }
+
+    private var lastRooms: List<NetplaySession.RoomInfo> = emptyList()
+
+    /** "Vào phòng": type the 4-digit room number a friend gave you. */
+    private fun askRoomCode() {
+        val input =
+            editText("Ví dụ: 1234").apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+            }
+        AlertDialog.Builder(this)
+            .setTitle("Vào phòng bằng số phòng")
+            .setMessage("Nhập số phòng (4 chữ số) mà bạn bè đọc cho bạn.")
+            .setView(input)
+            .setNegativeButton("Huỷ", null)
+            .setPositiveButton("Vào phòng") { _, _ -> joinByCode(input.text.toString().trim()) }
+            .show()
+    }
+
+    private fun joinByCode(code: String) {
+        if (code.isEmpty()) return
+        lastRooms.firstOrNull { it.room == code }?.let {
+            joinRoom(it)
+            return
+        }
+        val address = server()
+        lifecycleScope.launch {
+            val rooms = withContext(Dispatchers.IO) { runCatching { NetplaySession.listRooms(address) }.getOrDefault(emptyList()) }
+            val room = rooms.firstOrNull { it.room == code }
+            if (room == null) {
+                Toast.makeText(this@LobbyActivity, "Không thấy phòng $code (phòng đã đóng hoặc sai số)", Toast.LENGTH_LONG).show()
+            } else {
+                joinRoom(room)
+            }
+        }
+    }
+
+    /** Pill button for the top menu. */
+    private fun menuButton(
+        text: String,
+        onClick: () -> Unit,
+    ) = button(text, onClick).apply {
+        textSize = 15f
+        setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+        layoutParams =
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = dp(8f)
+            }
     }
 
     private fun showRooms(
@@ -713,6 +772,18 @@ class LobbyActivity : AppCompatActivity() {
 
     companion object {
         private const val LAST_GAME_KEY = "mplay_netplay_last_game_id"
+
+        const val EXTRA_JOIN_ROOM = "mplay_join_room"
+
+        /** Opens the lobby and joins room [code] (used by the room tiles on the TV home). */
+        fun launchJoin(
+            context: Context,
+            code: String,
+        ) {
+            val intent = Intent(context, LobbyActivity::class.java).putExtra(EXTRA_JOIN_ROOM, code)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
 
         fun launch(context: Context) {
             val intent = Intent(context, LobbyActivity::class.java)
