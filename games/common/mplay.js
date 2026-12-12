@@ -75,7 +75,9 @@ var MP = (function () {
       if (e === focused) return;
       var r = e.getBoundingClientRect();
       var dx = (r.left + r.width / 2) - (a.left + a.width / 2), dy = (r.top + r.height / 2) - (a.top + a.height / 2);
-      var ok = dir === "down" ? dy > 4 : dir === "up" ? dy < -4 : dir === "right" ? dx > 4 : dx < -4;
+      // Up / down must really be another row (a raised, selected card is still the same row).
+      var rowGap = Math.max(4, Math.min(a.height, r.height) * 0.5), colGap = 4;
+      var ok = dir === "down" ? dy > rowGap : dir === "up" ? dy < -rowGap : dir === "right" ? dx > colGap : dx < -colGap;
       if (!ok) return;
       var main = (dir === "down" || dir === "up") ? Math.abs(dy) : Math.abs(dx);
       var cross = (dir === "down" || dir === "up") ? Math.abs(dx) : Math.abs(dy);
