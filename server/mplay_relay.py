@@ -645,6 +645,40 @@ async def ws_handle(reader, writer):
             pass
 
 
+WEB_ROOT = os.environ.get("MPLAY_LIVE_DIR", "/var/www/mplay/live")
+
+
+async def publish_rooms():
+    """Every few seconds write live/rooms.json (open rooms of the web games) for apps such as
+    mkodi to show without joining anything. Only rewritten when it changes."""
+    last = None
+    while True:
+        await asyncio.sleep(3)
+        try:
+            data = [
+                {
+                    "room": c,
+                    "game": r["game"],
+                    "name": WEB_GAME_NAMES.get(r["game"], r["game"]),
+                    "path": f"/games/{r['game']}/",
+                    "host": r["names"].get(1, ""),
+                    "count": len(r["players"]),
+                    "max": r["max"],
+                }
+                for c, r in sorted(xq_rooms.items(), key=lambda kv: -kv[1]["created"])
+                if len(r["players"]) < r["max"]
+            ][:40]
+            text = json.dumps({"rooms": data}, ensure_ascii=False)
+            if text != last and os.path.isdir(WEB_ROOT):
+                tmp = os.path.join(WEB_ROOT, "rooms.json.tmp")
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(text)
+                os.replace(tmp, os.path.join(WEB_ROOT, "rooms.json"))
+                last = text
+        except Exception:
+            log.exception("rooms.json")
+
+
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=7777)
@@ -660,6 +694,7 @@ async def main():
     ws_server = await asyncio.start_server(ws_handle, "127.0.0.1", args.port + 1)
     log.info("Mini-game WebSocket on 127.0.0.1:%d", args.port + 1)
     asyncio.create_task(ws_server.serve_forever())
+    asyncio.create_task(publish_rooms())
     async with server:
         await server.serve_forever()
 
