@@ -405,7 +405,11 @@ import hashlib
 
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 WS_MAX = 64 * 1024
-xq_rooms = {}  # code -> {"game", "host", "players": {1: writer, 2: writer}, "names": {1: str, 2: str}}
+xq_rooms = {}  # code -> {"game", "max", "players": {slot: writer}, "names": {slot: str}, "conns": {slot: conn}}
+# Players per room for each web game (card games seat 4; the host's device plays the empty seats).
+ROOM_SIZE = {"tienlen": 4, "tala": 4}
+# Messages the server handles itself; every other message is passed on between the players.
+SERVER_OPS = {"list", "create", "join", "knock_reply", "leave", "kick"}
 
 
 async def ws_read(reader):
@@ -442,6 +446,10 @@ def ws_send(writer, obj):
         pass
 
 
+def room_names(room):
+    return {str(k): v for k, v in room["names"].items()}
+
+
 def xq_knock_answer(code, guest_conn, accept, timed_out):
     """The host said yes / no (or nobody answered in time) to the player asking to join."""
     room = xq_rooms.get(code)
@@ -450,17 +458,27 @@ def xq_knock_answer(code, guest_conn, accept, timed_out):
     knock = room.pop("knock")
     guest_conn["knocking"] = None
     writer, name = knock["writer"], knock["name"]
-    if not accept:
-        ws_send(writer, {"op": "error", "msg": "Chủ phòng chưa đồng ý cho vào."})
+    free = [s for s in range(2, room["max"] + 1) if s not in room["players"]]
+    if not accept or not free:
+        ws_send(writer, {"op": "error", "msg": "Chủ phòng chưa đồng ý cho vào." if not accept else "Phòng đã đủ người."})
         if timed_out:
             ws_send(room["players"][1], {"op": "knock_cancel"})
         return
-    room["players"][2] = writer
-    room["names"][2] = name
-    room["conns"][2] = guest_conn
-    guest_conn["room"], guest_conn["slot"] = code, 2
-    ws_send(room["players"][1], {"op": "start", "color": "r", "peer": name, "room": code})
-    ws_send(writer, {"op": "start", "color": "b", "peer": room["names"][1], "room": code})
+    slot = free[0]
+    room["players"][slot] = writer
+    room["names"][slot] = name
+    room["conns"][slot] = guest_conn
+    guest_conn["room"], guest_conn["slot"] = code, slot
+    if room["max"] == 2:
+        # Two-player board games: both start a new game (host plays first).
+        ws_send(room["players"][1], {"op": "start", "color": "r", "peer": name, "room": code})
+        ws_send(writer, {"op": "start", "color": "b", "peer": room["names"][1], "room": code})
+    else:
+        names = room_names(room)
+        ws_send(writer, {"op": "welcome", "room": code, "slot": slot, "names": names})
+        for s, w in room["players"].items():
+            if s != slot:
+                ws_send(w, {"op": "joined", "slot": slot, "name": name, "names": names})
 
 
 def xq_cancel_knock(conn):
@@ -479,23 +497,24 @@ def xq_leave(conn):
     room = xq_rooms.get(code)
     if not room:
         return
-    other = room["players"].get(3 - slot)
-    if slot == 2:
-        # The guest left: the room stays open, the host plays on alone (like the emulator rooms).
-        room["players"].pop(2, None)
-        room["names"].pop(2, None)
-        room["conns"].pop(2, None)
-        if other is not None:
-            ws_send(other, {"op": "peer_left"})
+    if slot != 1:
+        # A guest left: the room stays open, the host plays on (alone or with the others).
+        name = room["names"].pop(slot, "")
+        room["players"].pop(slot, None)
+        room["conns"].pop(slot, None)
+        for w in room["players"].values():
+            ws_send(w, {"op": "peer_left", "slot": slot, "name": name, "names": room_names(room)})
         return
     xq_rooms.pop(code, None)
     knock = room.get("knock")
     if knock:
         knock["conn"]["knocking"] = None
         ws_send(knock["writer"], {"op": "error", "msg": "Chủ phòng đã đóng phòng."})
-    if other is not None:
-        ws_send(other, {"op": "peer_left"})
-        other_conn = room["conns"].get(3 - slot)
+    for s, w in room["players"].items():
+        if s == 1:
+            continue
+        ws_send(w, {"op": "peer_left", "slot": 1, "host": True})
+        other_conn = room["conns"].get(s)
         if other_conn is not None:
             other_conn["room"] = None
 
@@ -507,7 +526,7 @@ async def ws_handle(reader, writer):
         request = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 15)
         lines = request.decode("latin-1").split("\r\n")
         path = lines[0].split(" ")[1] if " " in lines[0] else "/"
-        game = path.rstrip("/").split("/")[-1][:20] or "cotuong"
+        game = path.split("?")[0].rstrip("/").split("/")[-1][:20] or "cotuong"
         headers = {}
         for line in lines[1:]:
             if ":" in line:
@@ -525,6 +544,7 @@ async def ws_handle(reader, writer):
             ).encode()
         )
         await writer.drain()
+        size = ROOM_SIZE.get(game, 2)
         while True:
             opcode, data = await asyncio.wait_for(ws_read(reader), 120)
             if opcode == 8:  # close
@@ -535,12 +555,14 @@ async def ws_handle(reader, writer):
             if opcode != 1:
                 continue
             msg = json.loads(data.decode("utf-8"))
+            if not isinstance(msg, dict):
+                continue
             op = msg.get("op")
             if op == "list":
                 rooms = [
-                    {"room": c, "host": r["names"][1]}
+                    {"room": c, "host": r["names"][1], "count": len(r["players"]), "max": r["max"]}
                     for c, r in sorted(xq_rooms.items(), key=lambda kv: -kv[1]["created"])
-                    if r["game"] == game and 2 not in r["players"]
+                    if r["game"] == game and len(r["players"]) < r["max"]
                 ]
                 ws_send(writer, {"op": "rooms", "rooms": rooms[:30]})
             elif op == "create":
@@ -556,17 +578,17 @@ async def ws_handle(reader, writer):
                     continue
                 name = str(msg.get("name") or "Người chơi")[:20]
                 xq_rooms[code] = {
-                    "game": game, "created": time.time(),
+                    "game": game, "created": time.time(), "max": size,
                     "players": {1: writer}, "names": {1: name}, "conns": {1: conn},
                 }
                 conn["room"], conn["slot"] = code, 1
-                ws_send(writer, {"op": "created", "room": code})
+                ws_send(writer, {"op": "created", "room": code, "slot": 1, "max": size})
                 log.info("%s room %s created by %s", game, code, name)
             elif op == "join":
-                # Ask the host first, like the emulator rooms: only 2 players per room.
+                # Ask the host first, like the emulator rooms.
                 code = str(msg.get("room") or "")
                 room = xq_rooms.get(code)
-                if not room or room["game"] != game or 2 in room["players"]:
+                if not room or room["game"] != game or len(room["players"]) >= room["max"]:
                     ws_send(writer, {"op": "error", "msg": "Phòng không còn hoặc đã đủ người."})
                     continue
                 if room.get("knock"):
@@ -585,13 +607,15 @@ async def ws_handle(reader, writer):
                     xq_knock_answer(conn["room"], room["knock"]["conn"], bool(msg.get("accept")), False)
             elif op == "leave":
                 xq_leave(conn)
-            elif op in ("move", "rematch", "resign", "chat", "ready", "clock", "timeout",
-                        "undo_req", "undo_reply", "draw_req", "draw_reply"):
+            elif isinstance(op, str) and op not in SERVER_OPS and len(op) <= 20:
+                # Game messages: to one player ("to": slot) or to everybody else in the room.
                 room = xq_rooms.get(conn.get("room"))
                 if room:
-                    other = room["players"].get(3 - conn["slot"])
-                    if other is not None:
-                        ws_send(other, msg)
+                    msg["from"] = conn["slot"]
+                    to = msg.get("to")
+                    for s, w in room["players"].items():
+                        if s != conn["slot"] and (to is None or to == s):
+                            ws_send(w, msg)
             await writer.drain()
     except (asyncio.IncompleteReadError, ConnectionError, asyncio.TimeoutError, ValueError, json.JSONDecodeError, asyncio.LimitOverrunError):
         pass

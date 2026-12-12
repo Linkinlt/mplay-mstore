@@ -521,32 +521,38 @@ class LobbyActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(dp(8f), 0, dp(8f), dp(4f))
                 }
-            val chess =
-                LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    isFocusable = true
-                    isClickable = true
-                    background = focusBackground()
-                    setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
-                    setOnClickListener {
-                        dialog?.dismiss()
-                        mplay.mstore.app.shared.minigame.MiniGameActivity.launch(
-                            this@LobbyActivity,
-                            mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH + "?online=create",
-                        )
+            var firstMini: android.view.View? = null
+            mplay.mstore.app.shared.minigame.MiniGameActivity.WEB_GAMES.forEach { web ->
+                val tile =
+                    LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        isFocusable = true
+                        isClickable = true
+                        background = focusBackground()
+                        setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
+                        setOnClickListener {
+                            dialog?.dismiss()
+                            mplay.mstore.app.shared.minigame.MiniGameActivity.launch(this@LobbyActivity, web.path + "?online=create")
+                        }
                     }
-                }
-            chess.addView(
-                android.widget.ImageView(this).apply {
-                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                    setImageResource(mplay.mstore.R.drawable.game_cotuong)
+                tile.addView(
+                    android.widget.ImageView(this).apply {
+                        scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                        setImageResource(web.cover)
+                    },
+                    LinearLayout.LayoutParams(dp(142f), dp(80f)),
+                )
+                miniRow.addView(tile)
+                if (firstMini == null) firstMini = tile
+            }
+            content.addView(
+                android.widget.HorizontalScrollView(this).apply {
+                    isHorizontalScrollBarEnabled = false
+                    addView(miniRow)
                 },
-                LinearLayout.LayoutParams(dp(142f), dp(80f)),
             )
-            miniRow.addView(chess)
-            content.addView(miniRow)
-            firstRecent = chess
+            firstRecent = firstMini
         }
         if (onPickGame != null && recent.isNotEmpty()) {
             content.addView(sectionLabel("Game vừa chơi"))

@@ -1,0 +1,342 @@
+/* Mplay: shared frame for 4-seat card games (Tiến lên, Tá lả).
+ * The host's device runs the game for everyone: empty seats are played by the computer, remote
+ * players get their own view and send their actions. A player joining starts a new hand.
+ * Cards: 0..51, rank r = (c >> 2) + 1 (1 = A … 11 = J, 12 = Q, 13 = K), suit s = c & 3 (♠ ♣ ♦ ♥). */
+var CG = (function () {
+  "use strict";
+  var $ = MP.$, G = null;
+  var SUITS = ["♠", "♣", "♦", "♥"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  var AI_NAMES = ["Máy Tí", "Máy Tèo", "Máy Bống", "Máy Su"];
+  function rank(c) { return (c >> 2) + 1; }
+  function suit(c) { return c & 3; }
+  function label(c) { return RANKS[rank(c)] + SUITS[suit(c)]; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function deck() { var d = []; for (var i = 0; i < 52; i++) d.push(i); return shuffle(d); }
+
+  // ------------------------------------------------------------------ state
+  var C = {
+    seats: [], // {name, kind: "me" | "ai" | "remote", slot, coins}
+    st: null, // game state (host only)
+    view: null, // what this device shows
+    mySeat: 0,
+    selected: [],
+    online: false,
+    bet: 100,
+    timer: 0, aiTimer: 0, turnDeadline: 0,
+  };
+
+  // ------------------------------------------------------------------ page
+  function build() {
+    document.body.insertAdjacentHTML("afterbegin",
+      '<div class="screen menu" id="home"><h1>' + G.titleHtml + '</h1>' +
+      '<p class="sub">' + G.subtitle + '</p>' +
+      '<div class="btn" data-act="solo">🤖 Chơi với 3 máy</div>' +
+      '<div class="btn" data-act="online">🌐 Chơi online (tối đa 4 người)</div>' +
+      '<div class="btn" data-act="bet">💰 Mức cược: <b id="betMode"></b></div>' +
+      '<div class="btn" data-act="rules">📖 Luật chơi</div>' +
+      '<div class="btn" data-act="sound">🔊 Âm thanh</div></div>' +
+      '<div class="screen menu" id="online"><h1>Chơi online</h1><p class="sub" id="onlineInfo">Đang kết nối máy chủ…</p>' +
+      '<div class="row"><div class="btn small" data-act="create">➕ Tạo phòng</div><div class="btn small" data-act="refresh">⟳ Làm mới</div><div class="btn small" data-act="home">← Quay lại</div></div>' +
+      '<div class="rooms" id="rooms"></div><p class="note">Tạo phòng rồi chơi với máy trong lúc chờ. Có người xin vào, bạn được hỏi; đồng ý thì người đó thay một máy từ ván sau.</p></div>' +
+      '<div class="screen" id="game">' +
+      '<div class="seat" id="seat2"></div><div class="seat" id="seat1"></div><div class="seat" id="seat3"></div>' +
+      '<div id="table"><div id="tableCards"></div><div id="tableNote"></div></div>' +
+      '<div id="me"><div id="meInfo"></div><div id="hand"></div><div id="actions" class="row"></div></div>' +
+      '<div id="chatLog"></div></div>');
+  }
+  function cardEl(c, cls) {
+    var red = suit(c) >= 2;
+    return '<div class="card' + (red ? " red" : "") + (cls ? " " + cls : "") + '" data-c="' + c + '"><b>' + RANKS[rank(c)] + "</b><i>" + SUITS[suit(c)] + "</i></div>";
+  }
+  function backs(n) {
+    var h = "";
+    for (var i = 0; i < Math.min(n, 13); i++) h += '<div class="card back"></div>';
+    return h;
+  }
+
+  // Seats are drawn relative to me: 0 = me (bottom), 1 = right, 2 = top, 3 = left.
+  function render() {
+    var v = C.view;
+    if (!v) return;
+    var n = 4;
+    for (var k = 1; k < n; k++) {
+      var seat = (C.mySeat + k) % n, el = $("seat" + k), pv = v.players[seat];
+      if (!pv) { el.innerHTML = ""; continue; }
+      el.className = "seat pos" + k + (v.turn === seat ? " turn" : "") + (pv.out ? " out" : "");
+      el.innerHTML = '<div class="pname">' + (pv.kind === "ai" ? "🤖 " : "👤 ") + MP.esc(pv.name) + "</div>" +
+        '<div class="pinfo">' + pv.count + " lá" + (pv.tag ? " · " + MP.esc(pv.tag) : "") + "</div>" +
+        '<div class="backs">' + backs(Math.min(pv.count, 5)) + "</div>" +
+        (pv.extra ? '<div class="pextra">' + pv.extra + "</div>" : "");
+    }
+    var me = v.players[C.mySeat];
+    $("meInfo").innerHTML = '<span class="' + (v.turn === C.mySeat ? "myturn" : "") + '">' + (v.turn === C.mySeat ? "👉 Đến lượt bạn" : (v.status || "")) + "</span>" +
+      (me && me.tag ? " · " + MP.esc(me.tag) : "") + (me && me.extra ? ' <span class="pextra">' + me.extra + "</span>" : "");
+    // My hand.
+    var hand = v.hand || [];
+    C.selected = C.selected.filter(function (c) { return hand.indexOf(c) >= 0; });
+    var focusedC = MP.focused() && MP.focused().getAttribute ? MP.focused().getAttribute("data-c") : null;
+    $("hand").innerHTML = hand.map(function (c) {
+      var cls = "btn" + (C.selected.indexOf(c) >= 0 ? " sel" : "") + (v.locked && v.locked.indexOf(c) >= 0 ? " locked" : "");
+      return cardEl(c, cls);
+    }).join("");
+    G.renderTable(v, $("tableCards"), $("tableNote"), cardEl);
+    // Buttons for what I can do now.
+    var acts = v.turn === C.mySeat || v.anytime ? G.buttons(v, C.selected) : [];
+    $("actions").innerHTML = acts.map(function (a, i) {
+      return '<div class="btn small' + (a.off ? " off" : "") + '" data-i="' + i + '">' + a.label + "</div>";
+    }).join("") + '<div class="btn small" data-i="menu">☰</div>';
+    C.acts = acts;
+    layoutHand();
+    // Keep the focus where it was (same card), or on the first button when it is my turn.
+    if (!MP.dialogOpen() && MP.current === "game") {
+      var again = focusedC !== null ? document.querySelector('#hand .card[data-c="' + focusedC + '"]') : null;
+      if (again) MP.setFocus(again);
+      else if (!MP.focused() || !document.body.contains(MP.focused())) {
+        var first = document.querySelector("#hand .card") || document.querySelector("#actions .btn");
+        MP.setFocus(first);
+      }
+    }
+  }
+  // Overlap the cards so the hand fits the screen width.
+  function layoutHand() {
+    var hand = $("hand"), cards = hand.querySelectorAll(".card");
+    if (!cards.length) return;
+    var w = hand.clientWidth || window.innerWidth, cw = cards[0].offsetWidth || 60;
+    var step = Math.min(cw + 6, (w - cw) / Math.max(1, cards.length - 1));
+    for (var i = 0; i < cards.length; i++) cards[i].style.marginLeft = i === 0 ? "0" : (step - cw) + "px";
+  }
+
+  // ------------------------------------------------------------------ host: running the game
+  function publish() {
+    // Each remote human gets their own view; this device draws its own.
+    for (var s = 0; s < 4; s++) {
+      var seat = C.seats[s];
+      if (seat.kind === "remote") MP.net.send({ op: "view", to: seat.slot, seat: s, v: G.view(C.st, s, C.seats) });
+    }
+    C.view = G.view(C.st, C.mySeat, C.seats);
+    render();
+  }
+  function hostAct(seat, action) {
+    if (!C.st || C.st.done) return;
+    var r = G.act(C.st, seat, action, C.seats);
+    if (!r || !r.ok) {
+      if (seat === C.mySeat) { MP.toast(r && r.err ? r.err : "Không đánh được"); MP.play("pass"); }
+      else if (C.seats[seat].kind === "remote") MP.net.send({ op: "err", to: C.seats[seat].slot, msg: r && r.err });
+      return;
+    }
+    if (r.sound) { MP.play(r.sound); if (C.online) MP.net.send({ op: "snd", s: r.sound }); }
+    if (r.log) logLine(r.log);
+    if (seat === C.mySeat) C.selected = [];
+    afterChange();
+  }
+  function afterChange() {
+    var res = G.result(C.st, C.seats);
+    publish();
+    if (res) { settle(res); return; }
+    schedule();
+  }
+  // Next turn: the computer plays after a short pause; remote players get 30 seconds.
+  function schedule() {
+    clearTimeout(C.aiTimer);
+    if (!C.st || C.st.done) return;
+    var t = G.turn(C.st);
+    if (t < 0) return;
+    var who = C.seats[t];
+    if (who.kind === "ai") {
+      C.aiTimer = setTimeout(function () { hostAct(t, G.ai(C.st, t)); }, G.aiDelay || 900);
+    } else if (who.kind === "remote" || (C.online && who.kind === "me")) {
+      C.turnDeadline = Date.now() + 30000;
+      var stamp = C.st.moveNo;
+      C.aiTimer = setTimeout(function () {
+        if (C.st && C.st.moveNo === stamp && G.turn(C.st) === t) { logLine(who.name + " hết giờ, máy đánh thay"); hostAct(t, G.ai(C.st, t)); }
+      }, 30000);
+    }
+    if (who.kind === "me") MP.play("turn");
+  }
+  function logLine(text) { MP.toast(text, 2200); if (C.online) MP.net.send({ op: "log", text: text }); }
+
+  function settle(res) {
+    clearTimeout(C.aiTimer);
+    C.st.done = true;
+    // res.units[seat]: + wins, - pays; coins = units * bet.
+    var deltas = res.units.map(function (u) { return Math.round(u * C.bet); });
+    var lines = deltas.map(function (d, s) { return C.seats[s].name + ": " + (d > 0 ? "+" : "") + MP.fmt(d) + " xu"; });
+    deltas.forEach(function (d, s) { if (C.seats[s].kind === "ai") C.seats[s].coins += d; });
+    var text = (res.text ? res.text + "\n\n" : "") + lines.join("\n");
+    if (C.online) MP.net.send({ op: "settle", deltas: deltas, text: text, title: res.title });
+    showSettle(deltas[C.mySeat], res.title, text);
+    C.lastWinner = res.winner;
+  }
+  function showSettle(mine, title, text) {
+    MP.play(mine > 0 ? "win" : mine < 0 ? "lose" : "draw");
+    if (mine) MP.coins.add(mine, mine > 0 ? "Thắng ván bài" : "Thua ván bài");
+    setTimeout(function () {
+      MP.dialog(title || "Hết ván", text, C.isHost() ? [["↻ Ván mới", newHand], ["☰ Menu", quitToMenu]] : [["OK", null], ["☰ Rời phòng", quitToMenu]]);
+    }, 600);
+  }
+  function newHand() {
+    clearTimeout(C.aiTimer);
+    MP.closeDialog();
+    C.selected = [];
+    C.st = G.newHand(C.seats, C.lastWinner);
+    MP.play("deal");
+    if (C.online) MP.net.send({ op: "snd", s: "deal" });
+    MP.show("game");
+    afterChange();
+  }
+  C.isHost = function () { return !C.online || MP.net.host; };
+
+  // ------------------------------------------------------------------ input on this device
+  function doAction(i) {
+    if (i === "menu") { gameMenu(); return; }
+    var a = C.acts && C.acts[+i];
+    if (!a) return;
+    if (a.off) { MP.toast(a.why || "Chưa làm được"); return; }
+    if (a.local) { a.local(C); render(); return; }
+    var action = a.make(C.selected);
+    if (C.isHost()) hostAct(C.mySeat, action);
+    else { MP.net.send({ op: "act", to: 1, a: action }); C.selected = []; }
+  }
+  function toggleCard(c) {
+    if (!C.view || !C.view.hand) return;
+    var i = C.selected.indexOf(c);
+    if (i >= 0) C.selected.splice(i, 1);
+    else {
+      if (G.singleSelect) C.selected = [];
+      C.selected.push(c);
+    }
+    MP.play("card");
+    render();
+  }
+
+  // ------------------------------------------------------------------ online
+  function seatsForSolo() {
+    var coins = MP.coins.get();
+    C.seats = [{ name: MP.name, kind: "me", coins: coins }];
+    for (var i = 1; i < 4; i++) C.seats.push({ name: AI_NAMES[i], kind: "ai", coins: 20000 });
+    C.mySeat = 0;
+  }
+  function setupNet() {
+    var net = MP.net;
+    net.on("created", function (d) {
+      C.online = true;
+      seatsForSolo();
+      newHand();
+      MP.dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi; đồng ý thì người đó thay một máy từ ván sau.", [["▶ Chơi", null]]);
+    });
+    net.on("knock", function (d) {
+      MP.play("knock");
+      MP.dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi.\nĐồng ý thì ván này kết thúc, chia ván mới có cả người đó.", [
+        ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
+        ["Không", function () { net.send({ op: "knock_reply", accept: false }); }],
+      ]);
+    });
+    net.on("knock_cancel", function () { MP.closeDialog(); });
+    net.on("joined", function (d) {
+      if (!net.host) { MP.toast("👋 " + d.name + " vào phòng"); return; }
+      // Put the new player in a computer's seat and deal again.
+      for (var s = 1; s < 4; s++) {
+        if (C.seats[s].kind === "ai") { C.seats[s] = { name: d.name, kind: "remote", slot: d.slot, coins: 0 }; break; }
+      }
+      MP.toast("👋 " + d.name + " vào phòng · chia ván mới");
+      newHand();
+    });
+    net.on("welcome", function (d) {
+      C.online = true;
+      C.st = null; C.view = null;
+      MP.closeDialog();
+      MP.show("game");
+      $("tableNote").textContent = "Đã vào phòng " + d.room + " · chờ chủ phòng chia bài…";
+    });
+    net.on("view", function (d) {
+      if (net.host) return;
+      C.mySeat = d.seat; C.view = d.v;
+      if (MP.current !== "game") MP.show("game");
+      render();
+      if (d.v.turn === d.seat) MP.play("turn");
+    });
+    net.on("act", function (d) {
+      if (!net.host) return;
+      for (var s = 0; s < 4; s++) if (C.seats[s].kind === "remote" && C.seats[s].slot === d.from) { hostAct(s, d.a); return; }
+    });
+    net.on("err", function (d) { MP.toast(d.msg || "Không đánh được"); MP.play("pass"); });
+    net.on("snd", function (d) { MP.play(d.s); });
+    net.on("log", function (d) { MP.toast(d.text, 2200); });
+    net.on("settle", function (d) {
+      if (net.host) return;
+      showSettle(d.deltas[C.mySeat] || 0, d.title, d.text);
+    });
+    net.on("peer_left", function (d) {
+      if (d.host) {
+        MP.dialog("Chủ phòng đã thoát", "Phòng đã đóng.", [["☰ Menu", quitToMenu]]);
+        return;
+      }
+      if (!net.host) { MP.toast((d.name || "Một người") + " đã rời phòng"); return; }
+      for (var s = 1; s < 4; s++) {
+        if (C.seats[s].kind === "remote" && C.seats[s].slot === d.slot) {
+          C.seats[s] = { name: AI_NAMES[s], kind: "ai", coins: 20000 };
+          MP.toast((d.name || "Người chơi") + " đã rời phòng · máy chơi thay");
+          if (C.st && !C.st.done) { publish(); schedule(); }
+        }
+      }
+    });
+    net.on("closed", function (wasIn) {
+      if (wasIn && MP.current === "game") MP.dialog("Mất kết nối máy chủ", "Kiểm tra mạng rồi vào lại phòng nhé.", [["☰ Menu", quitToMenu]]);
+    });
+  }
+  function quitToMenu() {
+    clearTimeout(C.aiTimer);
+    if (MP.net.room) MP.net.leave();
+    C.online = false; C.st = null; C.view = null;
+    MP.show("home");
+  }
+  function gameMenu() {
+    var items = [["▶ Chơi tiếp", null]];
+    if (C.online) items.push(["💬 Nhắn tin", MP.chatDialog]);
+    if (C.isHost() && C.st && C.st.done) items.push(["↻ Ván mới", newHand]);
+    items.push(["📖 Luật chơi", function () { MP.dialog("📖 Luật " + G.name, G.rules, [["OK", null]]); }]);
+    items.push(["🔊 Âm thanh", function () { MP.soundDialog(); }]);
+    items.push([C.online ? "☰ Rời phòng" : "☰ Về menu", quitToMenu]);
+    MP.dialog("Tạm dừng", C.online && MP.net.room ? "Phòng " + MP.net.room : "", items);
+  }
+  var BETS = [100, 500, 1000, 5000];
+  function betLabel() { $("betMode").textContent = MP.fmt(C.bet) + " xu / " + G.betUnit; }
+
+  // ------------------------------------------------------------------ start
+  return {
+    C: C, rank: rank, suit: suit, label: label, deck: deck, shuffle: shuffle, cardEl: cardEl, SUITS: SUITS, RANKS: RANKS,
+    start: function (game) {
+      G = game;
+      C.bet = +MP.store.get(G.key + "_bet", 100) || 100;
+      build();
+      MP.chatLogId = "chatLog";
+      setupNet();
+      MP.onBack = function () { if (MP.current === "game") { gameMenu(); return true; } return false; };
+      MP.onShow = function () { setTimeout(layoutHand, 0); };
+      MP.init({
+        game: G.key,
+        zoom: ["#me", ".seat", "#table"],
+        actions: {
+          solo: function () { C.online = false; seatsForSolo(); newHand(); },
+          online: function () { MP.show("online"); MP.roomList("rooms", "onlineInfo"); },
+          create: function () { MP.net.send({ op: "create", name: MP.name }); },
+          refresh: function () { MP.net.send({ op: "list" }); },
+          home: function () { MP.show("home"); },
+          bet: function () { C.bet = BETS[(BETS.indexOf(C.bet) + 1) % BETS.length]; MP.store.set(G.key + "_bet", C.bet); betLabel(); },
+          rules: function () { MP.dialog("📖 Luật " + G.name, G.rules, [["OK", null]]); },
+          sound: function () { MP.soundDialog(); },
+        },
+      });
+      betLabel();
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-c") !== null || t.getAttribute("data-i") !== null))) t = t.parentNode;
+        if (!t || t === document) return;
+        if (t.getAttribute("data-c") !== null && t.parentNode && t.parentNode.id === "hand") toggleCard(+t.getAttribute("data-c"));
+        else if (t.getAttribute("data-i") !== null) doAction(t.getAttribute("data-i"));
+      });
+      window.addEventListener("resize", layoutHand);
+      if (MP.param("online") === "create") MP.net.send({ op: "create", name: MP.name });
+    },
+  };
+})();

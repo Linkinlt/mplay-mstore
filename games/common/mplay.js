@@ -1,0 +1,446 @@
+/* Mplay web games: shared helpers (remote / touch navigation, dialogs, sound, music, coins, online rooms).
+ * Plain ES5 so old TV and projector WebViews run it. */
+if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
+var MP = (function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function param(k) {
+    var m = new RegExp("[?&]" + k + "=([^&]*)").exec(location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+  };
+  var name = (param("name") || store.get("mp_name", "") || "Người chơi").slice(0, 20);
+  if (param("name")) store.set("mp_name", name);
+
+  var MP = { $: $, param: param, esc: esc, store: store, name: name, current: "", onGameKey: null, onBack: null, onShow: null };
+
+  // ------------------------------------------------------------------ base page parts
+  function injectParts() {
+    var html =
+      '<div id="mpDialog"><div class="box"><div class="title" id="mpDlgTitle"></div><div class="msg" id="mpDlgMsg"></div><div class="row" id="mpDlgBtns"></div></div></div>' +
+      '<div id="mpToast"></div>' +
+      '<div id="mpChatBox"><div class="box"><div style="font-size:20px;font-weight:700;text-align:center">💬 Nhắn tin</div>' +
+      '<input id="mpChatInput" maxlength="120" placeholder="Gõ tin nhắn rồi bấm OK / Enter" autocomplete="off">' +
+      '<div class="row"><div class="btn small" id="mpChatSend">Gửi</div><div class="btn small" id="mpChatCancel">Huỷ</div></div></div></div>' +
+      '<div class="coins" id="mpCoins"></div>';
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    while (d.firstChild) document.body.appendChild(d.firstChild);
+  }
+
+  // ------------------------------------------------------------------ screens & focus
+  MP.show = function (id) {
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.toggle("on", s.id === id); });
+    MP.current = id;
+    setFocus(null);
+    if (MP.onShow) MP.onShow(id);
+    if (id !== "game") focusFirst();
+    MP.scaleUi();
+  };
+  function dialogOpen() { return $("mpDialog").classList.contains("on"); }
+  MP.dialogOpen = dialogOpen;
+  function focusables() {
+    var root = dialogOpen() ? $("mpDialog") : $(MP.current);
+    if (!root) return [];
+    return Array.prototype.slice.call(root.querySelectorAll(".btn")).filter(function (e) {
+      return e.offsetParent !== null && !e.classList.contains("nofocus");
+    });
+  }
+  var focused = null;
+  function setFocus(el) {
+    if (focused) focused.classList.remove("focus");
+    focused = el;
+    if (el) {
+      el.classList.add("focus");
+      try { el.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* old WebView */ }
+    }
+  }
+  function focusFirst() { var f = focusables(); setFocus(f[0] || null); }
+  MP.setFocus = setFocus;
+  MP.focused = function () { return focused; };
+  MP.focusFirst = focusFirst;
+  // Spatial navigation: the nearest button in the arrow's direction.
+  function moveFocus(dir) {
+    var list = focusables();
+    if (!list.length) return false;
+    if (!focused || list.indexOf(focused) < 0) { setFocus(list[0]); return true; }
+    var a = focused.getBoundingClientRect(), best = null, bs = 1e9;
+    list.forEach(function (e) {
+      if (e === focused) return;
+      var r = e.getBoundingClientRect();
+      var dx = (r.left + r.width / 2) - (a.left + a.width / 2), dy = (r.top + r.height / 2) - (a.top + a.height / 2);
+      var ok = dir === "down" ? dy > 4 : dir === "up" ? dy < -4 : dir === "right" ? dx > 4 : dx < -4;
+      if (!ok) return;
+      var main = (dir === "down" || dir === "up") ? Math.abs(dy) : Math.abs(dx);
+      var cross = (dir === "down" || dir === "up") ? Math.abs(dx) : Math.abs(dy);
+      var s = main + cross * 2.5;
+      if (s < bs) { bs = s; best = e; }
+    });
+    if (best) { setFocus(best); return true; }
+    return false;
+  }
+  MP.moveFocus = moveFocus;
+
+  // ------------------------------------------------------------------ dialog & toast
+  var dialogStack = [];
+  MP.dialog = function (title, msg, buttons) {
+    $("mpDlgTitle").textContent = title;
+    $("mpDlgMsg").textContent = msg || "";
+    var row = $("mpDlgBtns");
+    row.innerHTML = "";
+    (buttons || []).forEach(function (b) {
+      var el = document.createElement("div");
+      el.className = "btn small";
+      el.textContent = b[0];
+      el.onclick = function () { MP.closeDialog(); if (b[1]) b[1](); };
+      row.appendChild(el);
+    });
+    $("mpDialog").classList.add("on");
+    focusFirst();
+    MP.scaleUi();
+  };
+  MP.closeDialog = function () {
+    $("mpDialog").classList.remove("on");
+    setFocus(null);
+    if (MP.current !== "game") focusFirst();
+  };
+  var toastTimer = 0;
+  MP.toast = function (text, ms) {
+    var t = $("mpToast");
+    t.textContent = text;
+    t.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = "none"; }, ms || 3000);
+  };
+  MP.hideToast = function () { clearTimeout(toastTimer); $("mpToast").style.display = "none"; };
+
+  // ------------------------------------------------------------------ sound (Web Audio, no files)
+  var LV = [0, 0.3, 0.65, 1], LV_NAMES = ["Tắt", "Nhỏ", "Vừa", "To"];
+  function level(k, d) { var v = +store.get(k, d); return isNaN(v) ? d : Math.max(0, Math.min(3, v)); }
+  var snd = {
+    ctx: null, sfx: null, music: null, musicIn: null, noise: null,
+    sfxLevel: level("mp_sfx", 2), musicLevel: level("mp_music", 1),
+    init: function () {
+      if (snd.ctx) return true;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { snd.ctx = new AC(); } catch (e) { return false; }
+      var c = snd.ctx;
+      snd.sfx = c.createGain(); snd.sfx.connect(c.destination);
+      snd.music = c.createGain(); snd.music.connect(c.destination);
+      snd.musicIn = c.createGain(); snd.musicIn.connect(snd.music);
+      var delay = c.createDelay(); delay.delayTime.value = 0.42;
+      var fb = c.createGain(); fb.gain.value = 0.38;
+      var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      snd.musicIn.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(snd.music);
+      var len = Math.floor(c.sampleRate * 0.3), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      snd.noise = buf;
+      snd.apply();
+      return true;
+    },
+    unlock: function () { if (snd.init() && snd.ctx.state === "suspended") snd.ctx.resume(); },
+    apply: function () {
+      store.set("mp_sfx", snd.sfxLevel); store.set("mp_music", snd.musicLevel);
+      if (!snd.ctx) return;
+      snd.sfx.gain.value = LV[snd.sfxLevel];
+      snd.music.gain.value = LV[snd.musicLevel] * 0.55;
+    },
+    noiseHit: function (at, vol, freq, q, dur) {
+      var c = snd.ctx, t = c.currentTime + at;
+      var src = c.createBufferSource(); src.buffer = snd.noise;
+      var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+      var g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(bp); bp.connect(g); g.connect(snd.sfx); src.start(t); src.stop(t + dur + 0.02);
+    },
+    clack: function (at, vol, freq) {
+      snd.noiseHit(at, vol, freq, 2.5, 0.09);
+      var c = snd.ctx, t = c.currentTime + at;
+      var o = c.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(85, t + 0.1);
+      var g2 = c.createGain(); g2.gain.setValueAtTime(vol * 0.9, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g2); g2.connect(snd.sfx); o.start(t); o.stop(t + 0.15);
+    },
+    tone: function (dest, freq, at, dur, vol, type, attack) {
+      var c = snd.ctx, t = c.currentTime + at;
+      var o = c.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + (attack || 0.01));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    },
+  };
+  MP.play = function (n) {
+    if (!snd.ctx || snd.sfxLevel === 0) return;
+    try {
+      var S = snd.sfx;
+      switch (n) {
+        case "select": snd.clack(0, 0.25, 2600); break;
+        case "move": snd.clack(0, 0.9, 1500); break;
+        case "stone": snd.clack(0, 0.8, 2100); break;
+        case "capture": snd.clack(0, 1, 1150); snd.clack(0.07, 0.75, 1900); break;
+        case "card": snd.noiseHit(0, 0.6, 3200, 0.8, 0.07); break;
+        case "deal": for (var i = 0; i < 6; i++) snd.noiseHit(i * 0.06, 0.4, 3400, 0.8, 0.05); break;
+        case "play": snd.noiseHit(0, 0.8, 2400, 1, 0.08); snd.noiseHit(0.03, 0.5, 1200, 1.5, 0.1); break;
+        case "bomb": snd.tone(S, 110, 0, 0.5, 0.5, "sawtooth"); snd.noiseHit(0, 1, 500, 0.7, 0.4); break;
+        case "pass": snd.tone(S, 330, 0, 0.15, 0.12, "sine"); break;
+        case "check": snd.tone(S, 880, 0.1, 0.35, 0.25, "triangle"); snd.tone(S, 1320, 0.22, 0.45, 0.22, "triangle"); break;
+        case "coin": [1320, 1760].forEach(function (f, j) { snd.tone(S, f, j * 0.08, 0.25, 0.18, "square"); }); break;
+        case "win": [523, 659, 784, 1047].forEach(function (f, j) { snd.tone(S, f, j * 0.13, 0.5, 0.22, "triangle"); }); break;
+        case "lose": [440, 392, 330, 262].forEach(function (f, j) { snd.tone(S, f, j * 0.18, 0.55, 0.2, "sine"); }); break;
+        case "draw": snd.tone(S, 523, 0, 0.5, 0.2, "triangle"); snd.tone(S, 523, 0.25, 0.6, 0.2, "triangle"); break;
+        case "chat": snd.tone(S, 988, 0, 0.18, 0.18, "sine"); snd.tone(S, 1319, 0.09, 0.25, 0.15, "sine"); break;
+        case "tick": snd.tone(S, 1000, 0, 0.06, 0.12, "square"); break;
+        case "knock": snd.tone(S, 660, 0, 0.3, 0.25, "triangle"); snd.tone(S, 880, 0.18, 0.4, 0.25, "triangle"); break;
+        case "turn": snd.tone(S, 740, 0, 0.2, 0.15, "triangle"); break;
+      }
+    } catch (e) { /* sound is never essential */ }
+  };
+  MP.snd = snd;
+  // Calm background music during a game: slow pentatonic notes over a soft pad.
+  var music = { next: 0, pad: 0, last: 4 };
+  var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+  setInterval(function () {
+    if (!snd.ctx || snd.musicLevel === 0 || MP.current !== "game" || document.hidden || snd.ctx.state !== "running") {
+      music.next = 0; music.pad = 0; return;
+    }
+    var t = snd.ctx.currentTime;
+    if (music.next < t) music.next = t + 0.3;
+    if (music.pad < t) music.pad = t + 0.2;
+    while (music.next < t + 1.2) {
+      music.last = Math.max(0, Math.min(SCALE.length - 1, music.last + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
+      if (Math.random() < 0.8) snd.tone(snd.musicIn, SCALE[music.last], music.next - t, 2.6, 0.09, "triangle", 0.25);
+      music.next += [1.2, 1.6, 1.6, 2.4, 3.2][Math.floor(Math.random() * 5)];
+    }
+    while (music.pad < t + 1.2) {
+      var root = [110, 98, 87.31, 98][Math.floor(Math.random() * 4)];
+      snd.tone(snd.musicIn, root, music.pad - t, 9, 0.06, "sine", 3);
+      snd.tone(snd.musicIn, root * 1.5, music.pad - t, 9, 0.035, "sine", 3);
+      music.pad += 8;
+    }
+  }, 400);
+  MP.soundDialog = function (then) {
+    MP.dialog("🔊 Âm thanh", "Bấm để đổi mức: Tắt → Nhỏ → Vừa → To", [
+      ["Tiếng trong game: " + LV_NAMES[snd.sfxLevel], function () { snd.sfxLevel = (snd.sfxLevel + 1) % 4; snd.apply(); snd.unlock(); MP.play("move"); MP.soundDialog(then); }],
+      ["Nhạc nền: " + LV_NAMES[snd.musicLevel], function () { snd.musicLevel = (snd.musicLevel + 1) % 4; snd.apply(); snd.unlock(); MP.soundDialog(then); }],
+      ["✔ Xong", then || null],
+    ]);
+  };
+
+  // ------------------------------------------------------------------ coins (play money, just for fun)
+  var COIN_KEY = "mp_coins";
+  var coins = {
+    get: function () { var v = parseInt(store.get(COIN_KEY, "10000"), 10); return isNaN(v) ? 10000 : v; },
+    set: function (v) { store.set(COIN_KEY, Math.max(0, Math.round(v))); coins.render(); },
+    add: function (n, why) {
+      n = Math.round(n);
+      if (!n) return;
+      coins.set(coins.get() + n);
+      var el = $("mpCoins");
+      if (el) {
+        var s = document.createElement("span");
+        s.className = "plus";
+        s.style.color = n > 0 ? "#7dff9a" : "#ff7b7b";
+        s.textContent = (n > 0 ? "+" : "") + fmt(n);
+        el.appendChild(s);
+        setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 2500);
+      }
+      if (n > 0) MP.play("coin");
+      if (why) MP.toast((n > 0 ? "💰 +" : "💸 ") + fmt(n) + " xu · " + why, 3000);
+    },
+    render: function () { var el = $("mpCoins"); if (el) el.firstChild ? (el.firstChild.nodeValue = "💰 " + fmt(coins.get())) : el.appendChild(document.createTextNode("💰 " + fmt(coins.get()))); },
+    // A daily present, and help when the purse is nearly empty.
+    daily: function () {
+      var today = new Date().toDateString();
+      if (store.get("mp_daily", "") !== today) {
+        store.set("mp_daily", today);
+        if (store.get(COIN_KEY, null) === null) { coins.set(10000); MP.toast("🎁 Tặng bạn 10.000 xu để chơi cho vui!", 4000); return; }
+        coins.add(2000, "Quà mỗi ngày");
+      }
+      if (coins.get() < 500) {
+        coins.set(5000);
+        MP.toast("🎁 Hết xu rồi, tặng bạn 5.000 xu chơi tiếp!", 4000);
+      }
+    },
+  };
+  function fmt(n) { return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".") .replace(/^/, n < 0 ? "-" : ""); }
+  MP.fmt = fmt;
+  MP.coins = coins;
+
+  // ------------------------------------------------------------------ online rooms (WebSocket on the Mplay server)
+  var net = {
+    ws: null, game: "", room: "", slot: 0, host: false, handlers: {}, queue: [], names: {},
+    url: function () {
+      var custom = param("ws");
+      if (custom) return custom;
+      return (location.protocol === "https:" ? "wss://" : "ws://") + (location.host || "103.77.172.160") + "/ws/" + net.game;
+    },
+    connect: function (onOpen) {
+      if (net.ws && net.ws.readyState <= 1) { if (onOpen && net.ws.readyState === 1) onOpen(); else if (onOpen) net.queueOpen = onOpen; return; }
+      try { net.ws = new WebSocket(net.url()); } catch (e) { MP.toast("Không kết nối được máy chủ"); return; }
+      net.queueOpen = onOpen;
+      net.ws.onopen = function () {
+        var q = net.queue; net.queue = [];
+        q.forEach(function (m) { net.ws.send(m); });
+        if (net.queueOpen) { var f = net.queueOpen; net.queueOpen = null; f(); }
+      };
+      net.ws.onmessage = function (ev) {
+        var d;
+        try { d = JSON.parse(ev.data); } catch (e) { return; }
+        if (d.op === "created") { net.room = d.room; net.slot = 1; net.host = true; net.names = { 1: name }; }
+        if (d.op === "welcome") { net.room = d.room; net.slot = d.slot; net.host = false; net.names = d.names || {}; }
+        if (d.op === "start") { net.room = d.room || net.room; }
+        if (d.op === "joined" || d.op === "peer_left") { if (d.names) net.names = d.names; }
+        if (d.op === "peer_left" && d.host) { net.room = ""; net.host = false; net.slot = 0; }
+        var h = net.handlers[d.op] || net.handlers["*"];
+        if (h) h(d);
+      };
+      net.ws.onclose = function () {
+        var wasIn = !!net.room;
+        net.ws = null; net.room = ""; net.host = false; net.slot = 0;
+        if (net.handlers.closed) net.handlers.closed(wasIn);
+      };
+    },
+    on: function (op, fn) { net.handlers[op] = fn; },
+    send: function (obj) {
+      var m = JSON.stringify(obj);
+      if (net.ws && net.ws.readyState === 1) net.ws.send(m);
+      else { net.queue.push(m); net.connect(); }
+    },
+    leave: function () { if (net.room) net.send({ op: "leave" }); net.room = ""; net.host = false; net.slot = 0; },
+  };
+  MP.net = net;
+
+  // A list of open rooms as buttons (inside the element with id listId).
+  MP.roomList = function (listId, infoId) {
+    net.on("rooms", function (d) {
+      var box = $(listId);
+      box.innerHTML = "";
+      if (infoId) $(infoId).textContent = d.rooms.length ? "Chọn phòng để xin vào chơi:" : "Chưa có phòng nào. Bấm Tạo phòng để mở phòng mới.";
+      d.rooms.forEach(function (r) {
+        var el = document.createElement("div");
+        el.className = "btn small";
+        el.textContent = "🚪 Phòng " + r.room + " · " + r.host + (r.max > 2 ? " · " + r.count + "/" + r.max + " người" : "");
+        el.onclick = function () { net.send({ op: "join", room: r.room, name: name }); };
+        box.appendChild(el);
+      });
+      if (MP.current !== "game" && !dialogOpen()) focusFirst();
+    });
+    net.on("waiting", function (d) {
+      MP.dialog("Đang xin vào phòng " + d.room, "Chờ " + d.host + " đồng ý…", [["Huỷ", function () { net.send({ op: "leave" }); }]]);
+    });
+    net.on("error", function (d) { MP.dialog("Không vào được", d.msg || "", [["OK", null]]); });
+    net.connect(function () { net.send({ op: "list" }); });
+    net.send({ op: "list" });
+  };
+
+  // ------------------------------------------------------------------ chat
+  var chatLines = [];
+  MP.chatLogId = null;
+  MP.showChat = function (who, text, mine) {
+    chatLines.push({ who: who, text: text });
+    if (chatLines.length > 30) chatLines.shift();
+    if (MP.chatLogId && $(MP.chatLogId)) {
+      $(MP.chatLogId).innerHTML = chatLines.slice(-3).map(function (l) { return "<b>" + esc(l.who) + ":</b> " + esc(l.text); }).join("<br>");
+    }
+    if (!mine) { MP.toast("💬 " + who + ": " + text, 5000); MP.play("chat"); }
+  };
+  MP.sendChat = function (text) {
+    text = String(text || "").trim().slice(0, 120);
+    if (!text) return;
+    net.send({ op: "chat", text: text, name: name });
+    MP.showChat(name, text, true);
+  };
+  net.on("chat", function (d) { MP.showChat(d.name || (net.names[d.from] || "Bạn chơi"), String(d.text || "").slice(0, 120)); });
+  var QUICK = ["Chào cả nhà! 👋", "Hay quá! 👍", "Để mình nghĩ chút…", "Nhanh lên nào 😄", "Ui, sơ suất rồi 😅", "Chơi ván nữa nhé?", "Cảm ơn, ván hay!"];
+  MP.chatDialog = function () {
+    if (!net.room) { MP.toast("Nhắn tin dùng khi chơi online."); return; }
+    var btns = QUICK.map(function (q) { return [q, function () { MP.sendChat(q); }]; });
+    btns.push(["✍ Tự gõ…", openChatBox]);
+    btns.push(["Huỷ", null]);
+    MP.dialog("💬 Nhắn tin", "Chọn câu có sẵn hoặc tự gõ.", btns);
+  };
+  function chatBoxOpen() { return $("mpChatBox").classList.contains("on"); }
+  function openChatBox() {
+    $("mpChatBox").classList.add("on");
+    var input = $("mpChatInput");
+    input.value = "";
+    setTimeout(function () { input.focus(); }, 50);
+  }
+  function closeChatBox() { $("mpChatBox").classList.remove("on"); $("mpChatInput").blur(); }
+
+  // ------------------------------------------------------------------ keys (remote, gamepad, keyboard)
+  window.mplayBack = function () {
+    if (chatBoxOpen()) { closeChatBox(); return true; }
+    if (dialogOpen()) { MP.closeDialog(); return true; }
+    if (MP.onBack && MP.onBack()) return true;
+    var home = document.querySelector(".screen");
+    if (home && MP.current !== home.id) { MP.show(home.id); return true; }
+    return false;
+  };
+  function onKey(e) {
+    var k = e.key, code = e.keyCode;
+    if (chatBoxOpen()) {
+      var isBack = k === "Escape" || k === "GoBack" || code === 4 || (k === "Backspace" && !$("mpChatInput").value);
+      if (isBack) { e.preventDefault(); closeChatBox(); return; }
+      if (k === "Enter" || code === 13 || code === 23) {
+        e.preventDefault();
+        if ($("mpChatInput").value.trim()) $("mpChatSend").onclick();
+        else $("mpChatInput").focus();
+      }
+      return;
+    }
+    var dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Up: "up", Down: "down", Left: "left", Right: "right" }[k] ||
+      { 38: "up", 40: "down", 37: "left", 39: "right" }[code];
+    var ok = k === "Enter" || code === 13 || code === 23 || k === " ";
+    var back = k === "Escape" || k === "Backspace" || k === "GoBack" || code === 4 || code === 27 || code === 8;
+    if (!dir && !ok && !back) return;
+    e.preventDefault();
+    if (back) { window.mplayBack(); return; }
+    if (!dialogOpen() && MP.current === "game" && MP.onGameKey && MP.onGameKey(dir, ok)) return;
+    if (dir) moveFocus(dir);
+    else if (ok && focused) focused.click();
+  }
+
+  // ------------------------------------------------------------------ big screens
+  MP.zoomSel = [".menu", "#mpDialog .box", "#mpToast", "#mpChatBox .box", ".coins"];
+  MP.scaleUi = function () {
+    var k = Math.max(1, Math.min(window.innerWidth / 1000, window.innerHeight / 560, 2.4));
+    MP.zoom = k;
+    MP.zoomSel.forEach(function (q) {
+      Array.prototype.forEach.call(document.querySelectorAll(q), function (el) { el.style.zoom = k; });
+    });
+  };
+
+  // ------------------------------------------------------------------ start
+  MP.init = function (opts) {
+    injectParts();
+    net.game = opts.game;
+    if (opts.zoom) MP.zoomSel = MP.zoomSel.concat(opts.zoom);
+    $("mpChatSend").onclick = function () { MP.sendChat($("mpChatInput").value); closeChatBox(); };
+    $("mpChatCancel").onclick = closeChatBox;
+    ["keydown", "pointerdown", "click", "touchstart"].forEach(function (ev) { document.addEventListener(ev, snd.unlock, true); });
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", MP.scaleUi);
+    // Buttons with data-act call opts.actions[act].
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== document && !(t.getAttribute && t.getAttribute("data-act"))) t = t.parentNode;
+      if (!t || t === document) return;
+      var act = t.getAttribute("data-act"), fn = opts.actions && opts.actions[act];
+      if (fn) fn(t);
+    });
+    coins.render();
+    coins.daily();
+    var first = document.querySelector(".screen");
+    MP.show(first.id);
+  };
+  return MP;
+})();

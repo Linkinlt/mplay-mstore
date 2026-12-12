@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tiến lên · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  body { background: radial-gradient(circle at 50% 40%, #1f7a4a 0%, #0f4a2c 55%, #0a2e1c 100%); }
+</style>
+</head>
+<body>
+<script src="../common/mplay.js"></script>
+<script src="../common/cards.js"></script>
+<script src="game.js"></script>
+<script>
+(function () {
+  "use strict";
+  CG.start({
+    key: "tienlen",
+    name: "Tiến lên",
+    titleHtml: "Tiến <span>Lên</span>",
+    subtitle: "Tiến lên miền Nam, 4 người. Thiếu người thì máy chơi cùng.<br>Mũi tên chọn lá, OK để chọn / bỏ chọn, rồi bấm Đánh.",
+    betUnit: "lá",
+    aiDelay: 950,
+    rules:
+      "• Mỗi người 13 lá. Ai hết bài trước thì thắng.\n" +
+      "• Thứ tự: 3 < 4 < … < K < A < 2 (heo). Cùng số thì ♠ < ♣ < ♦ < ♥.\n" +
+      "• Đánh: rác, đôi, sám cô, sảnh (từ 3 lá, không có heo), đôi thông, tứ quý.\n" +
+      "• Phải đánh cùng kiểu, cùng số lá và lớn hơn. Bỏ lượt thì chờ vòng sau.\n" +
+      "• Chặt: 3 đôi thông chặt 1 heo; tứ quý chặt heo, đôi heo, 3 đôi thông; 4 đôi thông chặt được cả.\n" +
+      "• Ván đầu, ai có 3♠ đi trước và phải đánh có 3♠. Ván sau người thắng đi trước.\n" +
+      "• Tính tiền: mỗi lá còn lại = 1 phần cược. Cóng (chưa đánh lá nào) = 26.\n" +
+      "  Thối heo đen 3, heo đỏ 6, thối tứ quý 10. Bị chặt thì trả cho người chặt.\n" +
+      "• Tới trắng: tứ quý heo, sảnh rồng, 6 đôi, 5 đôi thông → thắng luôn.",
+    newHand: TL.newHand,
+    act: TL.act,
+    turn: TL.turn,
+    result: TL.result,
+    view: TL.view,
+    ai: TL.ai,
+    renderTable: function (v, cardsEl, noteEl, cardEl) {
+      if (v.revealed) {
+        cardsEl.innerHTML = "";
+        noteEl.textContent = "Hết ván";
+        return;
+      }
+      if (v.table) {
+        cardsEl.innerHTML = v.table.cards.map(function (c) { return cardEl(c, ""); }).join("");
+        noteEl.textContent = v.table.by + " · " + v.table.name;
+      } else {
+        cardsEl.innerHTML = "";
+        noteEl.textContent = v.mustThree ? "Ván đầu: ai có 3♠ đi trước" : "Vòng mới · đánh tự do";
+      }
+    },
+    buttons: function (v, sel) {
+      var k = sel.length ? TL.classify(sel) : null;
+      var can = !!k && TL.beats(k, v.table ? v.table.kind : null);
+      return [
+        { label: "🃏 Đánh" + (k ? " " + TL.typeName(k) : ""), off: !can, why: !sel.length ? "Chọn lá bài trước đã" : !k ? "Bộ bài không hợp lệ" : "Không lớn hơn bài trên bàn",
+          make: function (s) { return { t: "play", cards: s.slice() }; } },
+        { label: "⏭ Bỏ lượt", off: !v.table, why: "Đang được đánh tự do", make: function () { return { t: "pass" }; } },
+        { label: "💡 Gợi ý", local: function (C) {
+          var h = TL.hint(v.hand, v.table, v.mustThree);
+          if (!h.length) MP.toast("Không có bài lớn hơn · nên bỏ lượt");
+          C.selected = h;
+        } },
+      ];
+    },
+  });
+})();
+</script>
+</body>
+</html>

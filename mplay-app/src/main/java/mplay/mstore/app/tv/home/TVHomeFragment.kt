@@ -624,13 +624,9 @@ class TVHomeFragment : Fragment() {
         // icon, name, path on the Mplay server ("" = coming soon), cover picture (0 = none)
         data class MiniGame(val icon: String, val name: String, val path: String, val cover: Int)
         val games =
-            listOf(
-                MiniGame("♟", "Cờ tướng", mplay.mstore.app.shared.minigame.MiniGameActivity.CO_TUONG_PATH, R.drawable.game_cotuong),
-                // Coming soon (dimmed until they are on the Mplay server).
-                MiniGame("⭕", "Cờ caro", "", 0),
-                MiniGame("♞", "Cờ vua", "", 0),
-                MiniGame("🧩", "Xếp hình", "", 0),
-            )
+            mplay.mstore.app.shared.minigame.MiniGameActivity.WEB_GAMES.map { MiniGame("🎮", it.name, it.path, it.cover) } +
+                // Coming soon (dimmed until it is on the Mplay server).
+                listOf(MiniGame("🧩", "Xếp hình", "", 0))
         val row =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -707,7 +703,17 @@ class TVHomeFragment : Fragment() {
                     setPadding(side + dp(8), dp(8), side + dp(8), 0)
                 },
             )
-            addView(row, LinearLayout.LayoutParams(MATCH, WRAP))
+            // Phones: the row is wider than the screen, so it must scroll sideways.
+            addView(
+                android.widget.HorizontalScrollView(context).apply {
+                    isHorizontalScrollBarEnabled = false
+                    clipChildren = false
+                    clipToPadding = false
+                    isFillViewport = false
+                    addView(row, ViewGroup.LayoutParams(WRAP, WRAP))
+                },
+                LinearLayout.LayoutParams(MATCH, WRAP),
+            )
         }
     }
 

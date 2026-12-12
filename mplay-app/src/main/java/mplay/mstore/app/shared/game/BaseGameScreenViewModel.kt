@@ -209,12 +209,46 @@ class BaseGameScreenViewModel(
         lifecycle: LifecycleOwner,
     ): GLRetroView {
         val (gameData, result) = retroGameView.createRetroView(context, lifecycle)
+        hintSixtyFps(result)
         viewModelScope.launch {
             gameData.quickSaveData?.let {
                 saves.restoreAutoSaveAsync(it)
             }
         }
         return result
+    }
+
+    /**
+     * Mplay: phones with 120/144Hz screens (Nubia, Samsung…) often ignore the window's 60Hz
+     * request; 60 game frames on a 144Hz screen then stutter. Telling the game surface itself
+     * that it shows 60 frames a second makes Android switch the screen to 60/120Hz.
+     */
+    private fun hintSixtyFps(view: android.view.SurfaceView) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return
+        val apply = { holder: android.view.SurfaceHolder ->
+            runCatching {
+                holder.surface.setFrameRate(60f, android.view.Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE)
+            }
+            Unit
+        }
+        view.holder.addCallback(
+            object : android.view.SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+                    apply(holder)
+                }
+
+                override fun surfaceChanged(
+                    holder: android.view.SurfaceHolder,
+                    format: Int,
+                    width: Int,
+                    height: Int,
+                ) {
+                    apply(holder)
+                }
+
+                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) = Unit
+            },
+        )
     }
 
     suspend fun loadGame(

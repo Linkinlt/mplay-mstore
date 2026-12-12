@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tá lả · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  body { background: radial-gradient(circle at 50% 40%, #7a2a1f 0%, #4a160f 55%, #2e0d0a 100%); }
+</style>
+</head>
+<body>
+<script src="../common/mplay.js"></script>
+<script src="../common/cards.js"></script>
+<script src="game.js"></script>
+<script>
+(function () {
+  "use strict";
+  CG.start({
+    key: "tala",
+    name: "Tá lả",
+    titleHtml: "Tá <span>Lả</span>",
+    subtitle: "Phỏm 4 người. Thiếu người thì máy chơi cùng.<br>Tới lượt: Ăn hoặc Bốc, rồi chọn một lá để Đánh.",
+    betUnit: "phần",
+    aiDelay: 1000,
+    singleSelect: true,
+    rules:
+      "• Người cái 10 lá, mỗi người khác 9 lá. Bài còn lại để giữa bàn.\n" +
+      "• Phỏm: 3 lá trở lên cùng số, hoặc 3 lá liền nhau cùng chất (A nhỏ nhất, không nối K–A).\n" +
+      "• Tới lượt: ăn lá người trước vừa đánh (nếu ghép được phỏm) hoặc bốc 1 lá, rồi đánh 1 lá.\n" +
+      "• Lá đã ăn và phỏm của nó được giữ lại (viền xanh), không đánh ra được.\n" +
+      "• Mỗi người đánh đủ 4 lá thì hạ bài: phỏm tự xếp, lá lẻ tự gửi vào phỏm người hạ trước.\n" +
+      "• Ít điểm nhất là Nhất (A = 1 … K = 13). Không có phỏm là Móm.\n" +
+      "• Tính tiền: Nhì trả Nhất 1 phần, Ba trả 2, Bét trả 3, Móm trả 4.\n" +
+      "  Bị ăn 1 lá trả người ăn 1 phần (cây chốt vòng cuối: 4 phần).\n" +
+      "• Ù: toàn bộ bài trên tay thành phỏm → thắng luôn, mỗi người trả 5 phần.",
+    newHand: TA.newHand,
+    act: TA.act,
+    turn: TA.turn,
+    result: TA.result,
+    view: TA.view,
+    ai: TA.ai,
+    renderTable: function (v, cardsEl, noteEl, cardEl) {
+      var html = "";
+      if (v.lastDiscard >= 0) html += cardEl(v.lastDiscard, "");
+      html += '<div class="card back" style="margin-left:14px"></div>';
+      cardsEl.innerHTML = html;
+      noteEl.innerHTML = (v.lastDiscard >= 0 ? MP.esc(v.lastBy) + " vừa đánh · " : "") + "Nọc còn " + v.deck + " lá" +
+        (v.drawn >= 0 ? "<br>Bạn vừa bốc: <b>" + CG.label(v.drawn) + "</b>" : "");
+    },
+    buttons: function (v, sel) {
+      if (v.phase === "take") {
+        return [
+          { label: "🍽 Ăn" + (v.lastDiscard >= 0 ? " " + CG.label(v.lastDiscard) : ""), off: !v.canEat, why: "Lá này không ghép được phỏm với bài của bạn",
+            make: function () { return { t: "eat" }; } },
+          { label: "🂠 Bốc bài", make: function () { return { t: "draw" }; } },
+        ];
+      }
+      var bad = sel.length === 1 && v.locked && v.locked.indexOf(sel[0]) >= 0;
+      return [
+        { label: "🃏 Đánh" + (sel.length === 1 ? " " + CG.label(sel[0]) : ""), off: sel.length !== 1 || bad,
+          why: bad ? "Lá này nằm trong phỏm đã ăn" : "Chọn 1 lá để đánh",
+          make: function (s) { return { t: "discard", card: s[0] }; } },
+        { label: "💡 Gợi ý", local: function (C) { C.selected = TA.hint(v); } },
+      ];
+    },
+  });
+})();
+</script>
+</body>
+</html>

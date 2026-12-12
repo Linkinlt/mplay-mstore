@@ -446,8 +446,19 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       setTimeout(function () { endDialog("Hoà", "60 nước không ăn quân nào.", 0); }, 400);
     }
   }
+  // Play money shared by all Mplay games (same purse as Cờ vua, Tiến lên…).
+  function addCoins(n, why) {
+    try {
+      var v = parseInt(localStorage.getItem("mp_coins") || "10000", 10) || 0;
+      localStorage.setItem("mp_coins", Math.max(0, v + n));
+      setTimeout(function () { toast("💰 +" + n + " xu · " + why + " (ví: " + (v + n) + " xu)", 4000); }, 900);
+    } catch (e) { /* private mode */ }
+  }
+  var XQ_REWARD = [100, 250, 500, 1000, 2000];
   function endDialog(title, why, result) {
     if (result !== undefined) snd.play(result > 0 ? "win" : result < 0 ? "lose" : "draw");
+    if (result > 0 && mode === "ai") addCoins(XQ_REWARD[aiLevel] || 100, "Thắng máy mức " + XQ.LEVELS[aiLevel].name);
+    else if (result > 0 && mode === "online") addCoins(500, "Thắng online");
     over = true; updatePanel(); renderClock();
     clearTimeout(toastTimer); $("toast").style.display = "none";
     dialog(title, why, [["↻ Ván mới", restart], ["☰ Menu", quitToMenu]]);

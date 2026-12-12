@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cờ vua · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+</head>
+<body>
+<script src="../common/mplay.js"></script>
+<script src="../common/board2p.js"></script>
+<script src="engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = MP.$;
+  var cv, ctx, cell = 40, ox = 0, oy = 0, dpr = 1;
+  var cursor = 6 * 16 + 4, selected = -1, targets = [];
+  // Solid chess symbols; the text variation selector keeps phones from drawing them as emoji.
+  var GLYPH = { 1: "♟︎", 2: "♞︎", 3: "♝︎", 4: "♜︎", 5: "♛︎", 6: "♚︎" };
+  var S = B2.S;
+  function flipped() { return S.myColor === -1 && S.mode !== "local"; }
+
+  function resize() {
+    var wrap = $("boardWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    dpr = window.devicePixelRatio || 1;
+    cell = Math.floor(Math.min((w - 16) / 8.6, (h - 16) / 8.6));
+    var size = cell * 8.6;
+    cv.style.width = size + "px"; cv.style.height = size + "px";
+    cv.width = size * dpr; cv.height = size * dpr;
+    ox = cell * 0.3; oy = cell * 0.3;
+  }
+  function cellXY(sq) {
+    var r = sq >> 4, c = sq & 7;
+    if (flipped()) { r = 7 - r; c = 7 - c; }
+    return [ox + c * cell, oy + r * cell];
+  }
+  function draw() {
+    if (!S.st || !ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var size = cell * 8.6;
+    ctx.fillStyle = "#3b2a1a"; ctx.fillRect(0, 0, size, size);
+    var b = S.st.b, lastF = S.last !== null ? CH.from(S.last) : -1, lastT = S.last !== null ? CH.to(S.last) : -1;
+    var check = CH.inCheck(S.st, S.st.side) ? kingOf(S.st.side) : -1;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var sq = r * 16 + c, xy = cellXY(sq);
+      ctx.fillStyle = (r + c) % 2 ? "#b58863" : "#f0d9b5";
+      ctx.fillRect(xy[0], xy[1], cell, cell);
+      if (sq === lastF || sq === lastT) { ctx.fillStyle = "rgba(255,215,0,.35)"; ctx.fillRect(xy[0], xy[1], cell, cell); }
+      if (sq === selected) { ctx.fillStyle = "rgba(60,170,255,.45)"; ctx.fillRect(xy[0], xy[1], cell, cell); }
+      if (sq === check) { ctx.fillStyle = "rgba(255,40,40,.55)"; ctx.fillRect(xy[0], xy[1], cell, cell); }
+    }
+    // coordinates
+    ctx.fillStyle = "#e8d5b5"; ctx.font = Math.round(cell * 0.2) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var i = 0; i < 8; i++) {
+      var file = flipped() ? 7 - i : i, rank = flipped() ? i + 1 : 8 - i;
+      ctx.fillText("abcdefgh"[file], ox + i * cell + cell / 2, oy + 8 * cell + cell * 0.15);
+      ctx.fillText(String(rank), ox / 2, oy + i * cell + cell / 2);
+    }
+    // targets
+    targets.forEach(function (m) {
+      var xy = cellXY(CH.to(m));
+      ctx.beginPath();
+      if (b[CH.to(m)] !== 0) { ctx.lineWidth = cell * 0.08; ctx.strokeStyle = "rgba(30,120,255,.7)"; ctx.arc(xy[0] + cell / 2, xy[1] + cell / 2, cell * 0.44, 0, 7); ctx.stroke(); }
+      else { ctx.fillStyle = "rgba(30,120,255,.55)"; ctx.arc(xy[0] + cell / 2, xy[1] + cell / 2, cell * 0.14, 0, 7); ctx.fill(); }
+    });
+    // pieces
+    ctx.font = Math.round(cell * 0.82) + "px 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols2', sans-serif";
+    for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) {
+      sq = r * 16 + c; var p = b[sq];
+      if (!p) continue;
+      xy = cellXY(sq);
+      var g = GLYPH[p > 0 ? p : -p], x = xy[0] + cell / 2, y = xy[1] + cell * 0.54;
+      ctx.lineWidth = cell * 0.07; ctx.lineJoin = "round";
+      ctx.strokeStyle = p > 0 ? "#222" : "#f5f5f5";
+      ctx.strokeText(g, x, y);
+      ctx.fillStyle = p > 0 ? "#fffdf5" : "#1b1b1b";
+      ctx.fillText(g, x, y);
+    }
+    // cursor
+    xy = cellXY(cursor);
+    ctx.lineWidth = Math.max(3, cell * 0.07); ctx.strokeStyle = "#1e88ff";
+    ctx.strokeRect(xy[0] + 2, xy[1] + 2, cell - 4, cell - 4);
+  }
+  function kingOf(side) { for (var s = 0; s < 128; s++) if (!(s & 0x88) && S.st.b[s] === side * CH.K) return s; return -1; }
+
+  function activate(sq) {
+    if (!B2.canHumanMove()) return;
+    var p = S.st.b[sq];
+    if (p !== 0 && (p > 0) === (S.st.side > 0)) {
+      selected = sq;
+      targets = CH.legalMoves(S.st).filter(function (m) { return CH.from(m) === sq; });
+      MP.play("select");
+      draw();
+      return;
+    }
+    if (selected < 0) return;
+    var choices = targets.filter(function (m) { return CH.to(m) === sq; });
+    if (!choices.length) { selected = -1; targets = []; draw(); return; }
+    var done = function (m) { selected = -1; targets = []; B2.humanMove(m); };
+    if (choices.length > 1) {
+      var names = { 5: "♛ Hậu", 4: "♜ Xe", 3: "♝ Tượng", 2: "♞ Mã" };
+      MP.dialog("Phong cấp", "Tốt lên cuối bàn được đổi thành:", choices.map(function (m) { return [names[CH.promo(m)], function () { done(m); }]; }));
+    } else done(choices[0]);
+  }
+  function moveCursor(dr, dc) {
+    if (flipped()) { dr = -dr; dc = -dc; }
+    var r = (cursor >> 4) + dr, c = (cursor & 7) + dc;
+    if (r < 0 || r > 7 || c < 0 || c > 7) return;
+    cursor = r * 16 + c; draw();
+  }
+
+  B2.start({
+    key: "covua",
+    titleHtml: "Cờ <span>Vua</span>",
+    okHint: "chọn quân / đi quân",
+    sideNames: ["Trắng", "Đen"],
+    levels: CH.LEVELS.map(function (l) { return l.name; }),
+    rewards: [100, 250, 500, 1000, 2000],
+    workerUrl: "engine.js",
+    sideDot: function (c) { return '<span class="dot" style="background:' + (c > 0 ? "#fff" : "#222") + ';border:2px solid #aaa"></span>'; },
+    newState: function () { return CH.newGame(); },
+    clone: function (st) { return CH.clone(st); },
+    turn: function (st) { return st.side; },
+    legal: function (st) { return CH.legalMoves(st); },
+    inCheck: function (st) { return CH.inCheck(st, st.side); },
+    play: function (st, m) {
+      var cap = st.b[CH.to(m)] !== 0 || (CH.flags(m) & 2);
+      CH.makeMove(st, m);
+      return { sound: CH.inCheck(st, st.side) ? "check" : cap ? "capture" : "move" };
+    },
+    outcome: function (st) {
+      if (!CH.legalMoves(st).length) {
+        if (CH.inCheck(st, st.side)) return { winner: -st.side, why: "Chiếu hết." };
+        return { winner: 0, why: "Hết nước đi (không bị chiếu)." };
+      }
+      if (st.half >= 100) return { winner: 0, why: "50 nước không ăn quân, không đi tốt." };
+      if (CH.insufficient(st.b)) return { winner: 0, why: "Không đủ quân để chiếu hết." };
+      return null;
+    },
+    workerMsg: function (st, level) { return { b: Array.prototype.slice.call(st.b), side: st.side, castle: st.castle, ep: st.ep, half: st.half, level: level }; },
+    thinkHere: function (st, level) { return CH.think(st, level); },
+    onNewGame: function () { selected = -1; targets = []; cursor = (S.myColor === -1 && S.mode !== "local") ? 1 * 16 + 4 : 6 * 16 + 4; },
+    onUndo: function () { selected = -1; targets = []; },
+    cancelSelection: function () { if (selected >= 0) { selected = -1; targets = []; draw(); return true; } return false; },
+    resize: resize,
+    draw: draw,
+    key2: function (dir, ok) {
+      if (dir === "up") moveCursor(-1, 0);
+      else if (dir === "down") moveCursor(1, 0);
+      else if (dir === "left") moveCursor(0, -1);
+      else if (dir === "right") moveCursor(0, 1);
+      else if (ok) activate(cursor);
+      return true;
+    },
+  });
+  cv = $("board"); ctx = cv.getContext("2d");
+  cv.addEventListener("pointerdown", function (e) {
+    var rect = cv.getBoundingClientRect();
+    var c = Math.floor((e.clientX - rect.left - ox) / cell), r = Math.floor((e.clientY - rect.top - oy) / cell);
+    if (r < 0 || r > 7 || c < 0 || c > 7) return;
+    if (flipped()) { r = 7 - r; c = 7 - c; }
+    cursor = r * 16 + c;
+    activate(cursor);
+  });
+})();
+</script>
+</body>
+</html>

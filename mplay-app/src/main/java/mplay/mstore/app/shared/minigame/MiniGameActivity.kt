@@ -102,6 +102,18 @@ class MiniGameActivity : Activity() {
         private const val EXTRA_URL = "mplay_minigame_url"
         const val CO_TUONG_PATH = "/games/cotuong/"
 
+        /** Mplay's own web games on the server (name, path, cover picture). */
+        data class WebGame(val name: String, val path: String, val cover: Int)
+
+        val WEB_GAMES =
+            listOf(
+                WebGame("Cờ tướng", CO_TUONG_PATH, mplay.mstore.R.drawable.game_cotuong),
+                WebGame("Cờ vua", "/games/covua/", mplay.mstore.R.drawable.game_covua),
+                WebGame("Cờ caro", "/games/caro/", mplay.mstore.R.drawable.game_caro),
+                WebGame("Tiến lên", "/games/tienlen/", mplay.mstore.R.drawable.game_tienlen),
+                WebGame("Tá lả", "/games/tala/", mplay.mstore.R.drawable.game_tala),
+            )
+
         fun launch(
             context: Context,
             path: String,
