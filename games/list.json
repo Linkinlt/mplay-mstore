@@ -6,6 +6,7 @@
     {"id": "tienlen", "name": "Tiến lên", "icon": "🂡", "path": "/games/tienlen/", "cover": "/games/tienlen/cover.jpg", "ready": true},
     {"id": "tala", "name": "Tá lả", "icon": "🂡", "path": "/games/tala/", "cover": "/games/tala/cover.jpg", "ready": true},
     {"id": "sam", "name": "Sâm lốc", "icon": "🂡", "path": "/games/sam/", "cover": "/games/sam/cover.jpg", "ready": true},
+    {"id": "chan", "name": "Chắn", "icon": "🀄", "path": "/games/chan/", "cover": "/games/chan/cover.jpg", "ready": true},
     {"id": "xephinh", "name": "Xếp hình", "icon": "🧩", "path": "", "ready": false}
   ]
 }

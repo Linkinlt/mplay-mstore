@@ -47,6 +47,7 @@ var CG = (function () {
       '<div id="chatLog"></div></div>');
   }
   function cardEl(c, cls) {
+    if (G && G.cardEl) return G.cardEl(c, cls);
     var red = suit(c) >= 2;
     return '<div class="card' + (red ? " red" : "") + (cls ? " " + cls : "") + '" data-c="' + c + '"><b>' + RANKS[rank(c)] + "</b><i>" + SUITS[suit(c)] + "</i></div>";
   }
@@ -91,16 +92,19 @@ var CG = (function () {
     // My hand.
     var hand = v.hand || [];
     C.selected = C.selected.filter(function (c) { return hand.indexOf(c) >= 0; });
+    // "Xếp bài": the game's own order (groups first), -1 = a small gap between groups.
+    var shownHand = C.arrange && G.orderHand ? G.orderHand(v) : hand;
     var focusedC = MP.focused() && MP.focused().getAttribute ? MP.focused().getAttribute("data-c") : null;
     var oldCards = Array.prototype.map.call(document.querySelectorAll("#hand .card"), function (x) { return x.getAttribute("data-c"); });
     var focusedIdx = focusedC !== null ? oldCards.indexOf(focusedC) : -1;
-    $("hand").innerHTML = hand.map(function (c) {
+    $("hand").innerHTML = shownHand.map(function (c) {
+      if (c < 0) return '<span class="handgap"></span>';
       var cls = "btn" + (C.selected.indexOf(c) >= 0 ? " sel" : "") + (v.locked && v.locked.indexOf(c) >= 0 ? " locked" : "");
       return cardEl(c, cls);
     }).join("");
     G.renderTable(v, $("tableCards"), $("tableNote"), cardEl);
     // Buttons for what I can do now.
-    var acts = v.turn === C.mySeat || v.anytime ? G.buttons(v, C.selected) : [];
+    var acts = (v.turn === C.mySeat || v.anytime ? G.buttons(v, C.selected) : []).concat(G.extraButtons ? G.extraButtons(v) : []);
     $("actions").innerHTML = acts.map(function (a, i) {
       return '<div class="btn small' + (a.off ? " off" : "") + '" data-i="' + i + '">' + a.label + "</div>";
     }).join("") + '<div class="btn small" data-i="menu">☰</div>';
@@ -331,12 +335,19 @@ var CG = (function () {
   }
 
   // ------------------------------------------------------------------ start
+  function toggleArrange() {
+    C.arrange = !C.arrange;
+    MP.store.set(G.key + "_arrange", C.arrange ? "1" : "0");
+    MP.toast(C.arrange ? "🔀 Đã xếp bài theo phỏm / bộ" : "Bài xếp theo số");
+  }
   return {
+    toggleArrange: toggleArrange,
     C: C, rank: rank, suit: suit, label: label, deck: deck, shuffle: shuffle, cardEl: cardEl, SUITS: SUITS, RANKS: RANKS,
     start: function (game) {
       G = game;
       C.bet = +MP.store.get(G.key + "_bet", 100) || 100;
       C.nPlayers = +MP.store.get(G.key + "_players", 4) || 4;
+      C.arrange = MP.store.get(G.key + "_arrange", "1") === "1";
       if (C.nPlayers < 2 || C.nPlayers > 4) C.nPlayers = 4;
       build();
       MP.chatLogId = "chatLog";

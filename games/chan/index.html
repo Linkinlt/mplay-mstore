@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Chắn · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  body { background: radial-gradient(circle at 50% 40%, #6b4a1f 0%, #3e2a10 55%, #24180a 100%); }
+</style>
+</head>
+<body>
+<script src="../common/mplay.js"></script>
+<script src="../common/cards.js"></script>
+<script src="game.js"></script>
+<script>
+(function () {
+  "use strict";
+  CG.start({
+    key: "chan",
+    name: "Chắn",
+    titleHtml: "Bài <span>Chắn</span>",
+    subtitle: "Bài Chắn 100 lá, 2 đến 4 người. Thiếu người thì máy chơi cùng.<br>Tới lượt: Ăn lá trên bàn nếu thành chắn / cạ, không thì Bốc nọc.",
+    betUnit: "phần",
+    aiDelay: 1000,
+    singleSelect: true,
+    rules:
+      "• Bộ bài 100 lá: Nhị đến Cửu của 3 hàng Văn, Vạn, Sách, cộng Chi chi; mỗi lá có 4 con.\n" +
+      "• Mỗi người 19 lá, người cái 20 lá và đánh trước.\n" +
+      "• Chắn: 2 lá giống hệt nhau. Cạ: 2 lá cùng số khác hàng (vd Tam Văn + Tam Sách).\n" +
+      "• Tới lượt: lá trên bàn (người trước vừa đánh hoặc vừa bốc) ghép được chắn / cạ với bài trên tay thì Ăn, rồi đánh 1 lá.\n" +
+      "  Không ăn thì Bốc 1 lá nọc: ăn được thì ăn, không thì để lá đó cho người sau.\n" +
+      "• Ù: toàn bộ bài trên tay (và bài đã ăn) thành chắn hoặc cạ, có ít nhất 6 chắn.\n" +
+      "• Cước: Xuông 1 điểm; Chì (ù lá tự bốc) +1; Thông (ù liền ván trước) +1; Thiên ù (cái ù ngay khi chia) +3;\n" +
+      "  từ 8 chắn trở lên thêm điểm; có đủ 4 Chi chi +2. Mỗi điểm = 3 phần, mỗi người trả.\n" +
+      "• Hết nọc mà không ai ù: ván hoà.\n" +
+      "(Luật Chắn ngoài đời còn nhiều cước khác; Mplay dùng bản gọn cho dễ chơi bằng điều khiển.)",
+    cardEl: CHAN.cardEl,
+    orderHand: CHAN.orderHand,
+    extraButtons: function () { return [{ label: "🔀 Xếp bài", local: function () { CG.toggleArrange(); } }]; },
+    newHand: CHAN.newHand,
+    act: CHAN.act,
+    turn: CHAN.turn,
+    result: CHAN.result,
+    view: CHAN.view,
+    ai: CHAN.ai,
+    renderTable: function (v, cardsEl, noteEl, cardEl) {
+      var html = v.table >= 0 ? cardEl(v.table, "") : "";
+      html += '<div class="card back chan" style="margin-left:14px"></div>';
+      cardsEl.innerHTML = html;
+      noteEl.innerHTML = (v.table >= 0 ? MP.esc(v.tableBy) + (v.tableFrom === "draw" ? " vừa bốc" : " vừa đánh") + " · " : "") + "Nọc còn " + v.deck + " lá";
+    },
+    buttons: function (v, sel) {
+      if (v.phase === "take" || v.phase === "drawn") {
+        return [
+          { label: "🍽 Ăn" + (v.table >= 0 ? " " + CHAN.label(v.table) : ""), off: !v.canEat, why: "Lá này không thành chắn hay cạ với bài của bạn",
+            make: function () { return { t: "eat" }; } },
+          { label: v.phase === "take" ? "🂠 Bốc nọc" : "⏭ Không ăn", make: function () { return { t: "pass" }; } },
+        ];
+      }
+      return [
+        { label: "🃏 Đánh" + (sel.length === 1 ? " " + CHAN.label(sel[0]) : ""), off: sel.length !== 1, why: "Chọn 1 lá để đánh",
+          make: function (s) { return { t: "discard", card: s[0] }; } },
+        { label: "💡 Gợi ý", local: function (C) { C.selected = CHAN.hint(v); } },
+      ];
+    },
+  });
+})();
+</script>
+</body>
+</html>

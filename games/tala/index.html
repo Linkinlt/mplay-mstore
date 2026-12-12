@@ -34,6 +34,8 @@
       "• Tính tiền: Nhì trả Nhất 1 phần, Ba trả 2, Bét trả 3, Móm trả 4.\n" +
       "  Bị ăn 1 lá trả người ăn 1 phần (cây chốt vòng cuối: 4 phần).\n" +
       "• Ù: toàn bộ bài trên tay thành phỏm → thắng luôn, mỗi người trả 5 phần.",
+    orderHand: TA.orderHand,
+    extraButtons: function () { return [{ label: "🔀 Xếp bài", local: function () { CG.toggleArrange(); } }]; },
     newHand: TA.newHand,
     act: TA.act,
     turn: TA.turn,

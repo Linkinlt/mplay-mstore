@@ -73,7 +73,9 @@ canvas { display: block; touch-action: none; }
 .card b { display: block; font-size: 22px; line-height: 1; }
 .card i { display: block; font-style: normal; font-size: 22px; line-height: 1.1; }
 .card.red { color: #d32020; }
-.card.back { background: repeating-linear-gradient(45deg, #2d5bd1 0 6px, #2147aa 6px 12px); border: 2px solid #fff; }
+.card.back { background-color: #2d5bd1; background-image: -webkit-repeating-linear-gradient(45deg, #2d5bd1, #2d5bd1 6px, #2147aa 6px, #2147aa 12px);
+  background-image: repeating-linear-gradient(45deg, #2d5bd1, #2d5bd1 6px, #2147aa 6px, #2147aa 12px); border: 2px solid #fff; }
+.handgap { display: inline-block; width: 18px; }
 .card.sel { -webkit-transform: translateY(-22px); transform: translateY(-22px); box-shadow: 0 0 0 3px #ffd54a, 0 6px 12px rgba(0,0,0,.5); }
 .card.locked { box-shadow: 0 0 0 3px #7dff9a; }
 .card.btn { min-width: 0; padding: 3px 5px; font-weight: 400; border-radius: 7px; border: 1px solid #999; background: #fff; color: #111; }
@@ -116,3 +118,13 @@ canvas { display: block; touch-action: none; }
 #myShown { min-height: 0; margin-bottom: 2px; }
 #myShown .shown { margin: 0; }
 body.cardgame #mpToast { top: 24%; }
+/* Chắn: long narrow cards */
+.card.chan { width: 40px; height: 104px; padding: 4px 2px; text-align: center; background: #fdf6e3; }
+.card.chan b { font-size: 15px; } .card.chan i { font-size: 13px; font-style: normal; font-weight: 700; margin-top: 30px; }
+.card.chan.btn { padding: 4px 2px; background: #fdf6e3; }
+.card.chan.btn.focus { color: inherit; }
+.card.chan.mini { width: 26px; height: 56px; padding: 2px 1px; }
+.card.chan.mini b { font-size: 10px; } .card.chan.mini i { font-size: 9px; margin-top: 8px; }
+.card.back.chan { background-color: #8a1f1f; background-image: -webkit-repeating-linear-gradient(45deg, #8a1f1f, #8a1f1f 5px, #6d1515 5px, #6d1515 10px);
+  background-image: repeating-linear-gradient(45deg, #8a1f1f, #8a1f1f 5px, #6d1515 5px, #6d1515 10px); }
+body.cardgame #table { top: 36%; }

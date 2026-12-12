@@ -256,7 +256,7 @@ var TA = (function () {
     var t = turn(st);
     return {
       players: players, hand: st.hands[seat], locked: st.locked[seat], turn: t,
-      phase: st.phase, canEat: t === seat && st.phase === "take" && st.lastBy === prev(seat, st) && st.lastDiscard >= 0 && !!eatGroup(st.hands[seat], st.locked[seat], st.lastDiscard),
+      fixed: st.fixed[seat], phase: st.phase, canEat: t === seat && st.phase === "take" && st.lastBy === prev(seat, st) && st.lastDiscard >= 0 && !!eatGroup(st.hands[seat], st.locked[seat], st.lastDiscard),
       lastDiscard: st.lastDiscard, lastBy: st.lastBy >= 0 ? seats[st.lastBy].name : "", deck: st.deck.length,
       drawn: t === seat ? st.drawn : -1, myDiscards: st.discards[seat].length,
       status: st.phase === "take" ? "" : "",
@@ -301,6 +301,34 @@ var TA = (function () {
     return a.card !== undefined ? [a.card] : [];
   }
 
-  return { newHand: newHand, act: act, turn: turn, result: result, view: view, ai: ai, hint: hint, isPhom: isPhom, arrange: arrange, canU: canU };
+  // "Xếp bài": phỏm first, then pairs / near-runs (cạ), then the loose cards; -1 = gap.
+  function orderHand(v) {
+    var hand = v.hand || [], a = arrange(hand, v.fixed || []), out = [], used = {};
+    a.groups.forEach(function (g) {
+      sortHand(g).forEach(function (c) { if (hand.indexOf(c) >= 0) { out.push(c); used[c] = 1; } });
+      out.push(-1);
+    });
+    var rest = sortHand(hand.filter(function (c) { return !used[c]; }));
+    // Cạ: cards that could still make a phỏm together (same rank, or same suit 1-2 apart), kept side by side.
+    function linked(x, c) { return r(x) === r(c) || (s(x) === s(c) && Math.abs(r(x) - r(c)) <= 2); }
+    var left = rest.slice(), loose = [];
+    while (left.length) {
+      var comp = [left.shift()], grew = true;
+      while (grew) {
+        grew = false;
+        for (var i = 0; i < left.length; i++) {
+          if (comp.some(function (x) { return linked(x, left[i]); })) { comp.push(left.splice(i, 1)[0]); grew = true; i--; }
+        }
+      }
+      if (comp.length === 1) { loose.push(comp[0]); continue; }
+      comp.sort(function (x, y) { return s(x) - s(y) || r(x) - r(y); });
+      out = out.concat(comp, [-1]);
+    }
+    out = out.concat(sortHand(loose));
+    while (out.length && out[out.length - 1] < 0) out.pop();
+    return out;
+  }
+
+  return { orderHand: orderHand, newHand: newHand, act: act, turn: turn, result: result, view: view, ai: ai, hint: hint, isPhom: isPhom, arrange: arrange, canU: canU };
 })();
 if (typeof module !== "undefined") module.exports = TA;
