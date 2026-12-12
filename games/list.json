@@ -1,0 +1,10 @@
+{
+  "games": [
+    {"id": "cotuong", "name": "Cờ tướng", "icon": "♟", "path": "/games/cotuong/", "cover": "/games/cotuong/cover.jpg", "ready": true},
+    {"id": "covua", "name": "Cờ vua", "icon": "♛", "path": "/games/covua/", "cover": "/games/covua/cover.jpg", "ready": true},
+    {"id": "caro", "name": "Cờ caro", "icon": "⭕", "path": "/games/caro/", "cover": "/games/caro/cover.jpg", "ready": true},
+    {"id": "tienlen", "name": "Tiến lên", "icon": "🂡", "path": "/games/tienlen/", "cover": "/games/tienlen/cover.jpg", "ready": true},
+    {"id": "tala", "name": "Tá lả", "icon": "🂡", "path": "/games/tala/", "cover": "/games/tala/cover.jpg", "ready": true},
+    {"id": "xephinh", "name": "Xếp hình", "icon": "🧩", "path": "", "ready": false}
+  ]
+}

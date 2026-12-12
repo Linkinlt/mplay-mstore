@@ -41,7 +41,7 @@ var CG = (function () {
       '<div class="screen" id="game">' +
       '<div class="seat" id="seat2"></div><div class="seat" id="seat1"></div><div class="seat" id="seat3"></div>' +
       '<div id="table"><div id="tableCards"></div><div id="tableNote"></div></div>' +
-      '<div id="me"><div id="meInfo"></div><div id="hand"></div><div id="actions" class="row"></div></div>' +
+      '<div id="me"><div id="myShown"></div><div id="meInfo"></div><div id="hand"></div><div id="actions" class="row"></div></div>' +
       '<div id="chatLog"></div></div>');
   }
   function cardEl(c, cls) {
@@ -52,6 +52,13 @@ var CG = (function () {
     var h = "";
     for (var i = 0; i < Math.min(n, 13); i++) h += '<div class="card back"></div>';
     return h;
+  }
+
+  // Cards a player has put on the table (Tá lả: discards, eaten cards) as small face-up cards.
+  function shownRow(pv) {
+    if (!(pv.shown && pv.shown.length) && !(pv.eaten && pv.eaten.length)) return "";
+    return '<div class="shown">' + (pv.eaten || []).map(function (c) { return cardEl(c, "mini eaten"); }).join("") +
+      (pv.shown || []).map(function (c) { return cardEl(c, "mini"); }).join("") + "</div>";
   }
 
   // Seats are drawn relative to me: 0 = me (bottom), 1 = right, 2 = top, 3 = left.
@@ -66,11 +73,16 @@ var CG = (function () {
       el.innerHTML = '<div class="pname">' + (pv.kind === "ai" ? "🤖 " : "👤 ") + MP.esc(pv.name) + "</div>" +
         '<div class="pinfo">' + pv.count + " lá" + (pv.tag ? " · " + MP.esc(pv.tag) : "") + "</div>" +
         '<div class="backs">' + backs(Math.min(pv.count, 5)) + "</div>" +
+        shownRow(pv) +
         (pv.extra ? '<div class="pextra">' + pv.extra + "</div>" : "");
     }
     var me = v.players[C.mySeat];
-    $("meInfo").innerHTML = '<span class="' + (v.turn === C.mySeat ? "myturn" : "") + '">' + (v.turn === C.mySeat ? "👉 Đến lượt bạn" : (v.status || "")) + "</span>" +
-      (me && me.tag ? " · " + MP.esc(me.tag) : "") + (me && me.extra ? ' <span class="pextra">' + me.extra + "</span>" : "");
+    $("myShown").innerHTML = me ? shownRow(me) : "";
+    var parts = [];
+    if (v.turn === C.mySeat) parts.push('<span class="myturn">👉 Đến lượt bạn</span>');
+    else if (v.status) parts.push(MP.esc(v.status));
+    if (me && me.tag) parts.push(MP.esc(me.tag));
+    $("meInfo").innerHTML = parts.join(" · ") + (me && me.extra ? ' <span class="pextra">' + me.extra + "</span>" : "");
     // My hand.
     var hand = v.hand || [];
     C.selected = C.selected.filter(function (c) { return hand.indexOf(c) >= 0; });

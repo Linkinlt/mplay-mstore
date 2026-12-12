@@ -219,11 +219,10 @@ var TA = (function () {
   function view(st, seat, seats) {
     var players = seats.map(function (p, x) {
       var extra = "";
-      if (st.eaten[x].length) extra += "Ăn: " + st.eaten[x].map(CG.label).join(" ") + "<br>";
-      if (st.discards[x].length) extra += "Đã đánh: " + st.discards[x].map(CG.label).join(" ");
       if (st.lay && st.lay[x]) extra = (st.lay[x].groups.map(function (g) { return g.map(CG.label).join(" "); }).join(" | ") || "Móm") +
         (st.lay[x].trash.length ? "<br>Rác: " + st.lay[x].trash.map(CG.label).join(" ") : "");
-      return { name: p.name, kind: p.kind === "ai" ? "ai" : "human", count: st.hands[x].length, tag: x === st.dealer ? "Cái" : "", extra: extra };
+      return { name: p.name, kind: p.kind === "ai" ? "ai" : "human", count: st.hands[x].length, tag: x === st.dealer ? "Cái" : "", extra: extra,
+        shown: st.discards[x], eaten: st.eaten[x] };
     });
     var t = turn(st);
     return {
