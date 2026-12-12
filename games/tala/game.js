@@ -36,28 +36,51 @@ var TA = (function () {
     });
     return out;
   }
-  // Best way to lay phỏm (fewest leftover points); fixed groups (eaten) always count.
+  // Best way to lay phỏm (fewest leftover points). Eaten phỏm (fixed) always stay, and leftover
+  // cards may be added onto them (e.g. 10♠ onto an eaten J♠ Q♠ K♠).
   function arrange(hand, fixed) {
     fixed = fixed || [];
     var used = {};
     fixed.forEach(function (g) { g.forEach(function (c) { used[c] = 1; }); });
     var free = hand.filter(function (c) { return !used[c]; });
-    var cands = allPhom(free), best = { groups: [], covered: -1 };
-    function go(i, taken, groups, covered) {
-      if (covered > best.covered || (covered === best.covered && groups.length < best.groups.length)) best = { groups: groups.slice(), covered: covered };
+    var has = {};
+    free.forEach(function (c) { has[c] = 1; });
+    var cands = allPhom(free).map(function (g) { return { fi: -1, cards: g }; });
+    fixed.forEach(function (g, fi) {
+      var sg = sortHand(g);
+      if (r(sg[0]) === r(sg[sg.length - 1])) {
+        free.forEach(function (c) { if (r(c) === r(sg[0])) cands.push({ fi: fi, cards: [c] }); });
+      } else {
+        var su = s(sg[0]), down = [], up = [], k;
+        for (k = r(sg[0]) - 1; k >= 1 && has[((k - 1) << 2) | su]; k--) down.push(((k - 1) << 2) | su);
+        for (k = r(sg[sg.length - 1]) + 1; k <= 13 && has[((k - 1) << 2) | su]; k++) up.push(((k - 1) << 2) | su);
+        for (var i = 0; i <= down.length; i++) for (var j = 0; j <= up.length; j++) {
+          if (i + j > 0) cands.push({ fi: fi, cards: down.slice(0, i).concat(up.slice(0, j)) });
+        }
+      }
+    });
+    var best = { picks: [], covered: -1 };
+    function go(i, taken, extended, picks, covered) {
+      if (covered > best.covered || (covered === best.covered && picks.length < best.picks.length)) best = { picks: picks.slice(), covered: covered };
       for (var k = i; k < cands.length; k++) {
-        var g = cands[k], ok = true;
-        for (var x = 0; x < g.length; x++) if (taken[g[x]]) { ok = false; break; }
+        var cd = cands[k], g = cd.cards, ok = cd.fi < 0 || !extended[cd.fi];
+        for (var x = 0; ok && x < g.length; x++) if (taken[g[x]]) ok = false;
         if (!ok) continue;
         g.forEach(function (c) { taken[c] = 1; });
-        groups.push(g);
-        go(k + 1, taken, groups, covered + g.reduce(function (a, c) { return a + pts(c); }, 0));
-        groups.pop();
+        if (cd.fi >= 0) extended[cd.fi] = 1;
+        picks.push(cd);
+        go(k + 1, taken, extended, picks, covered + g.reduce(function (a, c) { return a + pts(c); }, 0));
+        picks.pop();
+        if (cd.fi >= 0) extended[cd.fi] = 0;
         g.forEach(function (c) { delete taken[c]; });
       }
     }
-    go(0, {}, [], 0);
-    var groups = fixed.map(function (g) { return g.slice(); }).concat(best.groups);
+    go(0, {}, {}, [], 0);
+    var groups = fixed.map(function (g) { return g.slice(); });
+    best.picks.forEach(function (cd) {
+      if (cd.fi >= 0) groups[cd.fi] = sortHand(groups[cd.fi].concat(cd.cards));
+      else groups.push(cd.cards);
+    });
     var inG = {};
     groups.forEach(function (g) { g.forEach(function (c) { inG[c] = 1; }); });
     var trash = hand.filter(function (c) { return !inG[c]; });
@@ -81,11 +104,15 @@ var TA = (function () {
   // ---------------------------------------------------------------- game
   function newHand(seats, lastWinner) {
     var d = CG.deck(), dealer = lastWinner === undefined || lastWinner === null ? 0 : lastWinner;
-    var st = { hands: [], locked: [[], [], [], []], fixed: [[], [], [], []], discards: [[], [], [], []], eaten: [[], [], [], []],
-      deck: [], dealer: dealer, turn: dealer, phase: "discard", lastDiscard: -1, lastBy: -1, moveNo: 0, done: false, pay: [0, 0, 0, 0], log: "" };
+    var N = seats.length;
+    if (dealer >= N) dealer = 0;
+    function arr(v) { var a = []; for (var i = 0; i < N; i++) a.push(typeof v === "function" ? v() : v); return a; }
+    var st = { n: N, hands: [], locked: arr(function () { return []; }), fixed: arr(function () { return []; }), discards: arr(function () { return []; }),
+      eaten: arr(function () { return []; }), deck: [], dealer: dealer, turn: dealer, phase: "discard", lastDiscard: -1, lastBy: -1, moveNo: 0, done: false,
+      pay: arr(0), log: "" };
     var p = 0;
-    for (var k = 0; k < 4; k++) {
-      var seat = (dealer + k) % 4, n = k === 0 ? 10 : 9;
+    for (var k = 0; k < N; k++) {
+      var seat = (dealer + k) % N, n = k === 0 ? 10 : 9;
       st.hands[seat] = sortHand(d.slice(p, p + n));
       p += n;
     }
@@ -95,7 +122,7 @@ var TA = (function () {
     return st;
   }
   function finished(st) { return st.discards.every(function (x) { return x.length >= 4; }); }
-  function prev(seat) { return (seat + 3) % 4; }
+  function prev(seat, st) { return (seat + st.n - 1) % st.n; }
   function act(st, seat, a, seats) {
     if (st.done || st.u || st.showdown) return { ok: false, err: "Ván đã xong" };
     if (seat !== st.turn) return { ok: false, err: "Chưa tới lượt" };
@@ -103,7 +130,7 @@ var TA = (function () {
     if (st.phase === "take") {
       if (a.t === "eat") {
         var c = st.lastDiscard;
-        if (c < 0 || st.lastBy !== prev(seat)) return { ok: false, err: "Không có lá để ăn" };
+        if (c < 0 || st.lastBy !== prev(seat, st)) return { ok: false, err: "Không có lá để ăn" };
         var g = eatGroup(hand, st.locked[seat], c);
         if (!g) return { ok: false, err: "Lá này không ghép được phỏm" };
         var from = st.lastBy;
@@ -149,8 +176,8 @@ var TA = (function () {
     st.drawn = -1;
     if (finished(st)) { st.showdown = true; return { ok: true, sound: "play" }; }
     // Next player who still has discards to make.
-    var n = (seat + 1) % 4;
-    for (var k = 0; k < 4 && st.discards[n].length >= 4; k++) n = (n + 1) % 4;
+    var n = (seat + 1) % st.n;
+    for (var k = 0; k < st.n && st.discards[n].length >= 4; k++) n = (n + 1) % st.n;
     st.turn = n;
     st.phase = "take";
     return { ok: true, sound: "play" };
@@ -160,7 +187,7 @@ var TA = (function () {
   // Lay down, send (gửi) leftovers onto others' phỏm, count points.
   function showdown(st) {
     var lay = [], order = [];
-    for (var k = 0; k < 4; k++) order.push((st.dealer + 1 + k) % 4);
+    for (var k = 0; k < st.n; k++) order.push((st.dealer + 1 + k) % st.n);
     order.forEach(function (seat) { lay[seat] = arrange(st.hands[seat], st.fixed[seat]); });
     // Gửi: each player tries to add leftovers to phỏm already on the table.
     order.forEach(function (seat, idx) {
@@ -194,7 +221,7 @@ var TA = (function () {
     var units = st.pay.slice(), s0;
     if (st.u) {
       var w = st.u.seat;
-      for (s0 = 0; s0 < 4; s0++) if (s0 !== w) { units[s0] -= 5; units[w] += 5; }
+      for (s0 = 0; s0 < st.n; s0++) if (s0 !== w) { units[s0] -= 5; units[w] += 5; }
       st.lay = [];
       st.lay[w] = st.u.a;
       return { winner: w, units: units, title: "🎉 " + seats[w].name + " Ù!", text: "Tất cả bài trên tay đều thành phỏm." };
@@ -202,13 +229,15 @@ var TA = (function () {
     if (!st.showdown) return null;
     var lay = showdown(st);
     st.lay = lay;
-    var ranking = [0, 1, 2, 3].sort(function (a, b) {
+    var ranking = [];
+    for (s0 = 0; s0 < st.n; s0++) ranking.push(s0);
+    ranking.sort(function (a, b) {
       var ma = lay[a].groups.length ? 0 : 1, mb = lay[b].groups.length ? 0 : 1;
-      return ma - mb || lay[a].points - lay[b].points || ((a - st.dealer + 4) % 4) - ((b - st.dealer + 4) % 4);
+      return ma - mb || lay[a].points - lay[b].points || ((a - st.dealer + st.n) % st.n) - ((b - st.dealer + st.n) % st.n);
     });
-    var first = ranking[0], lines = [], places = ["Nhất", "Nhì", "Ba", "Bét"];
+    var first = ranking[0], lines = [], places = st.n === 2 ? ["Nhất", "Bét"] : st.n === 3 ? ["Nhất", "Nhì", "Bét"] : ["Nhất", "Nhì", "Ba", "Bét"];
     ranking.forEach(function (seat, i) {
-      var mom = !lay[seat].groups.length, pay = mom ? 4 : i;
+      var mom = !lay[seat].groups.length, pay = mom ? 4 : (i === st.n - 1 ? 3 : i);
       if (i > 0) { units[seat] -= pay; units[first] += pay; }
       lines.push((mom ? "Móm" : places[i]) + ": " + seats[seat].name + " · " + lay[seat].points + " điểm" + (lay[seat].sent ? " · gửi " + lay[seat].sent + " lá" : ""));
     });
@@ -227,7 +256,7 @@ var TA = (function () {
     var t = turn(st);
     return {
       players: players, hand: st.hands[seat], locked: st.locked[seat], turn: t,
-      phase: st.phase, canEat: t === seat && st.phase === "take" && st.lastBy === prev(seat) && st.lastDiscard >= 0 && !!eatGroup(st.hands[seat], st.locked[seat], st.lastDiscard),
+      phase: st.phase, canEat: t === seat && st.phase === "take" && st.lastBy === prev(seat, st) && st.lastDiscard >= 0 && !!eatGroup(st.hands[seat], st.locked[seat], st.lastDiscard),
       lastDiscard: st.lastDiscard, lastBy: st.lastBy >= 0 ? seats[st.lastBy].name : "", deck: st.deck.length,
       drawn: t === seat ? st.drawn : -1, myDiscards: st.discards[seat].length,
       status: st.phase === "take" ? "" : "",
@@ -247,7 +276,7 @@ var TA = (function () {
   function ai(st, seat) {
     var hand = st.hands[seat];
     if (st.phase === "take") {
-      if (st.lastBy === prev(seat) && st.lastDiscard >= 0 && eatGroup(hand, st.locked[seat], st.lastDiscard)) return { t: "eat" };
+      if (st.lastBy === prev(seat, st) && st.lastDiscard >= 0 && eatGroup(hand, st.locked[seat], st.lastDiscard)) return { t: "eat" };
       return { t: "draw" };
     }
     var a = arrange(hand, st.fixed[seat]), inG = {};
@@ -256,7 +285,7 @@ var TA = (function () {
     var pool = cands.filter(function (c) { return !inG[c]; });
     if (!pool.length) pool = cands;
     // Don't feed the next player: avoid cards matching what they ate or kept.
-    var next = (seat + 1) % 4;
+    var next = (seat + 1) % (st.n || 4);
     var best = pool[0], bestScore = -1e9;
     pool.forEach(function (c) {
       var sc = pts(c) - potential(hand, c) * 4 - (inG[c] ? 50 : 0);

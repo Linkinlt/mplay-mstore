@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sâm lốc · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  body { background: radial-gradient(circle at 50% 40%, #1f4f7a 0%, #0f2c4a 55%, #0a1a2e 100%); }
+</style>
+</head>
+<body>
+<script src="../common/mplay.js"></script>
+<script src="../common/cards.js"></script>
+<script src="../tienlen/game.js"></script>
+<script>
+(function () {
+  "use strict";
+  var G = SAM;
+  CG.start({
+    key: "sam",
+    name: "Sâm lốc",
+    titleHtml: "Sâm <span>Lốc</span>",
+    subtitle: "Sâm lốc, 2 đến 4 người, mỗi người 10 lá. Thiếu người thì máy chơi cùng.<br>Đầu ván ai bài mạnh có thể Báo Sâm.",
+    betUnit: "lá",
+    aiDelay: 950,
+    rules:
+      "• Mỗi người 10 lá. Ai hết bài trước thì thắng.\n" +
+      "• Thứ tự: 3 < 4 < … < K < A < 2 (heo). Không tính chất: cùng số thì không chặn được nhau.\n" +
+      "• Đánh: rác, đôi, sám cô, tứ quý, sảnh từ 3 lá (A-2-3, 2-3-4 và Q-K-A được, không nối K-A-2).\n" +
+      "• Phải đánh cùng kiểu, cùng số lá và lớn hơn. Tứ quý chặt được heo.\n" +
+      "• Báo Sâm: đầu ván, ai tự tin đánh hết bài mà không ai chặn được thì báo.\n" +
+      "  Thành công: mỗi người trả 20 phần. Bị chặn: người báo đền 20 phần cho mỗi người.\n" +
+      "• Tính tiền: mỗi lá còn lại = 1 phần. Cóng (chưa đánh lá nào) = 20. Thối heo 5 phần/con.\n" +
+      "  Bị chặt heo trả 10 phần cho người chặt.\n" +
+      "• Tới trắng (thắng luôn, mỗi người trả 20): tứ quý heo, sảnh rồng 10 lá, 5 đôi, 3 sám cô, đồng màu.",
+    newHand: G.newHand,
+    act: G.act,
+    turn: G.turn,
+    result: G.result,
+    view: G.view,
+    ai: G.ai,
+    renderTable: function (v, cardsEl, noteEl, cardEl) {
+      if (v.table) {
+        cardsEl.innerHTML = v.table.cards.map(function (c) { return cardEl(c, ""); }).join("");
+        noteEl.textContent = v.table.by + " · " + v.table.name + (v.sam ? " · " + v.sam + " đang báo Sâm" : "");
+      } else {
+        cardsEl.innerHTML = "";
+        noteEl.textContent = v.phase === "bao" ? "Ai muốn báo Sâm không?" : v.firstCard >= 0 ? "Ván đầu: phải đánh có lá " + CG.label(v.firstCard) :
+          v.sam ? v.sam + " đang báo Sâm" : "Vòng mới · đánh tự do";
+      }
+    },
+    buttons: function (v, sel) {
+      if (v.phase === "bao") {
+        return [
+          { label: "📢 Báo Sâm", make: function () { return { t: "bao", yes: true }; } },
+          { label: "Không báo", make: function () { return { t: "bao", yes: false }; } },
+        ];
+      }
+      var k = sel.length ? G.classify(sel) : null;
+      var can = !!k && G.beats(k, v.table ? v.table.kind : null);
+      return [
+        { label: "🃏 Đánh" + (k ? " " + G.typeName(k) : ""), off: !can, why: !sel.length ? "Chọn lá bài trước đã" : !k ? "Bộ bài không hợp lệ" : "Không lớn hơn bài trên bàn",
+          make: function (s) { return { t: "play", cards: s.slice() }; } },
+        { label: "⏭ Bỏ lượt", off: !v.table, why: "Đang được đánh tự do", make: function () { return { t: "pass" }; } },
+        { label: "💡 Gợi ý", local: function (C) {
+          var h = G.hint(v.hand, v.table, v.firstCard);
+          if (!h.length) MP.toast("Không có bài lớn hơn · nên bỏ lượt");
+          C.selected = h;
+        } },
+      ];
+    },
+  });
+})();
+</script>
+</body>
+</html>

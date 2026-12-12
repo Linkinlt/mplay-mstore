@@ -385,8 +385,10 @@ var MP = (function () {
     if (home && MP.current !== home.id) { MP.show(home.id); return true; }
     return false;
   };
+  MP.usingKeys = false;
   function onKey(e) {
     var k = e.key, code = e.keyCode;
+    MP.usingKeys = true;
     if (chatBoxOpen()) {
       var isBack = k === "Escape" || k === "GoBack" || code === 4 || (k === "Backspace" && !$("mpChatInput").value);
       if (isBack) { e.preventDefault(); closeChatBox(); return; }
@@ -428,6 +430,12 @@ var MP = (function () {
     $("mpChatCancel").onclick = closeChatBox;
     ["keydown", "pointerdown", "click", "touchstart"].forEach(function (ev) { document.addEventListener(ev, snd.unlock, true); });
     document.addEventListener("keydown", onKey);
+    // Touch: no blue focus box jumping around (it is only for the remote).
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      MP.usingKeys = false;
+      if (focused && MP.current === "game") setFocus(null);
+    }, true);
     window.addEventListener("resize", MP.scaleUi);
     // Buttons with data-act call opts.actions[act].
     document.addEventListener("click", function (e) {

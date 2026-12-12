@@ -27,11 +27,13 @@ var CG = (function () {
 
   // ------------------------------------------------------------------ page
   function build() {
+    document.body.className += " cardgame";
     document.body.insertAdjacentHTML("afterbegin",
       '<div class="screen menu" id="home"><h1>' + G.titleHtml + '</h1>' +
       '<p class="sub">' + G.subtitle + '</p>' +
-      '<div class="btn" data-act="solo">🤖 Chơi với 3 máy</div>' +
-      '<div class="btn" data-act="online">🌐 Chơi online (tối đa 4 người)</div>' +
+      '<div class="btn" data-act="solo">🤖 Chơi với máy</div>' +
+      '<div class="btn" data-act="players">👥 Số người: <b id="playersMode"></b></div>' +
+      '<div class="btn" data-act="online">🌐 Chơi online</div>' +
       '<div class="btn" data-act="bet">💰 Mức cược: <b id="betMode"></b></div>' +
       '<div class="btn" data-act="rules">📖 Luật chơi</div>' +
       '<div class="btn" data-act="sound">🔊 Âm thanh</div></div>' +
@@ -61,15 +63,18 @@ var CG = (function () {
       (pv.shown || []).map(function (c) { return cardEl(c, "mini"); }).join("") + "</div>";
   }
 
-  // Seats are drawn relative to me: 0 = me (bottom), 1 = right, 2 = top, 3 = left.
+  // Seats are drawn relative to me (bottom): 2 players -> top; 3 -> right, left; 4 -> right, top, left.
+  var POS = { 2: [0, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
   function render() {
     var v = C.view;
     if (!v) return;
-    var n = 4;
+    var n = v.players.length, pos = POS[n] || POS[4];
+    for (var e = 1; e < 4; e++) { $("seat" + e).innerHTML = ""; $("seat" + e).className = "seat"; $("seat" + e).style.display = "none"; }
     for (var k = 1; k < n; k++) {
-      var seat = (C.mySeat + k) % n, el = $("seat" + k), pv = v.players[seat];
-      if (!pv) { el.innerHTML = ""; continue; }
-      el.className = "seat pos" + k + (v.turn === seat ? " turn" : "") + (pv.out ? " out" : "");
+      var seat = (C.mySeat + k) % n, el = $("seat" + pos[k]), pv = v.players[seat];
+      if (!pv) continue;
+      el.style.display = "";
+      el.className = "seat pos" + pos[k] + (v.turn === seat ? " turn" : "") + (pv.out ? " out" : "");
       el.innerHTML = '<div class="pname">' + (pv.kind === "ai" ? "🤖 " : "👤 ") + MP.esc(pv.name) + "</div>" +
         '<div class="pinfo">' + pv.count + " lá" + (pv.tag ? " · " + MP.esc(pv.tag) : "") + "</div>" +
         '<div class="backs">' + backs(Math.min(pv.count, 5)) + "</div>" +
@@ -87,6 +92,8 @@ var CG = (function () {
     var hand = v.hand || [];
     C.selected = C.selected.filter(function (c) { return hand.indexOf(c) >= 0; });
     var focusedC = MP.focused() && MP.focused().getAttribute ? MP.focused().getAttribute("data-c") : null;
+    var oldCards = Array.prototype.map.call(document.querySelectorAll("#hand .card"), function (x) { return x.getAttribute("data-c"); });
+    var focusedIdx = focusedC !== null ? oldCards.indexOf(focusedC) : -1;
     $("hand").innerHTML = hand.map(function (c) {
       var cls = "btn" + (C.selected.indexOf(c) >= 0 ? " sel" : "") + (v.locked && v.locked.indexOf(c) >= 0 ? " locked" : "");
       return cardEl(c, cls);
@@ -101,11 +108,13 @@ var CG = (function () {
     layoutHand();
     // Keep the focus where it was (same card), or on the first button when it is my turn.
     if (!MP.dialogOpen() && MP.current === "game") {
+      if (!MP.usingKeys) { MP.setFocus(null); return; }
       var again = focusedC !== null ? document.querySelector('#hand .card[data-c="' + focusedC + '"]') : null;
       if (again) MP.setFocus(again);
       else if (!MP.focused() || !document.body.contains(MP.focused())) {
-        var first = document.querySelector("#hand .card") || document.querySelector("#actions .btn");
-        MP.setFocus(first);
+        var cardsNow = document.querySelectorAll("#hand .card");
+        var near = focusedIdx >= 0 && cardsNow.length ? cardsNow[Math.min(focusedIdx, cardsNow.length - 1)] : null;
+        MP.setFocus(near || document.querySelector("#actions .btn") || cardsNow[0] || null);
       }
     }
   }
@@ -121,7 +130,7 @@ var CG = (function () {
   // ------------------------------------------------------------------ host: running the game
   function publish() {
     // Each remote human gets their own view; this device draws its own.
-    for (var s = 0; s < 4; s++) {
+    for (var s = 0; s < C.seats.length; s++) {
       var seat = C.seats[s];
       if (seat.kind === "remote") MP.net.send({ op: "view", to: seat.slot, seat: s, v: G.view(C.st, s, C.seats) });
     }
@@ -225,9 +234,10 @@ var CG = (function () {
   function seatsForSolo() {
     var coins = MP.coins.get();
     C.seats = [{ name: MP.name, kind: "me", coins: coins }];
-    for (var i = 1; i < 4; i++) C.seats.push({ name: AI_NAMES[i], kind: "ai", coins: 20000 });
+    for (var i = 1; i < C.nPlayers; i++) C.seats.push({ name: AI_NAMES[i], kind: "ai", coins: 20000 });
     C.mySeat = 0;
   }
+  function hasAiSeat() { for (var s = 1; s < C.seats.length; s++) if (C.seats[s].kind === "ai") return true; return false; }
   function setupNet() {
     var net = MP.net;
     net.on("created", function (d) {
@@ -237,6 +247,7 @@ var CG = (function () {
       MP.dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi; đồng ý thì người đó thay một máy từ ván sau.", [["▶ Chơi", null]]);
     });
     net.on("knock", function (d) {
+      if (!hasAiSeat()) { net.send({ op: "knock_reply", accept: false }); MP.toast("Bàn đã đủ " + C.seats.length + " người · " + (d.name || "Người chơi") + " không vào được"); return; }
       MP.play("knock");
       MP.dialog("Có người muốn vào phòng", (d.name || "Người chơi") + " muốn vào chơi.\nĐồng ý thì ván này kết thúc, chia ván mới có cả người đó.", [
         ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
@@ -247,7 +258,7 @@ var CG = (function () {
     net.on("joined", function (d) {
       if (!net.host) { MP.toast("👋 " + d.name + " vào phòng"); return; }
       // Put the new player in a computer's seat and deal again.
-      for (var s = 1; s < 4; s++) {
+      for (var s = 1; s < C.seats.length; s++) {
         if (C.seats[s].kind === "ai") { C.seats[s] = { name: d.name, kind: "remote", slot: d.slot, coins: 0 }; break; }
       }
       MP.toast("👋 " + d.name + " vào phòng · chia ván mới");
@@ -269,7 +280,7 @@ var CG = (function () {
     });
     net.on("act", function (d) {
       if (!net.host) return;
-      for (var s = 0; s < 4; s++) if (C.seats[s].kind === "remote" && C.seats[s].slot === d.from) { hostAct(s, d.a); return; }
+      for (var s = 0; s < C.seats.length; s++) if (C.seats[s].kind === "remote" && C.seats[s].slot === d.from) { hostAct(s, d.a); return; }
     });
     net.on("err", function (d) { MP.toast(d.msg || "Không đánh được"); MP.play("pass"); });
     net.on("snd", function (d) { MP.play(d.s); });
@@ -284,7 +295,7 @@ var CG = (function () {
         return;
       }
       if (!net.host) { MP.toast((d.name || "Một người") + " đã rời phòng"); return; }
-      for (var s = 1; s < 4; s++) {
+      for (var s = 1; s < C.seats.length; s++) {
         if (C.seats[s].kind === "remote" && C.seats[s].slot === d.slot) {
           C.seats[s] = { name: AI_NAMES[s], kind: "ai", coins: 20000 };
           MP.toast((d.name || "Người chơi") + " đã rời phòng · máy chơi thay");
@@ -312,7 +323,10 @@ var CG = (function () {
     MP.dialog("Tạm dừng", C.online && MP.net.room ? "Phòng " + MP.net.room : "", items);
   }
   var BETS = [100, 500, 1000, 5000];
-  function betLabel() { $("betMode").textContent = MP.fmt(C.bet) + " xu / " + G.betUnit; }
+  function betLabel() {
+    $("betMode").textContent = MP.fmt(C.bet) + " xu / " + G.betUnit;
+    $("playersMode").textContent = C.nPlayers + " người" + (C.nPlayers > 2 ? " (bạn + " + (C.nPlayers - 1) + " máy)" : " (bạn + 1 máy)");
+  }
 
   // ------------------------------------------------------------------ start
   return {
@@ -320,6 +334,8 @@ var CG = (function () {
     start: function (game) {
       G = game;
       C.bet = +MP.store.get(G.key + "_bet", 100) || 100;
+      C.nPlayers = +MP.store.get(G.key + "_players", 4) || 4;
+      if (C.nPlayers < 2 || C.nPlayers > 4) C.nPlayers = 4;
       build();
       MP.chatLogId = "chatLog";
       setupNet();
@@ -334,6 +350,7 @@ var CG = (function () {
           create: function () { MP.net.send({ op: "create", name: MP.name }); },
           refresh: function () { MP.net.send({ op: "list" }); },
           home: function () { MP.show("home"); },
+          players: function () { C.nPlayers = C.nPlayers === 4 ? 3 : C.nPlayers === 3 ? 2 : 4; MP.store.set(G.key + "_players", C.nPlayers); betLabel(); },
           bet: function () { C.bet = BETS[(BETS.indexOf(C.bet) + 1) % BETS.length]; MP.store.set(G.key + "_bet", C.bet); betLabel(); },
           rules: function () { MP.dialog("📖 Luật " + G.name, G.rules, [["OK", null]]); },
           sound: function () { MP.soundDialog(); },
