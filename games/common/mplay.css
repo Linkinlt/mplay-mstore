@@ -128,3 +128,31 @@ body.cardgame #mpToast { top: 24%; }
 .card.back.chan { background-color: #8a1f1f; background-image: -webkit-repeating-linear-gradient(45deg, #8a1f1f, #8a1f1f 5px, #6d1515 5px, #6d1515 10px);
   background-image: repeating-linear-gradient(45deg, #8a1f1f, #8a1f1f 5px, #6d1515 5px, #6d1515 10px); }
 body.cardgame #table { top: 36%; }
+/* Phones held sideways (short screens): smaller cards, compact seats, nothing overlapping */
+@media (max-height: 520px) {
+  .card { width: 40px; height: 58px; padding: 2px 3px; border-radius: 5px; }
+  .card b, .card i { font-size: 15px; }
+  .card.btn { padding: 2px 3px; }
+  .card.sel { -webkit-transform: translateY(-12px); transform: translateY(-12px); }
+  .card.btn.focus { -webkit-transform: translateY(-5px); transform: translateY(-5px); }
+  .card.btn.sel.focus { -webkit-transform: translateY(-15px); transform: translateY(-15px); }
+  .card.mini { width: 20px; height: 28px; padding: 0 1px; }
+  .card.mini b, .card.mini i { font-size: 9px; }
+  .card.chan { width: 28px; height: 70px; } .card.chan b { font-size: 11px; } .card.chan i { font-size: 10px; margin-top: 18px; }
+  .card.chan.mini { width: 18px; height: 40px; } .card.chan.mini b, .card.chan.mini i { font-size: 7px; } .card.chan.mini i { margin-top: 4px; }
+  .seat { padding: 3px 8px; min-width: 90px; border-radius: 8px; }
+  .seat .pname { font-size: 13px; } .seat .pinfo { font-size: 11px; }
+  .seat .backs { display: none; }
+  .seat .shown { margin-top: 2px; }
+  .seat.pos2 { top: 4px; }
+  .seat.pos1, .seat.pos3 { top: 22%; }
+  body.cardgame #table { top: 37%; }
+  #tableNote { font-size: 12px; margin-top: 3px; }
+  #me { padding: 2px 8px 4px; }
+  #meInfo { font-size: 12px; margin-bottom: 12px; min-height: 0; }
+  #myShown .shown { margin: 0 0 2px; }
+  #actions { margin-top: 3px; }
+  #actions .btn.small { padding: 5px 10px; font-size: 13px; }
+  .coins { padding: 2px 8px; font-size: 13px; top: 4px; right: 8px; }
+  body.cardgame #mpToast { top: 16%; font-size: 13px; padding: 4px 10px; }
+}
