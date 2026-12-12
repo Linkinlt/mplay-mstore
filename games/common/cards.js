@@ -165,7 +165,7 @@ var CG = (function () {
     var who = C.seats[t];
     if (who.kind === "ai") {
       C.aiTimer = setTimeout(function () { hostAct(t, G.ai(C.st, t)); }, G.aiDelay || 900);
-    } else if (who.kind === "remote" || (C.online && who.kind === "me")) {
+    } else if (who.kind === "remote" || (who.kind === "me" && hasRemote())) {
       C.turnDeadline = Date.now() + 30000;
       var stamp = C.st.moveNo;
       C.aiTimer = setTimeout(function () {
@@ -237,11 +237,13 @@ var CG = (function () {
     for (var i = 1; i < C.nPlayers; i++) C.seats.push({ name: AI_NAMES[i], kind: "ai", coins: 20000 });
     C.mySeat = 0;
   }
+  function hasRemote() { for (var s = 0; s < C.seats.length; s++) if (C.seats[s].kind === "remote") return true; return false; }
   function hasAiSeat() { for (var s = 1; s < C.seats.length; s++) if (C.seats[s].kind === "ai") return true; return false; }
   function setupNet() {
     var net = MP.net;
     net.on("created", function (d) {
       C.online = true;
+      if (net.quietCreate) { net.quietCreate = false; return; } // room opened while playing the computer
       seatsForSolo();
       newHand();
       MP.dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi; đồng ý thì người đó thay một máy từ ván sau.", [["▶ Chơi", null]]);
@@ -345,7 +347,7 @@ var CG = (function () {
         game: G.key,
         zoom: ["#me", ".seat", "#table"],
         actions: {
-          solo: function () { C.online = false; seatsForSolo(); newHand(); },
+          solo: function () { C.online = false; seatsForSolo(); newHand(); MP.net.autoHost(); },
           online: function () { MP.show("online"); MP.roomList("rooms", "onlineInfo"); },
           create: function () { MP.net.send({ op: "create", name: MP.name }); },
           refresh: function () { MP.net.send({ op: "list" }); },

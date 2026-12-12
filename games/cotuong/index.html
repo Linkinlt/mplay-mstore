@@ -718,6 +718,7 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       if (d.op === "rooms") renderRooms(d.rooms || []);
       else if (d.op === "created") {
         net.room = d.room; net.host = true;
+        if (net.quiet) { net.quiet = false; updatePanel(); return; } // room opened while playing the computer
         closeDialog();
         net.soloGame();
         dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy (mức " + XQ.LEVELS[soloLevel].name + ") trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi.\nĐổi mức máy: bấm Back → Đổi mức máy.", [["▶ Chơi", null], ["🎚 Đổi mức máy", pickLevel]]);
@@ -845,7 +846,12 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
     if (!b) return;
     setFocus(b);
     var act = b.getAttribute("data-act"), level = b.getAttribute("data-level");
-    if (level !== null) { soloLevel = +level; localStorage.setItem("xq_level", level); newGame("ai", { level: +level }); return; }
+    if (level !== null) {
+      soloLevel = +level; localStorage.setItem("xq_level", level); newGame("ai", { level: +level });
+      // Like the NES games: playing the computer also opens a room others can ask to join.
+      if (!net.room) { net.quiet = true; net.connect(); net.send({ op: "create", name: playerName }); }
+      return;
+    }
     switch (act) {
       case "ai": show("levels"); break;
       case "local": newGame("local"); break;
@@ -978,6 +984,10 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
   // Opened from "Tạo phòng" in the Mplay lobby: go straight to a new online room.
   if (params.get("online") === "create") {
     show("online"); net.connect(); net.send({ op: "create", name: playerName });
+  }
+  // Opened from a room in the Mplay / mkodi room list: ask that room's host right away.
+  if (params.get("join")) {
+    show("online"); net.connect(); net.send({ op: "join", room: params.get("join"), name: playerName });
   }
 })();
 </script>

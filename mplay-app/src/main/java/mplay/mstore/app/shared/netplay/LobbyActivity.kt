@@ -366,7 +366,9 @@ class LobbyActivity : AppCompatActivity() {
             row.addView(coverView(covers[room.game], title, 64f), LinearLayout.LayoutParams(dp(64f), dp(64f)))
             row.addView(
                 TextView(this).apply {
-                    text = "$title  ·  ${room.system.uppercase()}\n$state$lock  ·  Phòng ${room.room}$host"
+                    text =
+                        if (room.isWeb) "$title  ·  ${room.count}/${room.max} người\n$state  ·  Phòng ${room.room}$host"
+                        else "$title  ·  ${room.system.uppercase()}\n$state$lock  ·  Phòng ${room.room}$host"
                     setTextColor(Color.WHITE)
                     textSize = 16f
                     setPadding(dp(12f), 0, 0, 0)
@@ -875,6 +877,10 @@ class LobbyActivity : AppCompatActivity() {
     }
 
     private fun joinRoom(room: NetplaySession.RoomInfo) {
+        if (room.isWeb) {
+            if (room.playing) Toast.makeText(this, "Phòng này đã đủ người", Toast.LENGTH_SHORT).show() else room.openWeb(this)
+            return
+        }
         if (room.playing) {
             Toast.makeText(this, "Phòng này đang chơi, đã đủ 2 người", Toast.LENGTH_SHORT).show()
             return

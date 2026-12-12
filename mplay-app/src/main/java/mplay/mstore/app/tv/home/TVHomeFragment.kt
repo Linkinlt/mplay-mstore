@@ -1100,7 +1100,7 @@ class TVHomeFragment : Fragment() {
                     when (val room = getItem(it)) {
                         MORE_ROOMS -> LobbyActivity.launch(requireContext())
                         EMPTY_ROOM -> LobbyActivity.launchCreate(requireContext())
-                        else -> LobbyActivity.launchJoin(requireContext(), room.room)
+                        else -> if (room.isWeb) room.openWeb(requireContext()) else LobbyActivity.launchJoin(requireContext(), room.room)
                     }
                 }
             }
@@ -1128,7 +1128,9 @@ class TVHomeFragment : Fragment() {
             val lock = if (room.locked) "🔒 " else ""
             holder.title.text = lock + room.gameName.ifBlank { room.game }
             val host = room.host.ifBlank { "?" }
-            holder.detail.text = "${room.system.uppercase()} · Phòng ${room.room}\nChủ phòng: $host"
+            holder.detail.text =
+                if (room.isWeb) "🎮 ${room.count}/${room.max} người · Phòng ${room.room}\nChủ phòng: $host"
+                else "${room.system.uppercase()} · Phòng ${room.room}\nChủ phòng: $host"
         }
     }
 

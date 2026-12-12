@@ -270,7 +270,22 @@ async def handle(reader, writer):
                 }
                 for r in sorted(rooms.values(), key=lambda r: r.created, reverse=True)
                 if 1 in r.players
-            ]})
+            ] + ([
+                # Rooms of the web games (Cờ tướng, Tá lả…) for apps that can open them.
+                {
+                    "room": c,
+                    "game": r["game"],
+                    "game_name": WEB_GAME_NAMES.get(r["game"], r["game"]),
+                    "system": "web",
+                    "host": r["names"].get(1, ""),
+                    "locked": False,
+                    "status": "playing" if len(r["players"]) >= r["max"] else "waiting",
+                    "path": f"/games/{r['game']}/",
+                    "count": len(r["players"]),
+                    "max": r["max"],
+                }
+                for c, r in sorted(xq_rooms.items(), key=lambda kv: -kv[1]["created"])
+            ] if hello.get("web") else [])})
             await writer.drain()
             return
         elif op == "join":
@@ -408,6 +423,7 @@ WS_MAX = 64 * 1024
 xq_rooms = {}  # code -> {"game", "max", "players": {slot: writer}, "names": {slot: str}, "conns": {slot: conn}}
 # Players per room for each web game (card games seat 4; the host's device plays the empty seats).
 ROOM_SIZE = {"tienlen": 4, "tala": 4, "sam": 4}
+WEB_GAME_NAMES = {"cotuong": "Cờ tướng", "covua": "Cờ vua", "caro": "Cờ caro", "tienlen": "Tiến lên", "tala": "Tá lả", "sam": "Sâm lốc"}
 # Messages the server handles itself; every other message is passed on between the players.
 SERVER_OPS = {"list", "create", "join", "knock_reply", "leave", "kick"}
 

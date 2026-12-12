@@ -179,7 +179,8 @@ object NetplaySession : FrameController {
             s.connect(InetSocketAddress(host, port), 6000)
             s.soTimeout = 6000
             val output = DataOutputStream(s.getOutputStream())
-            val payload = JSONObject().put("op", "list").toString().toByteArray()
+            // "web": also list the rooms of Mplay's web games (Cờ tướng, Tá lả…).
+            val payload = JSONObject().put("op", "list").put("web", true).toString().toByteArray()
             output.writeInt(payload.size)
             output.write(payload)
             output.flush()
@@ -195,6 +196,9 @@ object NetplaySession : FrameController {
                     host = o.optString("host"),
                     locked = o.optBoolean("locked"),
                     playing = o.optString("status") == "playing",
+                    path = o.optString("path"),
+                    count = o.optInt("count", 1),
+                    max = o.optInt("max", 2),
                 )
             }
         }
@@ -208,7 +212,18 @@ object NetplaySession : FrameController {
         val host: String,
         val locked: Boolean,
         val playing: Boolean,
-    )
+        /** Web game room: page on the Mplay server ("" = emulator room). */
+        val path: String = "",
+        val count: Int = 1,
+        val max: Int = 2,
+    ) {
+        val isWeb: Boolean get() = path.isNotEmpty()
+
+        /** Opens the web game and asks the room's host to let this player in. */
+        fun openWeb(context: android.content.Context) {
+            mplay.mstore.app.shared.minigame.MiniGameActivity.launch(context, path + "?join=" + room)
+        }
+    }
 
     /** Room opened by itself (every game is a room): no message if the server can't be reached. */
     @Volatile private var quietRoom = false

@@ -317,10 +317,23 @@ var MP = (function () {
       else { net.queue.push(m); net.connect(); }
     },
     leave: function () { if (net.room) net.send({ op: "leave" }); net.room = ""; net.host = false; net.slot = 0; },
+    // Playing the computer also opens a room quietly, so others can ask to join (like the NES games).
+    quietCreate: false,
+    autoHost: function () {
+      if (net.room) return;
+      net.quietCreate = true;
+      net.send({ op: "create", name: name });
+    },
   };
   MP.net = net;
 
   // A list of open rooms as buttons (inside the element with id listId).
+  function joinHandlers() {
+    net.on("waiting", function (d) {
+      MP.dialog("Đang xin vào phòng " + d.room, "Chờ " + d.host + " đồng ý…", [["Huỷ", function () { net.send({ op: "leave" }); }]]);
+    });
+    net.on("error", function (d) { MP.dialog("Không vào được", d.msg || "", [["OK", null]]); });
+  }
   MP.roomList = function (listId, infoId) {
     net.on("rooms", function (d) {
       var box = $(listId);
@@ -451,6 +464,12 @@ var MP = (function () {
     coins.daily();
     var first = document.querySelector(".screen");
     MP.show(first.id);
+    // Opened from a room in the Mplay / mkodi room list: ask that room's host right away.
+    var join = param("join");
+    if (join) {
+      joinHandlers();
+      net.send({ op: "join", room: join, name: name });
+    }
   };
   return MP;
 })();

@@ -188,6 +188,7 @@ var B2 = (function () {
   function setupNet() {
     var net = MP.net;
     net.on("created", function (d) {
+      if (net.quietCreate) { net.quietCreate = false; updatePanel(); return; } // room opened while playing the computer
       MP.closeDialog();
       soloGame();
       MP.dialog("Đã tạo phòng " + d.room, "Bạn chơi với máy (mức " + G.levels[S.level] + ") trong lúc chờ.\nCó người xin vào, bạn sẽ được hỏi.", [["▶ Chơi", null], ["🎚 Đổi mức máy", pickLevel]]);
@@ -360,6 +361,7 @@ var B2 = (function () {
           var lv = +t.getAttribute("data-level");
           S.level = lv; MP.store.set(G.key + "_level", lv);
           newGame("ai", { level: lv, color: S.myColor });
+          MP.net.autoHost();
         }
       });
       window.addEventListener("resize", function () { if (MP.current === "game" && G.resize) { G.resize(); G.draw(); } });
