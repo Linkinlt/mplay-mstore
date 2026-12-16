@@ -165,7 +165,10 @@ var B2 = (function () {
     var who;
     if (S.mode === "ai") who = me + "Bạn<br>🤖 Máy · " + G.levels[S.level] +
       (MP.net.host && MP.net.room ? '<br><span style="color:#ffd54a">🏠 Phòng ' + MP.net.room + " · chờ người vào</span>" : "");
-    else if (S.mode === "online") who = me + MP.esc(MP.name) + "<br>⚔ " + MP.esc(S.peer || "Đối thủ");
+    else if (S.mode === "online") {
+      var pc = MP.net.peerCoins();
+      who = me + MP.esc(MP.name) + "<br>⚔ " + MP.esc(S.peer || "Đối thủ") + (pc !== null ? ' <span style="color:#ffd54a">💰 ' + MP.fmt(pc) + "</span>" : "");
+    }
     else who = G.sideDot(1) + " " + sideName(1) + " · " + G.sideDot(-1) + " " + sideName(-1) + "<br>Hai người cùng máy";
     $("who").innerHTML = who;
   }
@@ -336,6 +339,7 @@ var B2 = (function () {
         return G.key2 ? G.key2(dir, ok) : false;
       };
       setupNet();
+      MP.onPeerCoins = function () { if (S.st) updatePanel(); };
       try { worker = new Worker(G.workerUrl); worker.onmessage = onAi; } catch (e) { worker = null; }
       MP.init({
         game: G.key,

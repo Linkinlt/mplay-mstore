@@ -454,6 +454,13 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       setTimeout(function () { toast("💰 +" + n + " xu · " + why + " (ví: " + (v + n) + " xu)", 4000); }, 900);
     } catch (e) { /* private mode */ }
   }
+  // Online: show my purse to the other player.
+  function sendMyCoins() {
+    if (!net.room) return;
+    var v = 10000;
+    try { v = parseInt(localStorage.getItem("mp_coins") || "10000", 10) || 0; } catch (e) { /* private mode */ }
+    net.send({ op: "coins", v: v });
+  }
   var XQ_REWARD = [100, 250, 500, 1000, 2000];
   function endDialog(title, why, result) {
     if (result !== undefined) snd.play(result > 0 ? "win" : result < 0 ? "lose" : "draw");
@@ -517,7 +524,8 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
     var me = myColor === 1 ? '<span class="dot red"></span>' : '<span class="dot black"></span>';
     if (mode === "ai") $("who").innerHTML = me + "Bạn<br>🤖 Máy · " + XQ.LEVELS[aiLevel].name +
       (net.host && net.room ? '<br><span style="color:#ffd54a">🏠 Phòng ' + net.room + " · chờ người vào</span>" : "");
-    else if (mode === "online") $("who").innerHTML = me + escapeHtml(playerName) + "<br>⚔ " + escapeHtml(net.peer || "Đối thủ");
+    else if (mode === "online") $("who").innerHTML = me + escapeHtml(playerName) + "<br>⚔ " + escapeHtml(net.peer || "Đối thủ") +
+      (net.peerCoins != null ? ' <span style="color:#ffd54a">💰 ' + String(net.peerCoins).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "</span>" : "");
     else $("who").innerHTML = '<span class="dot red"></span>Đỏ · <span class="dot black"></span>Đen<br>Hai người cùng máy';
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -739,8 +747,12 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
         dialog("Đang xin vào phòng " + d.room, "Chờ " + (d.host || "chủ phòng") + " đồng ý…", [
           ["Huỷ", function () { net.send({ op: "leave" }); net.send({ op: "list" }); }],
         ]);
+      } else if (d.op === "coins") {
+        net.peerCoins = +d.v || 0; updatePanel();
       } else if (d.op === "start") {
         net.peer = d.peer || "Đối thủ"; net.room = d.room || net.room;
+        net.peerCoins = null;
+        setTimeout(sendMyCoins, 300);
         net.meReady = net.peerReady = false;
         pendingAi++; $("thinking").style.display = "none";
         closeDialog();

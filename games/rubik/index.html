@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rubik · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  #timer { font-size: 38px; font-weight: 800; color: #7dff9a; font-family: Consolas, "Roboto Mono", monospace; letter-spacing: 1px; }
+  #timer.wait { color: #b9b0d8; }
+  #info { font-size: 16px; line-height: 1.6; }
+  #info b { color: #ffd54a; }
+  #modeLbl { font-size: 16px; font-weight: 700; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.1); text-align: center; }
+  #modeLbl.turn { background: #ffb020; color: #1b1433; }
+  #panel .row { justify-content: flex-start; }
+  .sizes .btn { min-width: 0; width: 82px; padding: 12px 0; font-size: 20px; }
+  #topTable { border-collapse: collapse; min-width: 420px; max-width: 92vw; font-size: 17px; background: rgba(0,0,0,.25); border-radius: 12px; overflow: hidden; }
+  #topTable th, #topTable td { padding: 7px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #topTable th { color: #b9b0d8; font-weight: 600; font-size: 14px; background: rgba(255,255,255,.06); }
+  #topTable td.t { font-family: Consolas, "Roboto Mono", monospace; font-weight: 700; color: #7dff9a; }
+  #topTable tr.new td { background: rgba(255,213,74,.25); }
+  #topTable tr.new td.t { color: #ffd54a; }
+  #topHead { font-size: 18px; text-align: center; color: #fff; line-height: 1.6; }
+  #topHead b { color: #ffd54a; }
+  .tabs .btn { min-width: 0; padding: 7px 14px; font-size: 15px; }
+  .tabs .btn.sel { border-color: #ffd54a; color: #ffd54a; }
+  .tabs .btn.sel.focus { color: #1b1433; }
+  @media (max-aspect-ratio: 1/1) {
+    #timer { font-size: 28px; }
+    #info { font-size: 14px; }
+    #topTable { min-width: 0; font-size: 14px; }
+    #topTable th, #topTable td { padding: 5px 7px; }
+  }
+</style>
+</head>
+<body>
+<div class="screen menu" id="home">
+  <h1>Khối <span>Rubik</span></h1>
+  <p class="sub">Trộn ngẫu nhiên rồi giải cho thật nhanh. Xoay nước đầu tiên là bắt đầu tính giờ.</p>
+  <div class="row sizes" id="sizeRow"></div>
+  <div class="btn" data-act="top">🏆 Bảng thành tích</div>
+  <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+</div>
+<div class="screen menu" id="top">
+  <h1 id="topTitle">🏆 Bảng thành tích</h1>
+  <div id="topHead"></div>
+  <div class="row tabs" id="topTabs"></div>
+  <table id="topTable"></table>
+  <div class="row"><div class="btn small" data-act="again" id="againBtn">▶ Chơi lại</div><div class="btn small" data-act="home">☰ Menu</div></div>
+</div>
+<div class="screen" id="game">
+  <div id="boardWrap"><canvas id="cube"></canvas></div>
+  <div id="panel">
+    <div id="status" style="min-height:0">Rubik <span id="sizeLbl">3×3</span></div>
+    <div id="timer" class="wait">00:00.0</div>
+    <div id="info"></div>
+    <div id="modeLbl"></div>
+    <div class="row"><div class="btn small" data-act="menu">☰ Menu</div><div class="btn small" data-act="topNow">🏆 Top</div></div>
+    <div id="hint"></div>
+  </div>
+</div>
+<script src="../common/mplay.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = MP.$;
+  var SIZES = [2, 3, 4, 5, 6];
+  var SCRAMBLE = { 2: 20, 3: 25, 4: 40, 5: 60, 6: 80 };
+  var REWARD = { 2: 100, 3: 300, 4: 800, 5: 1500, 6: 2500 };
+  // Face colours by outward direction: +x red, -x orange, +y white, -y yellow, +z green, -z blue.
+  var COLORS = ["#d61f26", "#ff7a00", "#f5f5f5", "#ffd500", "#14a548", "#1450c8"];
+
+  // ------------------------------------------------------------------ cube state
+  // Positions are doubled so every number is a whole number: cubie centres run -(N-1), -(N-3) … N-1 on each axis.
+  var N = 3, H = 2, stickers = [], cubies = [];
+  function dirIndex(n) { return n[0] === 1 ? 0 : n[0] === -1 ? 1 : n[1] === 1 ? 2 : n[1] === -1 ? 3 : n[2] === 1 ? 4 : 5; }
+  function newCube(n) {
+    N = n; H = N - 1;
+    stickers = []; cubies = [];
+    for (var x = -H; x <= H; x += 2) for (var y = -H; y <= H; y += 2) for (var z = -H; z <= H; z += 2) {
+      var surf = Math.abs(x) === H || Math.abs(y) === H || Math.abs(z) === H;
+      cubies.push({ c: [x, y, z], surf: surf });
+      if (x === H) stickers.push({ p: [x, y, z], n: [1, 0, 0], col: 0 });
+      if (x === -H) stickers.push({ p: [x, y, z], n: [-1, 0, 0], col: 1 });
+      if (y === H) stickers.push({ p: [x, y, z], n: [0, 1, 0], col: 2 });
+      if (y === -H) stickers.push({ p: [x, y, z], n: [0, -1, 0], col: 3 });
+      if (z === H) stickers.push({ p: [x, y, z], n: [0, 0, 1], col: 4 });
+      if (z === -H) stickers.push({ p: [x, y, z], n: [0, 0, -1], col: 5 });
+    }
+  }
+  // Rotate a vector about axis a (0 x, 1 y, 2 z) by angle (radians); right / up / toward-you are +x / +y / +z.
+  function rot(v, a, ang) {
+    var c = Math.cos(ang), s = Math.sin(ang), x = v[0], y = v[1], z = v[2];
+    if (a === 0) return [x, y * c - z * s, y * s + z * c];
+    if (a === 1) return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  }
+  function rot90(v, a, d) { var r = rot(v, a, d * Math.PI / 2); return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2])]; }
+  // A turn: axis, layer (doubled coordinate, or null for the whole cube), direction ±1.
+  function applyTurn(t) {
+    for (var i = 0; i < stickers.length; i++) {
+      var s = stickers[i];
+      if (t.layer !== null && s.p[t.axis] !== t.layer) continue;
+      s.p = rot90(s.p, t.axis, t.dir);
+      s.n = rot90(s.n, t.axis, t.dir);
+    }
+  }
+  function solved() {
+    var first = [-1, -1, -1, -1, -1, -1];
+    for (var i = 0; i < stickers.length; i++) {
+      var d = dirIndex(stickers[i].n);
+      if (first[d] < 0) first[d] = stickers[i].col;
+      else if (first[d] !== stickers[i].col) return false;
+    }
+    return true;
+  }
+  function scramble() {
+    var count = SCRAMBLE[N], last = -1;
+    for (var i = 0; i < count; i++) {
+      var axis, layer;
+      do { axis = (Math.random() * 3) | 0; } while (axis === last);
+      last = axis;
+      layer = -H + 2 * ((Math.random() * N) | 0);
+      applyTurn({ axis: axis, layer: layer, dir: Math.random() < 0.5 ? 1 : -1 });
+    }
+    if (solved()) scramble();
+  }
+
+  // ------------------------------------------------------------------ game state
+  var G = {
+    playing: false, started: false, done: false, moves: 0,
+    t0: 0, acc: 0, paused: false,
+    cursor: [0, 0], turnMode: false,
+    queue: [], anim: null,
+  };
+  function elapsed() { return G.acc + (G.started && !G.done && !G.paused ? Date.now() - G.t0 : 0); }
+  function fmtTime(ms) {
+    var cs = Math.floor(ms / 100) % 10, s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + cs;
+  }
+  function fmtTime2(ms) { // hundredths for the table
+    var cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + (cs < 10 ? "0" : "") + cs;
+  }
+  function pause(on) {
+    if (!G.started || G.done) { G.paused = on; return; }
+    if (on && !G.paused) { G.acc += Date.now() - G.t0; G.paused = true; }
+    else if (!on && G.paused) { G.t0 = Date.now(); G.paused = false; }
+  }
+  setInterval(function () {
+    if (MP.current === "game") {
+      // The clock stops while a menu is open.
+      if (MP.dialogOpen() !== G.paused && G.started && !G.done) pause(MP.dialogOpen());
+      $("timer").textContent = fmtTime(elapsed());
+    }
+  }, 100);
+
+  function newGame(n) {
+    MP.store.set("rubik_size", n);
+    newCube(n);
+    scramble();
+    G.playing = true; G.started = false; G.done = false; G.moves = 0; G.acc = 0; G.paused = false;
+    G.queue = []; G.anim = null; G.turnMode = false;
+    G.cursor = [Math.floor(N / 2), Math.floor(N / 2)];
+    $("sizeLbl").textContent = N + "×" + N;
+    $("timer").className = "wait";
+    MP.show("game");
+    resize(); updatePanel(); draw();
+    MP.toast("🎲 Đã trộn · xoay nước đầu là bắt đầu tính giờ", 3000);
+  }
+  function best(n) { var l = loadTop(n); return l.length ? l[0].t : 0; }
+  function updatePanel() {
+    var b = best(N);
+    $("info").innerHTML = "Số bước: <b>" + G.moves + "</b><br>Kỷ lục " + N + "×" + N + ": <b>" + (b ? fmtTime2(b) : "chưa có") + "</b>";
+    var ml = $("modeLbl");
+    ml.className = G.turnMode ? "turn" : "";
+    ml.textContent = G.turnMode ? "🔄 XOAY: ◀ ▶ hàng · ▲ ▼ cột (OK: thôi)" : "🎯 CHỌN: mũi tên di chuyển (OK: xoay)";
+    $("hint").innerHTML = MP.usingKeys || !("ontouchstart" in window)
+      ? "Điều khiển: mũi tên chọn ô ở mặt trước, OK để chuyển sang xoay.<br>Ra quá mép thì cả khối quay sang mặt bên.<br>Back: menu."
+      : "Vuốt trên một ô để xoay hàng / cột đó.<br>Vuốt ra ngoài khối để quay cả khối.";
+  }
+
+  // ------------------------------------------------------------------ turning
+  function pushTurn(t) {
+    if (!G.playing || G.done) return;
+    if (G.queue.length > 3) return;
+    G.queue.push(t);
+    if (!G.anim) nextAnim();
+  }
+  function nextAnim() {
+    var t = G.queue.shift();
+    if (!t) { G.anim = null; draw(); return; }
+    if (t.layer !== null && !G.started) { G.started = true; G.t0 = Date.now(); G.acc = 0; G.paused = false; $("timer").className = ""; }
+    G.anim = { t: t, start: Date.now(), dur: t.layer === null ? 230 : 150 };
+    MP.play(t.layer === null ? "select" : "move");
+    step();
+  }
+  var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  function step() {
+    var a = G.anim;
+    if (!a) return;
+    var k = Math.min(1, (Date.now() - a.start) / a.dur);
+    if (k >= 1) {
+      applyTurn(a.t);
+      G.anim = null;
+      if (a.t.layer !== null) {
+        G.moves++;
+        if (solved()) { finish(); return; }
+      }
+      updatePanel();
+      nextAnim();
+      return;
+    }
+    draw();
+    raf(step);
+  }
+
+  // ------------------------------------------------------------------ results & top times
+  function loadTop(n) {
+    try { var l = JSON.parse(MP.store.get("rubik_top_" + n, "[]")); return l instanceof Array ? l : []; } catch (e) { return []; }
+  }
+  function finish() {
+    G.done = true;
+    G.queue = [];
+    var ms = G.acc + (G.paused ? 0 : Date.now() - G.t0);
+    G.acc = ms;
+    draw();
+    updatePanel();
+    $("timer").textContent = fmtTime(ms);
+    var d = new Date();
+    var entry = { t: ms, m: G.moves, n: MP.name, d: d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(), k: d.getTime() };
+    var list = loadTop(N);
+    list.push(entry);
+    list.sort(function (a, b) { return a.t - b.t; });
+    var rank = list.indexOf(entry) + 1;
+    list = list.slice(0, 10);
+    MP.store.set("rubik_top_" + N, JSON.stringify(list));
+    MP.play("win");
+    var reward = REWARD[N] + (rank === 1 && list.length > 1 ? Math.round(REWARD[N] / 2) : 0);
+    setTimeout(function () {
+      MP.coins.add(reward, rank === 1 ? "Kỷ lục mới " + N + "×" + N + "!" : "Giải xong " + N + "×" + N);
+      showTop(N, {
+        head: "🎉 Giải xong <b>" + N + "×" + N + "</b> trong <b>" + fmtTime2(ms) + "</b> · " + G.moves + " bước<br>" +
+          (rank === 1 ? "🥇 <b>KỶ LỤC MỚI!</b>" : rank <= 10 ? "Bạn đứng hạng <b>" + rank + "</b> trong bảng" : "Chưa vào top 10, cố lên nhé!"),
+        newKey: rank <= 10 ? entry.k : null,
+      });
+    }, 900);
+  }
+  var topSize = 3, topOpts = null;
+  function showTop(n, opts) {
+    topSize = n; topOpts = opts || null;
+    $("topTitle").textContent = opts ? "🏆 Thành tích" : "🏆 Bảng thành tích";
+    $("topHead").innerHTML = opts ? opts.head : "Top 10 thời gian nhanh nhất trên máy này";
+    $("againBtn").style.display = opts ? "" : "none";
+    $("topTabs").innerHTML = SIZES.map(function (s) {
+      return '<div class="btn' + (s === n ? " sel" : "") + '" data-act="tab" data-n="' + s + '">' + s + "×" + s + "</div>";
+    }).join("");
+    var list = loadTop(n), medal = ["🥇", "🥈", "🥉"];
+    var html = "<tr><th>Hạng</th><th>Thời gian</th><th>Số bước</th><th>Người chơi</th><th>Ngày</th></tr>";
+    if (!list.length) html += '<tr><td colspan="5" style="text-align:center;color:#b9b0d8">Chưa có ai giải ' + n + "×" + n + " · chơi thử nào!</td></tr>";
+    list.forEach(function (e, i) {
+      html += "<tr" + (opts && e.k === opts.newKey ? ' class="new"' : "") + "><td>" + (medal[i] || i + 1) + '</td><td class="t">' + fmtTime2(e.t) +
+        "</td><td>" + e.m + "</td><td>" + MP.esc(e.n || "") + "</td><td>" + MP.esc(e.d || "") + "</td></tr>";
+    });
+    $("topTable").innerHTML = html;
+    MP.show("top");
+    if (opts) MP.setFocus($("againBtn"));
+  }
+
+  // ------------------------------------------------------------------ drawing (plain 2D canvas: works on old TV WebViews)
+  var cv, ctx, dpr = 1, W = 0, Hh = 0, scale = 100, cx = 0, cy = 0;
+  var YAW = -0.62, PITCH = 0.5, CAM = 7;
+  var drawn = []; // visible stickers, for touch
+  function resize() {
+    var wrap = $("boardWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    dpr = window.devicePixelRatio || 1;
+    W = w; Hh = h;
+    cv.style.width = w + "px"; cv.style.height = h + "px";
+    cv.width = w * dpr; cv.height = h * dpr;
+    scale = Math.min(w, h) * 0.3;
+    cx = w / 2 - Math.min(w, h) * 0.02; cy = h / 2 + Math.min(w, h) * 0.04;
+  }
+  function view(p) { return rot(rot(p, 1, YAW), 0, PITCH); }
+  function proj(v) { var f = CAM / (CAM - v[2]); return [cx + v[0] * f * scale, cy - v[1] * f * scale]; }
+  function add(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
+  function faceAxes(n) {
+    if (n[0]) return [[0, 1, 0], [0, 0, 1]];
+    if (n[1]) return [[1, 0, 0], [0, 0, 1]];
+    return [[1, 0, 0], [0, 1, 0]];
+  }
+  var NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  function draw() {
+    if (!ctx || !G.playing) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, Hh);
+    var a = G.anim, ang = 0, t = a ? a.t : null;
+    if (a) ang = t.dir * Math.PI / 2 * Math.min(1, (Date.now() - a.start) / a.dur);
+    function moving(c) { return t && (t.layer === null || c[t.axis] === t.layer); }
+    // Stickers by cubie.
+    var byCubie = {};
+    stickers.forEach(function (s) { var k = s.p.join(","); (byCubie[k] = byCubie[k] || []).push(s); });
+    var u = 1 / N; // doubled units -> cube spans -1..1
+    var list = [];
+    cubies.forEach(function (cb) {
+      // Inner pieces are only seen through the gap of a turning layer.
+      if (!cb.surf && !(t && t.layer !== null && Math.abs(cb.c[t.axis] - t.layer) === 2)) return;
+      var mv = moving(cb.c);
+      var cc = mv ? rot(cb.c, t.axis, ang) : cb.c;
+      list.push({ cb: cb, mv: mv, z: view([cc[0] * u, cc[1] * u, cc[2] * u])[2] });
+    });
+    list.sort(function (p, q) { return p.z - q.z; });
+    drawn = [];
+    var cam = [0, 0, CAM];
+    var cur = G.cursor, curPos = [-H + 2 * cur[0], H - 2 * cur[1], H];
+    list.forEach(function (it) {
+      var c = it.cb.c, st = byCubie[c.join(",")] || [];
+      for (var f = 0; f < 6; f++) {
+        var n = NORMALS[f];
+        var nn = it.mv ? rot(n, t.axis, ang) : n;
+        var center = add(c, n, 1);
+        var cc = it.mv ? rot(center, t.axis, ang) : center;
+        var vc = view([cc[0] * u, cc[1] * u, cc[2] * u]), vn = view(nn);
+        if (vn[0] * (cam[0] - vc[0]) + vn[1] * (cam[1] - vc[1]) + vn[2] * (cam[2] - vc[2]) <= 0) continue;
+        var ax = faceAxes(n);
+        var sticker = null;
+        for (var i = 0; i < st.length; i++) if (st[i].n[0] === n[0] && st[i].n[1] === n[1] && st[i].n[2] === n[2]) sticker = st[i];
+        var quad = function (k, lift) {
+          var pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) {
+            var p = add(add(add(c, n, 1 + lift), ax[0], q[0] * k), ax[1], q[1] * k);
+            if (it.mv) p = rot(p, t.axis, ang);
+            return proj(view([p[0] * u, p[1] * u, p[2] * u]));
+          });
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (var j = 1; j < 4; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+          ctx.closePath();
+          return pts;
+        };
+        quad(1, 0);
+        ctx.fillStyle = "#111";
+        ctx.fill();
+        if (sticker) {
+          var pts = quad(0.86, 0.01);
+          ctx.fillStyle = COLORS[sticker.col];
+          ctx.fill();
+          drawn.push({ s: sticker, pts: pts, mv: it.mv });
+          // Remote cursor on the front face.
+          if (MP.usingKeys && !G.done && n[2] === 1 && c[0] === curPos[0] && c[1] === curPos[1] && !it.mv) {
+            ctx.lineWidth = Math.max(3, scale / N * 0.09);
+            ctx.strokeStyle = G.turnMode ? "#ff2bd6" : "#000";
+            ctx.stroke();
+            ctx.lineWidth = Math.max(1.5, scale / N * 0.04);
+            ctx.strokeStyle = "#fff";
+            ctx.stroke();
+          }
+        }
+      }
+    });
+    // In turn mode, show which row and column will move.
+    if (MP.usingKeys && G.turnMode && !G.done && !a) arrows(curPos);
+  }
+  function arrows(curPos) {
+    var u = 1 / N;
+    function pt(x, y) { return proj(view([x * u, y * u, (H + 1.15) * u])); }
+    ctx.fillStyle = "#ff2bd6";
+    var e = H + 1.6;
+    [[e, curPos[1], 1, 0], [-e, curPos[1], -1, 0], [curPos[0], e, 0, 1], [curPos[0], -e, 0, -1]].forEach(function (q) {
+      var tip = pt(q[0] + q[2] * 0.7, q[1] + q[3] * 0.7), l = pt(q[0] - q[3] * 0.5, q[1] + q[2] * 0.5), r = pt(q[0] + q[3] * 0.5, q[1] - q[2] * 0.5);
+      ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(l[0], l[1]); ctx.lineTo(r[0], r[1]); ctx.closePath(); ctx.fill();
+    });
+  }
+
+  // ------------------------------------------------------------------ remote / keyboard
+  MP.onGameKey = function (dir, ok) {
+    if (!G.playing || G.done) return false;
+    if (!MP.usingKeys) MP.usingKeys = true;
+    if (ok) { G.turnMode = !G.turnMode; MP.play("select"); updatePanel(); draw(); return true; }
+    if (!dir) return false;
+    var c = G.cursor;
+    if (G.turnMode) {
+      if (dir === "left" || dir === "right") pushTurn({ axis: 1, layer: H - 2 * c[1], dir: dir === "right" ? 1 : -1 });
+      else pushTurn({ axis: 0, layer: -H + 2 * c[0], dir: dir === "up" ? -1 : 1 });
+      return true;
+    }
+    // Choosing: move on the front face; past the edge the whole cube turns to show that side.
+    if (dir === "left") { if (c[0] > 0) c[0]--; else pushTurn({ axis: 1, layer: null, dir: 1 }); }
+    if (dir === "right") { if (c[0] < N - 1) c[0]++; else pushTurn({ axis: 1, layer: null, dir: -1 }); }
+    if (dir === "up") { if (c[1] > 0) c[1]--; else pushTurn({ axis: 0, layer: null, dir: 1 }); }
+    if (dir === "down") { if (c[1] < N - 1) c[1]++; else pushTurn({ axis: 0, layer: null, dir: -1 }); }
+    updatePanel();
+    draw();
+    return true;
+  };
+
+  // ------------------------------------------------------------------ touch / mouse: swipe a sticker
+  function inside(p, pts) {
+    var c = false;
+    for (var i = 0, j = 3; i < 4; j = i++) {
+      if ((pts[i][1] > p[1]) !== (pts[j][1] > p[1]) && p[0] < (pts[j][0] - pts[i][0]) * (p[1] - pts[i][1]) / (pts[j][1] - pts[i][1]) + pts[i][0]) c = !c;
+    }
+    return c;
+  }
+  var drag = null;
+  function pos(e) {
+    var r = cv.getBoundingClientRect(), t = e.changedTouches ? e.changedTouches[0] : e;
+    return [t.clientX - r.left, t.clientY - r.top];
+  }
+  function down(e) {
+    if (!G.playing || G.done || MP.dialogOpen()) return;
+    var p = pos(e), hit = null;
+    for (var i = drawn.length - 1; i >= 0; i--) if (!drawn[i].mv && inside(p, drawn[i].pts)) { hit = drawn[i].s; break; }
+    drag = { p: p, s: hit };
+    if (e.cancelable) e.preventDefault();
+  }
+  function up(e) {
+    if (!drag) return;
+    var p = pos(e), dx = p[0] - drag.p[0], dy = p[1] - drag.p[1], len = Math.sqrt(dx * dx + dy * dy);
+    var s = drag.s;
+    drag = null;
+    if (len < Math.max(12, scale / N * 0.25)) return;
+    if (MP.usingKeys) { MP.usingKeys = false; updatePanel(); }
+    if (!s) {
+      // Swipe outside the cube: turn the whole cube.
+      if (Math.abs(dx) > Math.abs(dy)) pushTurn({ axis: 1, layer: null, dir: dx > 0 ? 1 : -1 });
+      else pushTurn({ axis: 0, layer: null, dir: dy < 0 ? -1 : 1 });
+      return;
+    }
+    // Which direction on the face did the finger go?
+    var u = 1 / N, na = s.n[0] ? 0 : s.n[1] ? 1 : 2;
+    var base = add(s.p, s.n, 1), p0 = proj(view([base[0] * u, base[1] * u, base[2] * u]));
+    var bestA = -1, bestD = 0, sign = 1;
+    for (var a = 0; a < 3; a++) {
+      if (a === na) continue;
+      var q = base.slice(); q[a] += 1;
+      var p1 = proj(view([q[0] * u, q[1] * u, q[2] * u]));
+      var sx = p1[0] - p0[0], sy = p1[1] - p0[1], sl = Math.sqrt(sx * sx + sy * sy) || 1;
+      var dot = (dx * sx + dy * sy) / sl;
+      if (Math.abs(dot) > Math.abs(bestD)) { bestD = dot; bestA = a; }
+    }
+    sign = bestD > 0 ? 1 : -1;
+    var k = 3 - na - bestA;
+    // Turning +90° about axis k moves the face point along (e_k × n); pick the direction that matches the swipe.
+    var ek = [0, 0, 0]; ek[k] = 1;
+    var cross = [ek[1] * s.n[2] - ek[2] * s.n[1], ek[2] * s.n[0] - ek[0] * s.n[2], ek[0] * s.n[1] - ek[1] * s.n[0]];
+    pushTurn({ axis: k, layer: s.p[k], dir: cross[bestA] * sign > 0 ? 1 : -1 });
+  }
+
+  // ------------------------------------------------------------------ menus
+  function gameMenu() {
+    MP.dialog("Tạm dừng", G.started && !G.done ? "Đồng hồ đang dừng · " + fmtTime(elapsed()) : "", [
+      ["▶ Chơi tiếp", null],
+      ["🎲 Trộn lại ván mới", function () { newGame(N); }],
+      ["📐 Đổi cỡ khối", function () { MP.show("home"); }],
+      ["🏆 Bảng thành tích", function () { showTop(N, null); }],
+      ["📖 Cách chơi", help],
+      ["🔊 Âm thanh", function () { MP.soundDialog(); }],
+      ["☰ Về menu", function () { G.playing = false; MP.show("home"); }],
+    ]);
+  }
+  function help() {
+    MP.dialog("📖 Cách chơi Rubik",
+      "Mục tiêu: xoay để mỗi mặt chỉ còn một màu.\n\n" +
+      "Điều khiển (remote / tay cầm):\n• Mũi tên: chọn ô ở mặt trước (khung trắng)\n• OK: chuyển sang XOAY (khung hồng)\n" +
+      "  ◀ ▶ xoay hàng ngang chứa ô đó, ▲ ▼ xoay cột dọc\n• OK lần nữa: về chế độ chọn\n" +
+      "• Ở chế độ chọn, đi quá mép: quay cả khối để thấy mặt bên\n• Back: menu, đồng hồ tạm dừng\n\n" +
+      "Màn hình cảm ứng: vuốt trên ô để xoay hàng / cột, vuốt ra ngoài khối để quay cả khối.\n\n" +
+      "Xoay nước đầu tiên là bắt đầu tính giờ. Quay cả khối không tính bước.", [["OK", null]]);
+  }
+
+  MP.onBack = function () {
+    if (MP.current === "game") { if (G.done) { showTop(N, null); return true; } gameMenu(); return true; }
+    if (MP.current === "top" && G.playing && !G.done) { MP.show("game"); return true; }
+    if (MP.current === "top" && topOpts) { MP.show("home"); return true; }
+    return false;
+  };
+  MP.onShow = function (id) { if (id === "game") { resize(); draw(); } };
+
+  $("sizeRow").innerHTML = SIZES.map(function (s) { return '<div class="btn" data-act="size" data-n="' + s + '">' + s + "×" + s + "</div>"; }).join("");
+  cv = $("cube"); ctx = cv.getContext("2d");
+  if (window.PointerEvent) {
+    cv.addEventListener("pointerdown", down); window.addEventListener("pointerup", up);
+  } else {
+    cv.addEventListener("touchstart", down); window.addEventListener("touchend", up);
+    cv.addEventListener("mousedown", down); window.addEventListener("mouseup", up);
+  }
+  window.addEventListener("resize", function () { if (MP.current === "game") { resize(); draw(); } });
+  document.addEventListener("keydown", function () { if (MP.current === "game" && G.playing) { updatePanel(); draw(); } }, true);
+  MP.init({
+    game: "rubik",
+    actions: {
+      size: function (el) { newGame(+el.getAttribute("data-n")); },
+      top: function () { showTop(+MP.store.get("rubik_size", 3) || 3, null); },
+      tab: function (el) { showTop(+el.getAttribute("data-n"), topOpts && +el.getAttribute("data-n") === topSize ? topOpts : null); MP.setFocus(document.querySelector('#topTabs .btn[data-n="' + el.getAttribute("data-n") + '"]')); },
+      again: function () { newGame(topSize); },
+      home: function () { MP.show("home"); },
+      help: help,
+      sound: function () { MP.soundDialog(); },
+      menu: gameMenu,
+      topNow: function () { showTop(N, null); },
+    },
+  });
+  if (MP.param("test")) window.RB = { G: G, drawn: function () { return drawn; }, newCube: newCube, applyTurn: applyTurn, draw: draw, solved: solved };
+  // Focus the size played last time.
+  var last = MP.store.get("rubik_size", "3");
+  var lb = document.querySelector('#sizeRow .btn[data-n="' + last + '"]');
+  if (lb) MP.setFocus(lb);
+})();
+</script>
+</body>
+</html>

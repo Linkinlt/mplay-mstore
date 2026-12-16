@@ -66,6 +66,11 @@ var CG = (function () {
 
   // Seats are drawn relative to me (bottom): 2 players -> top; 3 -> right, left; 4 -> right, top, left.
   var POS = { 2: [0, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
+  function seatCoins(v, seat, pv) {
+    if (!C.online || pv.kind === "ai" || !v.slots || !v.slots[seat]) return "";
+    var n = MP.net.peerCoins(v.slots[seat]);
+    return n === null ? "" : ' · <span style="color:#ffd54a">💰 ' + MP.fmt(n) + "</span>";
+  }
   function render() {
     var v = C.view;
     if (!v) return;
@@ -77,7 +82,7 @@ var CG = (function () {
       el.style.display = "";
       el.className = "seat pos" + pos[k] + (v.turn === seat ? " turn" : "") + (pv.out ? " out" : "");
       el.innerHTML = '<div class="pname">' + (pv.kind === "ai" ? "🤖 " : "👤 ") + MP.esc(pv.name) + "</div>" +
-        '<div class="pinfo">' + pv.count + " lá" + (pv.tag ? " · " + MP.esc(pv.tag) : "") + "</div>" +
+        '<div class="pinfo">' + pv.count + " lá" + (pv.tag ? " · " + MP.esc(pv.tag) : "") + seatCoins(v, seat, pv) + "</div>" +
         '<div class="backs">' + backs(Math.min(pv.count, 5)) + "</div>" +
         shownRow(pv) +
         (pv.extra ? '<div class="pextra">' + pv.extra + "</div>" : "");
@@ -136,10 +141,15 @@ var CG = (function () {
     // Each remote human gets their own view; this device draws its own.
     for (var s = 0; s < C.seats.length; s++) {
       var seat = C.seats[s];
-      if (seat.kind === "remote") MP.net.send({ op: "view", to: seat.slot, seat: s, v: G.view(C.st, s, C.seats) });
+      if (seat.kind === "remote") { var rv = G.view(C.st, s, C.seats); rv.slots = slotsOf(); MP.net.send({ op: "view", to: seat.slot, seat: s, v: rv }); }
     }
     C.view = G.view(C.st, C.mySeat, C.seats);
+    C.view.slots = slotsOf();
     render();
+  }
+  // Which online slot sits in each seat (0 = computer), so every device can show people's coins.
+  function slotsOf() {
+    return C.seats.map(function (x) { return x.kind === "remote" ? x.slot : x.kind === "ai" ? 0 : (MP.net.slot || 1); });
   }
   function hostAct(seat, action) {
     if (!C.st || C.st.done) return;
@@ -352,6 +362,7 @@ var CG = (function () {
       build();
       MP.chatLogId = "chatLog";
       setupNet();
+      MP.onPeerCoins = function () { if (C.view) render(); };
       MP.onBack = function () { if (MP.current === "game") { gameMenu(); return true; } return false; };
       MP.onShow = function () { setTimeout(layoutHand, 0); };
       MP.init({

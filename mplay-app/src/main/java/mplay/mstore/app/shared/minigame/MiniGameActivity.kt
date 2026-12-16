@@ -114,6 +114,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Tá lả", "/games/tala/", mplay.mstore.R.drawable.game_tala),
                 WebGame("Sâm lốc", "/games/sam/", mplay.mstore.R.drawable.game_sam),
                 WebGame("Chắn", "/games/chan/", mplay.mstore.R.drawable.game_chan),
+                WebGame("Rubik", "/games/rubik/", mplay.mstore.R.drawable.game_rubik),
             )
 
         fun launch(

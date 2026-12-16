@@ -240,7 +240,10 @@ var MP = (function () {
   var COIN_KEY = "mp_coins";
   var coins = {
     get: function () { var v = parseInt(store.get(COIN_KEY, "10000"), 10); return isNaN(v) ? 10000 : v; },
-    set: function (v) { store.set(COIN_KEY, Math.max(0, Math.round(v))); coins.render(); },
+    set: function (v) {
+      store.set(COIN_KEY, Math.max(0, Math.round(v))); coins.render();
+      if (MP.net && MP.net.room) setTimeout(MP.net.sendCoins, 50);
+    },
     add: function (n, why) {
       n = Math.round(n);
       if (!n) return;
@@ -301,6 +304,14 @@ var MP = (function () {
         if (d.op === "start") { net.room = d.room || net.room; }
         if (d.op === "joined" || d.op === "peer_left") { if (d.names) net.names = d.names; }
         if (d.op === "peer_left" && d.host) { net.room = ""; net.host = false; net.slot = 0; }
+        // Online: everyone shows the others their play-money purse (computers have none).
+        if (d.op === "coins") {
+          if (d.from) { net.coins[d.from] = +d.v || 0; if (MP.onPeerCoins) MP.onPeerCoins(d.from); }
+          return;
+        }
+        if (d.op === "created" || d.op === "welcome") net.coins = {};
+        if (d.op === "peer_left" && d.slot) delete net.coins[d.slot];
+        if (d.op === "start" || d.op === "welcome" || d.op === "joined") setTimeout(net.sendCoins, 300);
         var h = net.handlers[d.op] || net.handlers["*"];
         if (h) h(d);
       };
@@ -311,6 +322,16 @@ var MP = (function () {
       };
     },
     on: function (op, fn) { net.handlers[op] = fn; },
+    coins: {}, // slot -> the other players' coins
+    sendCoins: function () {
+      if (net.room && net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify({ op: "coins", v: coins.get() }));
+    },
+    // The coins of another player (by slot); with no slot: the first other player's.
+    peerCoins: function (slot) {
+      if (slot) return net.coins.hasOwnProperty(slot) ? net.coins[slot] : null;
+      for (var k in net.coins) if (net.coins.hasOwnProperty(k) && +k !== net.slot) return net.coins[k];
+      return null;
+    },
     send: function (obj) {
       var m = JSON.stringify(obj);
       if (net.ws && net.ws.readyState === 1) net.ws.send(m);
