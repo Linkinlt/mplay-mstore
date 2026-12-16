@@ -25,7 +25,19 @@
   .tabs .btn { min-width: 0; padding: 7px 14px; font-size: 15px; }
   .tabs .btn.sel { border-color: #ffd54a; color: #ffd54a; }
   .tabs .btn.sel.focus { color: #1b1433; }
+  .homeRow { display: flex; align-items: flex-start; justify-content: center; }
+  .homeBtns { display: flex; flex-direction: column; }
+  .homeBtns .btn { margin: 6px 0; }
+  #miniTop { margin-left: 26px; min-width: 300px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,213,74,.35); border-radius: 14px; padding: 10px 16px; }
+  #miniTop h3 { margin: 0 0 6px; font-size: 18px; color: #ffd54a; text-align: center; }
+  #miniTop table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  #miniTop td { padding: 3px 6px; white-space: nowrap; }
+  #miniTop td.t { font-family: Consolas, "Roboto Mono", monospace; font-weight: 700; color: #7dff9a; }
+  #miniTop td.n { color: #d9d3f0; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  #miniTop .none { color: #b9b0d8; text-align: center; font-size: 15px; padding: 10px 0; }
   @media (max-aspect-ratio: 1/1) {
+    .homeRow { flex-direction: column; align-items: center; }
+    #miniTop { margin: 10px 0 0; min-width: 0; width: 88vw; }
     #timer { font-size: 28px; }
     #info { font-size: 14px; }
     #topTable { min-width: 0; font-size: 14px; }
@@ -38,9 +50,14 @@
   <h1>Khối <span>Rubik</span></h1>
   <p class="sub">Trộn ngẫu nhiên rồi giải cho thật nhanh. Xoay nước đầu tiên là bắt đầu tính giờ.</p>
   <div class="row sizes" id="sizeRow"></div>
-  <div class="btn" data-act="top">🏆 Bảng thành tích</div>
-  <div class="btn" data-act="help">📖 Cách chơi</div>
-  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+  <div class="homeRow">
+    <div class="homeBtns">
+      <div class="btn" data-act="top">🏆 Bảng thành tích</div>
+      <div class="btn" data-act="help">📖 Cách chơi</div>
+      <div class="btn" data-act="sound">🔊 Âm thanh</div>
+    </div>
+    <div id="miniTop"></div>
+  </div>
 </div>
 <div class="screen menu" id="top">
   <h1 id="topTitle">🏆 Bảng thành tích</h1>
@@ -270,6 +287,30 @@
     if (opts) MP.setFocus($("againBtn"));
   }
 
+  // Home screen: top 5 of the size under the cursor (or the last size played).
+  var miniSize = 0;
+  function miniTop(n) {
+    if (n === miniSize && $("miniTop").innerHTML) return;
+    miniSize = n;
+    var list = loadTop(n).slice(0, 5), medal = ["🥇", "🥈", "🥉", "4", "5"];
+    var html = "<h3>🏆 Top " + n + "×" + n + "</h3>";
+    if (!list.length) html += '<div class="none">Chưa có thành tích ' + n + "×" + n + "<br>Chơi thử nào!</div>";
+    else {
+      html += "<table>";
+      list.forEach(function (e, i) {
+        html += "<tr><td>" + medal[i] + '</td><td class="t">' + fmtTime2(e.t) + '</td><td class="n">' + MP.esc(e.n || "") + "</td><td>" + e.m + " bước</td></tr>";
+      });
+      html += "</table>";
+    }
+    $("miniTop").innerHTML = html;
+  }
+  function refreshMini(force) {
+    if (MP.current !== "home") return;
+    var f = MP.focused(), n = f && f.getAttribute("data-act") === "size" ? +f.getAttribute("data-n") : +MP.store.get("rubik_size", 3) || 3;
+    if (force) miniSize = 0;
+    miniTop(n);
+  }
+
   // ------------------------------------------------------------------ drawing (plain 2D canvas: works on old TV WebViews)
   var cv, ctx, dpr = 1, W = 0, Hh = 0, scale = 100, cx = 0, cy = 0;
   var YAW = -0.62, PITCH = 0.5, CAM = 7;
@@ -477,7 +518,15 @@
     if (MP.current === "top" && topOpts) { MP.show("home"); return true; }
     return false;
   };
-  MP.onShow = function (id) { if (id === "game") { resize(); draw(); } };
+  MP.onShow = function (id) {
+    if (id === "game") { resize(); draw(); }
+    if (id === "home") setTimeout(function () { refreshMini(true); }, 0);
+  };
+  document.addEventListener("keydown", function () { setTimeout(refreshMini, 0); });
+  document.addEventListener("mouseover", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#sizeRow .btn') : null;
+    if (b && MP.current === "home") miniTop(+b.getAttribute("data-n"));
+  });
 
   $("sizeRow").innerHTML = SIZES.map(function (s) { return '<div class="btn" data-act="size" data-n="' + s + '">' + s + "×" + s + "</div>"; }).join("");
   cv = $("cube"); ctx = cv.getContext("2d");
@@ -508,6 +557,7 @@
   var last = MP.store.get("rubik_size", "3");
   var lb = document.querySelector('#sizeRow .btn[data-n="' + last + '"]');
   if (lb) MP.setFocus(lb);
+  refreshMini(true);
 })();
 </script>
 </body>
