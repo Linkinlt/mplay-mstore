@@ -57,8 +57,9 @@ class MiniGameActivity : Activity() {
                 KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_ENTER
                 KeyEvent.KEYCODE_DPAD_CENTER -> KeyEvent.KEYCODE_ENTER
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
-                KeyEvent.KEYCODE_MENU,
                 -> KeyEvent.KEYCODE_BACK
+                // Remote Menu / gamepad X Y reach the game as F1 (e.g. Xe tăng: special shell); games that don't use it treat it as Back.
+                KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y -> KeyEvent.KEYCODE_F1
                 else -> event.keyCode
             }
         if (mapped == KeyEvent.KEYCODE_BACK) {
@@ -114,6 +115,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Tá lả", "/games/tala/", mplay.mstore.R.drawable.game_tala),
                 WebGame("Sâm lốc", "/games/sam/", mplay.mstore.R.drawable.game_sam),
                 WebGame("Chắn", "/games/chan/", mplay.mstore.R.drawable.game_chan),
+                WebGame("Xe tăng", "/games/tank/", mplay.mstore.R.drawable.game_tank),
                 WebGame("Rubik", "/games/rubik/", mplay.mstore.R.drawable.game_rubik),
             )
 

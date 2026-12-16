@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Xe tăng · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  #boardWrap { background: #0b0b12; }
+  #panel { font-size: 15px; }
+  #panel .lv { font-size: 22px; font-weight: 800; color: #ffd54a; }
+  #panel .pl { line-height: 1.55; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  #panel .pl b { color: #ffd54a; }
+  #enemyIcons { line-height: 1; letter-spacing: 1px; font-size: 13px; color: #c8c3dc; word-break: break-all; }
+  #levelGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 620px; }
+  #levelGrid .btn { min-width: 0; width: 52px; padding: 8px 0; margin: 3px; font-size: 16px; }
+  #levelGrid .btn.locked { opacity: .35; }
+  #roomList .btn { margin: 4px; }
+  /* Touch controls (phones) */
+  #pad { position: absolute; left: 0; right: 0; bottom: 0; top: 0; pointer-events: none; display: none; }
+  body.touch #pad { display: block; }
+  #pad .k { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35);
+    color: #fff; font-size: 26px; line-height: 60px; text-align: center; pointer-events: auto; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #pad .k.on { background: rgba(255,213,74,.5); }
+  #pad .fire { width: 84px; height: 84px; line-height: 80px; font-size: 30px; }
+  @media (max-aspect-ratio: 1/1) { #pad .k { width: 58px; height: 58px; line-height: 54px; } }
+</style>
+</head>
+<body>
+<div class="screen menu" id="home">
+  <h1>Xe <span>tăng</span></h1>
+  <p class="sub">Bảo vệ ngôi sao vàng, diệt hết 20 xe địch để qua bàn. 100 bàn, càng về sau càng khó.</p>
+  <div class="btn" data-act="cont" id="contBtn">▶ Chơi tiếp</div>
+  <div class="btn" data-act="levels">🔢 Chọn bàn</div>
+  <div class="btn" data-act="online">🌐 Chơi 2 người (online)</div>
+  <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+</div>
+<div class="screen menu" id="levels">
+  <h1>Chọn <span>bàn</span></h1>
+  <p class="sub" id="levelsInfo"></p>
+  <div id="levelGrid"></div>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
+</div>
+<div class="screen menu" id="online">
+  <h1>Chơi <span>2 người</span></h1>
+  <p class="sub" id="roomInfo">Đang tìm phòng…</p>
+  <div id="roomList" class="row"></div>
+  <div class="row"><div class="btn small" data-act="create">➕ Tạo phòng</div><div class="btn small" data-act="home">◀ Quay lại</div></div>
+  <p class="sub">Khi bạn đang chơi một mình, phòng cũng tự mở: bạn bè vào được là chơi chung luôn.</p>
+</div>
+<div class="screen" id="game">
+  <div id="boardWrap"><canvas id="cv"></canvas>
+    <div id="pad">
+      <div class="k" data-d="0">▲</div><div class="k" data-d="3">◀</div><div class="k" data-d="1">▶</div><div class="k" data-d="2">▼</div>
+      <div class="k fire" data-f="1">💥</div><div class="k" data-s="1">🚀</div><div class="k" data-p="1" style="width:46px;height:46px;line-height:42px;font-size:20px">⏸</div>
+    </div>
+  </div>
+  <div id="panel">
+    <div class="lv" id="lvLbl">Bàn 1</div>
+    <div id="enemyIcons"></div>
+    <div class="pl" id="p1Lbl"></div>
+    <div class="pl" id="p2Lbl"></div>
+    <div id="hint" style="font-size:13px;color:#b9b0d8;line-height:1.5"></div>
+  </div>
+</div>
+<script src="../common/mplay.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

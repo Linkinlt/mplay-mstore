@@ -435,6 +435,12 @@ var MP = (function () {
       }
       return;
     }
+    // Menu key (the app forwards the remote's Menu / gamepad X Y as F1): games may use it, otherwise it is Back.
+    if (code === 112 || k === "F1" || k === "ContextMenu" || code === 93) {
+      e.preventDefault();
+      if (!e.repeat && !(MP.onMenuKey && MP.onMenuKey())) window.mplayBack();
+      return;
+    }
     var dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Up: "up", Down: "down", Left: "left", Right: "right" }[k] ||
       { 38: "up", 40: "down", 37: "left", 39: "right" }[code];
     var ok = k === "Enter" || code === 13 || code === 23 || k === " ";
