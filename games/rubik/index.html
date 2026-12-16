@@ -13,6 +13,16 @@
   #modeLbl { font-size: 16px; font-weight: 700; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.1); text-align: center; }
   #modeLbl.turn { background: #ffb020; color: #1b1433; }
   #panel .row { justify-content: flex-start; }
+  #panel .vlbl { color: #b9b0d8; font-size: 13px; margin: 6px 0 -2px; }
+  #panel.active { box-shadow: inset 3px 0 0 #ffd54a; }
+  #panel { overflow-y: auto; }
+  #panel > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #panel .row > * { margin: 3px; }
+  #panel.active #hint { display: none; }
+  #panel .btn.ic { min-width: 40px; padding: 7px 0; }
+  #status { margin-bottom: 4px; }
+  #timer { line-height: 1.15; }
+  #panel .row .btn.small { padding: 7px 11px; }
   .sizes .btn { min-width: 0; width: 82px; padding: 12px 0; font-size: 20px; }
   #topTable { border-collapse: collapse; min-width: 420px; max-width: 92vw; font-size: 17px; background: rgba(0,0,0,.25); border-radius: 12px; overflow: hidden; }
   #topTable th, #topTable td { padding: 7px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -74,6 +84,11 @@
     <div id="info"></div>
     <div id="modeLbl"></div>
     <div class="row"><div class="btn small" data-act="menu">☰ Menu</div><div class="btn small" data-act="topNow">🏆 Top</div></div>
+    <div class="vlbl">Cỡ khối (nhỏ · to · gốc)</div>
+    <div class="row"><div class="btn small ic" data-act="zoom" data-v="-1">➖</div><div class="btn small ic" data-act="zoom" data-v="1">➕</div><div class="btn small ic" data-act="viewReset">🎯</div></div>
+    <div class="vlbl">Góc nhìn 3D</div>
+    <div class="row"><div class="btn small ic" data-act="yaw" data-v="1">◀</div><div class="btn small ic" data-act="yaw" data-v="-1">▶</div><div class="btn small ic" data-act="pitch" data-v="1">▲</div><div class="btn small ic" data-act="pitch" data-v="-1">▼</div></div>
+    <div class="row"><div class="btn small" data-act="toCube" id="toCube">🧊 Về khối</div></div>
     <div id="hint"></div>
   </div>
 </div>
@@ -180,7 +195,7 @@
     newCube(n);
     scramble();
     G.playing = true; G.started = false; G.done = false; G.moves = 0; G.acc = 0; G.paused = false;
-    G.queue = []; G.anim = null; G.turnMode = false;
+    G.queue = []; G.anim = null; G.turnMode = false; G.panel = false; $("panel").className = "";
     G.cursor = [Math.floor(N / 2), Math.floor(N / 2)];
     $("sizeLbl").textContent = N + "×" + N;
     $("timer").className = "wait";
@@ -194,9 +209,10 @@
     $("info").innerHTML = "Số bước: <b>" + G.moves + "</b><br>Kỷ lục " + N + "×" + N + ": <b>" + (b ? fmtTime2(b) : "chưa có") + "</b>";
     var ml = $("modeLbl");
     ml.className = G.turnMode ? "turn" : "";
-    ml.textContent = G.turnMode ? "🔄 XOAY: ◀ ▶ hàng · ▲ ▼ cột (OK: thôi)" : "🎯 CHỌN: mũi tên di chuyển (OK: xoay)";
+    ml.textContent = G.panel ? "⚙ THANH BÊN (Back: về khối)" : G.turnMode ? "🔄 XOAY: ◀ ▶ hàng · ▲ ▼ cột (OK/Back: thôi)" : "🎯 CHỌN: mũi tên di chuyển (OK: xoay)";
     $("hint").innerHTML = MP.usingKeys || !("ontouchstart" in window)
-      ? "Điều khiển: mũi tên chọn ô ở mặt trước, OK để chuyển sang xoay.<br>Ra quá mép thì cả khối quay sang mặt bên.<br>Back: menu."
+      ? (G.panel ? "Đang ở thanh bên: chỉnh cỡ khối, góc nhìn.<br>Back hoặc 🧊 Về khối để quay lại xoay."
+        : "Mũi tên chọn ô ở mặt trước, OK để chuyển sang xoay.<br>Ra quá mép thì cả khối quay sang mặt bên.<br>Giữ OK: sang thanh bên (cỡ khối, góc nhìn).<br>Back: thôi xoay / menu.")
       : "Vuốt trên một ô để xoay hàng / cột đó.<br>Vuốt ra ngoài khối để quay cả khối.";
   }
 
@@ -313,7 +329,15 @@
 
   // ------------------------------------------------------------------ drawing (plain 2D canvas: works on old TV WebViews)
   var cv, ctx, dpr = 1, W = 0, Hh = 0, scale = 100, cx = 0, cy = 0;
-  var YAW = -0.62, PITCH = 0.5, CAM = 7;
+  var YAW0 = -0.62, PITCH0 = 0.5, CAM = 7;
+  var YAW = +MP.store.get("rubik_yaw", YAW0), PITCH = +MP.store.get("rubik_pitch", PITCH0), ZOOM = +MP.store.get("rubik_zoom", 1);
+  if (isNaN(YAW)) YAW = YAW0;
+  if (isNaN(PITCH)) PITCH = PITCH0;
+  if (isNaN(ZOOM)) ZOOM = 1;
+  function saveView() {
+    MP.store.set("rubik_yaw", YAW.toFixed(3)); MP.store.set("rubik_pitch", PITCH.toFixed(3)); MP.store.set("rubik_zoom", ZOOM.toFixed(2));
+    resize(); draw();
+  }
   var drawn = []; // visible stickers, for touch
   function resize() {
     var wrap = $("boardWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
@@ -322,7 +346,7 @@
     W = w; Hh = h;
     cv.style.width = w + "px"; cv.style.height = h + "px";
     cv.width = w * dpr; cv.height = h * dpr;
-    scale = Math.min(w, h) * 0.3;
+    scale = Math.min(w, h) * 0.27 * ZOOM;
     cx = w / 2 - Math.min(w, h) * 0.02; cy = h / 2 + Math.min(w, h) * 0.04;
   }
   function view(p) { return rot(rot(p, 1, YAW), 0, PITCH); }
@@ -390,7 +414,7 @@
           ctx.fill();
           drawn.push({ s: sticker, pts: pts, mv: it.mv });
           // Remote cursor on the front face.
-          if (MP.usingKeys && !G.done && n[2] === 1 && c[0] === curPos[0] && c[1] === curPos[1] && !it.mv) {
+          if (MP.usingKeys && !G.done && !G.panel && n[2] === 1 && c[0] === curPos[0] && c[1] === curPos[1] && !it.mv) {
             ctx.lineWidth = Math.max(3, scale / N * 0.09);
             ctx.strokeStyle = G.turnMode ? "#ff2bd6" : "#000";
             ctx.stroke();
@@ -402,7 +426,7 @@
       }
     });
     // In turn mode, show which row and column will move.
-    if (MP.usingKeys && G.turnMode && !G.done && !a) arrows(curPos);
+    if (MP.usingKeys && G.turnMode && !G.panel && !G.done && !a) arrows(curPos);
   }
   function arrows(curPos) {
     var u = 1 / N;
@@ -416,7 +440,37 @@
   }
 
   // ------------------------------------------------------------------ remote / keyboard
+  // Hold OK: jump to the side panel (menu, size, 3D view). Back or "Về khối" returns to the cube.
+  G.panel = false;
+  function panelMode(on) {
+    G.panel = on;
+    $("panel").className = on ? "active" : "";
+    if (on) { G.turnMode = false; MP.play("select"); MP.setFocus(document.querySelector('#panel [data-act="zoom"][data-v="1"]'));
+      MP.toast("⚙ Chỉnh cỡ khối và góc nhìn · Back để về khối", 2500); }
+    else MP.setFocus(null);
+    updatePanel(); draw();
+  }
+  var okTimer = null, okLong = false;
+  function isOkKey(e) { return e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23 || e.key === " "; }
+  function cubeKeys() { return MP.current === "game" && G.playing && !G.done && !G.panel && !MP.dialogOpen(); }
+  window.addEventListener("keydown", function (e) {
+    if (!isOkKey(e) || !cubeKeys()) return;
+    e.preventDefault(); e.stopPropagation();
+    MP.usingKeys = true;
+    if (okTimer || okLong) return; // held: key repeats
+    okTimer = setTimeout(function () { okTimer = null; okLong = true; panelMode(true); }, 600);
+  }, true);
+  window.addEventListener("keyup", function (e) {
+    if (!isOkKey(e)) return;
+    if (okLong) { okLong = false; e.preventDefault(); return; }
+    if (!okTimer) return;
+    clearTimeout(okTimer); okTimer = null;
+    e.preventDefault();
+    if (cubeKeys()) { G.turnMode = !G.turnMode; MP.play("select"); updatePanel(); draw(); }
+  }, true);
+
   MP.onGameKey = function (dir, ok) {
+    if (G.panel) return false; // remote moves between the panel buttons
     if (!G.playing || G.done) return false;
     if (!MP.usingKeys) MP.usingKeys = true;
     if (ok) { G.turnMode = !G.turnMode; MP.play("select"); updatePanel(); draw(); return true; }
@@ -506,14 +560,19 @@
     MP.dialog("📖 Cách chơi Rubik",
       "Mục tiêu: xoay để mỗi mặt chỉ còn một màu.\n\n" +
       "Điều khiển (remote / tay cầm):\n• Mũi tên: chọn ô ở mặt trước (khung trắng)\n• OK: chuyển sang XOAY (khung hồng)\n" +
-      "  ◀ ▶ xoay hàng ngang chứa ô đó, ▲ ▼ xoay cột dọc\n• OK lần nữa: về chế độ chọn\n" +
+      "  ◀ ▶ xoay hàng ngang chứa ô đó, ▲ ▼ xoay cột dọc\n• OK lần nữa hoặc Back: về chế độ chọn\n• Giữ OK: sang thanh bên để phóng to / thu nhỏ khối, đổi góc nhìn 3D\n" +
       "• Ở chế độ chọn, đi quá mép: quay cả khối để thấy mặt bên\n• Back: menu, đồng hồ tạm dừng\n\n" +
       "Màn hình cảm ứng: vuốt trên ô để xoay hàng / cột, vuốt ra ngoài khối để quay cả khối.\n\n" +
       "Xoay nước đầu tiên là bắt đầu tính giờ. Quay cả khối không tính bước.", [["OK", null]]);
   }
 
   MP.onBack = function () {
-    if (MP.current === "game") { if (G.done) { showTop(N, null); return true; } gameMenu(); return true; }
+    if (MP.current === "game") {
+      if (G.panel) { panelMode(false); return true; }
+      if (G.turnMode && !G.done) { G.turnMode = false; MP.play("select"); updatePanel(); draw(); return true; }
+      if (G.done) { showTop(N, null); return true; }
+      gameMenu(); return true;
+    }
     if (MP.current === "top" && G.playing && !G.done) { MP.show("game"); return true; }
     if (MP.current === "top" && topOpts) { MP.show("home"); return true; }
     return false;
@@ -550,6 +609,11 @@
       sound: function () { MP.soundDialog(); },
       menu: gameMenu,
       topNow: function () { showTop(N, null); },
+      zoom: function (el) { ZOOM = Math.max(0.6, Math.min(1.5, ZOOM + 0.1 * +el.getAttribute("data-v"))); saveView(); },
+      yaw: function (el) { YAW = Math.max(-1.35, Math.min(1.35, YAW + 0.15 * +el.getAttribute("data-v"))); saveView(); },
+      pitch: function (el) { PITCH = Math.max(-1.1, Math.min(1.1, PITCH + 0.15 * +el.getAttribute("data-v"))); saveView(); },
+      viewReset: function () { YAW = YAW0; PITCH = PITCH0; ZOOM = 1; saveView(); },
+      toCube: function () { panelMode(false); },
     },
   });
   if (MP.param("test")) window.RB = { G: G, drawn: function () { return drawn; }, newCube: newCube, applyTurn: applyTurn, draw: draw, solved: solved };
