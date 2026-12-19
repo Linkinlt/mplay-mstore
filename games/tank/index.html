@@ -25,6 +25,23 @@
     color: #fff; font-size: 26px; line-height: 60px; text-align: center; pointer-events: auto; -webkit-user-select: none; user-select: none; touch-action: none; }
   #pad .k.on { background: rgba(255,213,74,.5); }
   #pad .fire { width: 84px; height: 84px; line-height: 80px; font-size: 30px; }
+  /* Phone sideways: compact info in the right column, above the fire buttons */
+  body.touchL #panel { position: absolute; right: 8px; top: 46px; padding: 0; background: none; font-size: 12px; z-index: 2; pointer-events: none; }
+  body.touchL #panel > * { margin-bottom: 5px; }
+  body.touchL #panel .lv { font-size: 16px; }
+  body.touchL #panel .pl { font-size: 12px; line-height: 1.35; padding: 3px 6px; }
+  body.touchL #enemyIcons { font-size: 12px; }
+  body.touchL #enemyIcons span { display: none; }
+  body.touchL #hint { display: none; }
+  body.touchL #pad .k { font-size: 22px; }
+  body.touchP #panel { position: absolute; left: 8px; right: 8px; top: 58px; padding: 0; background: none; z-index: 2; pointer-events: none;
+    flex-direction: row; flex-wrap: wrap; align-items: center; width: auto; }
+  body.touchP #panel > * { margin: 2px 8px 2px 0; }
+  body.touchP #panel .lv { font-size: 16px; }
+  body.touchP #panel .pl { font-size: 12px; line-height: 1.35; padding: 3px 6px; }
+  body.touchP #enemyIcons { font-size: 12px; }
+  body.touchP #enemyIcons span { display: none; }
+  body.touchP #hint { display: none; }
   @media (max-aspect-ratio: 1/1) { #pad .k { width: 58px; height: 58px; line-height: 54px; } }
 </style>
 </head>

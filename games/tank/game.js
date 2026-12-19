@@ -666,7 +666,14 @@
 
   // ------------------------------------------------------------------ drawing
   var cv = $("cv"), ctx = cv.getContext("2d"), U = 20, OX = 0, OY = 0, dpr = 1, CW = 0, CH = 0;
+  // Phone held sideways: field in the middle, pad on the left, info + fire buttons on the right.
+  var SIDE = 0;
+  function isTouch() { return /(^| )touch( |$)/.test(document.body.className); }
+  function isTouchL() { return isTouch() && window.innerWidth > window.innerHeight; }
+  function isTouchP() { return isTouch() && window.innerWidth <= window.innerHeight; }
   function resize() {
+    var tl = isTouchL(), tp = isTouchP();
+    document.body.className = document.body.className.replace(/ ?touch[LP]/g, "") + (tl ? " touchL" : "") + (tp ? " touchP" : "");
     var wrap = $("boardWrap"), w = wrap.clientWidth, h = wrap.clientHeight;
     if (!w || !h) return;
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -674,9 +681,15 @@
     cv.style.width = w + "px"; cv.style.height = h + "px";
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     var size = Math.min(w, h) - 8;
+    if (tl) size = Math.min(h - 6, w - 2 * Math.max(150, w * 0.2));
+    var topH = tp ? 60 + (lastPH = $("panel").offsetHeight) : 0;
+    if (tp) size = Math.min(w - 8, h - topH - 3 * 64 - 20);
     U = Math.floor(size / W * 4) / 4;
-    OX = Math.round((w - U * W) / 2); OY = Math.round((h - U * W) / 2);
+    OX = Math.round((w - U * W) / 2); OY = tp ? topH : Math.round((h - U * W) / 2);
+    SIDE = OX;
+    $("panel").style.width = tl ? Math.max(120, SIDE - 16) + "px" : "";
     placePad();
+    lastPanel = 0;
   }
   var COL = {
     p1: ["#f2c230", "#a77f0c"], p2: ["#47c26a", "#22793c"], p3: ["#4aa3ff", "#245f99"], p4: ["#e46ae8", "#8a2f8f"],
@@ -885,16 +898,18 @@
     v.bullets = guestView.bullets.map(function (b) { return { x: b.x + DX[b.dir] * 14 * dtb, y: b.y + DY[b.dir] * 14 * dtb, dir: b.dir, sp: b.sp }; });
     return v;
   }
-  var lastPanel = 0;
+  var lastPanel = 0, lastPH = 0;
   function updatePanel() {
     var v = currentView();
     if (!v) return;
     $("lvLbl").textContent = "Bàn " + v.lv + " / " + LEVELS;
     var icons = "";
     for (var i = 0; i < v.left; i++) icons += "▪";
-    $("enemyIcons").textContent = "Địch còn " + v.left + "  " + icons;
+    $("enemyIcons").innerHTML = "Địch còn " + v.left + " <span>" + icons + "</span>";
+    var compact = isTouch();
     function pl(p, name, col) {
       if (!p || !p.on) return "";
+      if (compact) return '<span style="color:' + col + '">■</span> <b>' + MP.esc(name.split(" ")[0]) + "</b> " + (p.out ? "hết mạng" : "❤" + p.lives + " ⭐" + p.star + " 🚀" + p.sp) + (S && S.two || role === "guest" ? " · " : "<br>Điểm ") + "<b>" + p.score + "</b>";
       return '<span style="color:' + col + '">■</span> <b>' + MP.esc(name) + "</b>" + (p.out ? " · <i>hết mạng</i>" : "") +
         "<br>❤ " + p.lives + " · ⭐ " + p.star + " · 🚀 " + p.sp + "<br>Điểm: <b>" + p.score + "</b>";
     }
@@ -907,6 +922,7 @@
     }
     $("hint").innerHTML = "◀▲▶▼ đi · OK bắn (giữ để bắn liên tục)<br>Menu: bắn 🚀 đạn đặc biệt (nổ phá cả tường thép)<br>Back: tạm dừng" +
       (role === "host" && S && MP.net.room && S.players.filter(function (q) { return q.on; }).length < NP ? "<br>🚪 Phòng " + MP.net.room + " đang mở · tối đa 4 người" : "");
+    if (isTouchP() && $("panel").offsetHeight !== lastPH) resize();
   }
 
   // ------------------------------------------------------------------ main loop
@@ -983,12 +999,25 @@
     var pad = $("pad"), w = CW, h = CH, s = Math.max(52, Math.min(70, Math.min(w, h) * 0.13));
     var ks = pad.querySelectorAll(".k");
     var bx = 14, by = h - s * 3 - 14;
+    if (isTouchL()) { s = Math.max(44, Math.min(72, SIDE / 3.3, h * 0.19)); bx = Math.max(6, (SIDE - s * 3) / 2); by = h - s * 3 - 12; }
+    if (isTouchP()) {
+      var below = h - (OY + U * W);
+      s = Math.max(46, Math.min(74, below / 3.2, w / 6.5));
+      bx = 12; by = OY + U * W + Math.max(6, (below - s * 3) / 2);
+      SIDE = (w - s * 2.3 - 24) / 2 > 0 ? s * 2.6 : SIDE;
+    }
+    Array.prototype.forEach.call(ks, function (k) {
+      if (k.getAttribute("data-p")) return;
+      k.style.width = k.style.height = (k.getAttribute("data-f") ? s * 1.3 : s) + "px";
+      k.style.lineHeight = (k.getAttribute("data-f") ? s * 1.3 : s) - 4 + "px";
+      k.style.fontSize = Math.round((k.getAttribute("data-f") ? s * 1.3 : s) * 0.42) + "px";
+    });
     var pos = { 0: [bx + s, by], 3: [bx, by + s], 1: [bx + s * 2, by + s], 2: [bx + s, by + s * 2] };
     Array.prototype.forEach.call(ks, function (k) {
       var d = k.getAttribute("data-d");
       if (d !== null) { k.style.left = pos[d][0] + "px"; k.style.top = pos[d][1] + "px"; }
-      else if (k.getAttribute("data-f")) { k.style.left = (w - s * 1.6 - 14) + "px"; k.style.top = (h - s * 1.6 - 18) + "px"; }
-      else if (k.getAttribute("data-s")) { k.style.left = (w - s * 2.6 - 24) + "px"; k.style.top = (h - s * 2.6 - 6) + "px"; }
+      else if (k.getAttribute("data-f")) { k.style.left = (w - s * 1.3 - Math.max(10, (SIDE - s * 2.3) / 2)) + "px"; k.style.top = (h - s * 1.3 - 14) + "px"; }
+      else if (k.getAttribute("data-s")) { k.style.left = (w - s * 2.3 - Math.max(14, (SIDE - s * 2.3) / 2)) + "px"; k.style.top = (h - s * 2.3 - 16) + "px"; }
       else if (k.getAttribute("data-p")) { k.style.left = "10px"; k.style.top = "10px"; }
     });
   }
