@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Giữ vườn · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  #play { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #1d3b16; }
+  #play canvas { position: absolute; left: 0; top: 0; touch-action: none; }
+  #levelGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 640px; }
+  #levelGrid .btn { min-width: 0; width: 54px; padding: 8px 0; margin: 3px; font-size: 16px; }
+  #levelGrid .btn.locked { opacity: .35; }
+</style>
+</head>
+<body>
+<div class="screen menu" id="home">
+  <h1>Giữ <span>vườn</span></h1>
+  <p class="sub">Trồng cây chặn đàn xác sống kéo vào nhà. Hoa nắng làm ra ⚡ nắng để mua cây. 50 màn, cây mới mở dần.</p>
+  <div class="btn" data-act="cont" id="contBtn">▶ Chơi tiếp</div>
+  <div class="btn" data-act="levels">🔢 Chọn màn</div>
+  <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+</div>
+<div class="screen menu" id="levels">
+  <h1>Chọn <span>màn</span></h1>
+  <p class="sub" id="levelsInfo"></p>
+  <div id="levelGrid"></div>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
+</div>
+<div class="screen" id="game"><div id="play"><canvas id="cv"></canvas></div></div>
+<script src="../common/mplay.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

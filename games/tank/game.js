@@ -21,9 +21,11 @@
   var BASE_X = 12, BASE_Y = 24;
   var FORT = [[11, 23], [12, 23], [13, 23], [14, 23], [11, 24], [14, 24], [11, 25], [14, 25]];
   var SPAWN_E = [[0, 0], [12, 0], [24, 0]];
-  var SPAWN_P = [[8, 24], [16, 24]];
+  var SPAWN_P = [[8, 24], [16, 24], [4, 24], [20, 24]];
+  var NP = 4; // up to 4 players (online)
 
   var store = MP.store;
+  var COLOR_NAME = ["vàng", "xanh lá", "xanh dương", "tím"], COLOR_HEX = ["#f2c230", "#47c26a", "#4aa3ff", "#e46ae8"];
   var maxLv = Math.max(1, Math.min(LEVELS, +store.get("tank_maxlv", 1) || 1));
 
   // ------------------------------------------------------------------ sounds (Web Audio via the shared engine)
@@ -143,14 +145,36 @@
   var S = null;           // the running game (host or solo)
   var role = "solo";      // solo | host | guest
   var peerName = "";
-  var inp = { 1: { d: -1, f: false, sp: 0, spDone: 0 }, 2: { d: -1, f: false, sp: 0, spDone: 0 } };
+  var names = {};          // online slot -> player name (slot 1 = host = P1)
+  var mySlot = 1;          // which player this device drives
+  function freshInp() { return { d: -1, f: false, sp: 0, spDone: 0 }; }
+  var inp = { 1: freshInp(), 2: freshInp(), 3: freshInp(), 4: freshInp() };
 
   function newPlayer(n) { return { n: n, lives: 3, star: 0, sp: 1, score: 0, kills: [0, 0, 0, 0], tank: null, respawn: 0.4, out: false, on: true }; }
-  function newRun(lv, two) {
-    S = { lv: lv, players: [newPlayer(1), newPlayer(2)], two: !!two };
-    S.players[1].on = !!two;
-    S.players[1].out = !two;
+  // ons: which players take part, e.g. [true, true, false, false]
+  function newRun(lv, ons) {
+    ons = ons || [true, false, false, false];
+    S = { lv: lv, players: [newPlayer(1), newPlayer(2), newPlayer(3), newPlayer(4)] };
+    S.players.forEach(function (p, i) { p.on = !!ons[i]; p.out = !ons[i]; });
+    S.two = ons.slice(1).some(function (x) { return x; });
     startLevel(lv);
+  }
+  function ons() { return S ? S.players.map(function (p) { return p.on; }) : [true, false, false, false]; }
+  // A friend joins in the middle of a level: their tank appears at their start.
+  function addPlayer(n) {
+    if (!S) return;
+    var p = newPlayer(n);
+    p.sp = 3; p.respawn = 0.5;
+    S.players[n - 1] = p;
+    inp[n] = freshInp();
+    S.two = true;
+  }
+  function removePlayer(n) {
+    if (!S) return;
+    var p = S.players[n - 1];
+    if (p.tank) { p.tank.dead = true; S.tanks = S.tanks.filter(function (t) { return !t.dead; }); }
+    p.on = false; p.out = true; p.tank = null;
+    S.two = S.players.slice(1).some(function (q) { return q.on; });
   }
   function startLevel(lv) {
     S.lv = lv;
@@ -166,7 +190,7 @@
       p.tank = null; p.respawn = 0.2; p.kills = [0, 0, 0, 0];
       if (p.on && !p.out) p.sp = Math.min(9, p.sp + 2);
     });
-    inp[1].spDone = inp[1].sp; inp[2].spDone = inp[2].sp;
+    for (var n = 1; n <= NP; n++) inp[n].spDone = inp[n].sp;
     if (lv > maxLv && role !== "guest") { maxLv = lv; store.set("tank_maxlv", lv); }
   }
   function cell(x, y) { return x < 0 || y < 0 || x >= W || y >= W ? STEEL : S.map[y * W + x]; }
@@ -383,7 +407,8 @@
     if (S.item) { S.item.t -= dt; if (S.item.t <= 0) S.item = null; }
     // Spawning.
     var alive = S.tanks.filter(function (t) { return !t.pl && !t.dead; }).length;
-    var maxField = Math.min(8, 4 + ((S.lv / 30) | 0) + (S.two ? 2 : 0));
+    var humans = S.players.filter(function (p) { return p.on; }).length;
+    var maxField = Math.min(9, 4 + ((S.lv / 30) | 0) + Math.round((humans - 1) * 1.5));
     S.spawnT -= dt;
     if (S.toSpawn > 0 && alive < maxField && S.spawnT <= 0) {
       var sp = SPAWN_E[S.spawnIdx % 3];
@@ -482,7 +507,7 @@
     if (k === 4) S.tanks.forEach(function (o) { if (!o.pl && !o.dead && o.spawn <= 0) killTank(o, null, false); });
     if (k === 5) p.lives++;
     if (k === 6) p.sp = Math.min(9, p.sp + 2);
-    S.toast = (pl === 1 ? "P1" : "P2") + ": " + ITEM_ICON[k] + " " + ITEM_NAME[k];
+    S.toast = "P" + pl + ": " + ITEM_ICON[k] + " " + ITEM_NAME[k];
   }
   function reward(lv) {
     if (S.rewarded) return;
@@ -504,7 +529,7 @@
     }
     // Game over: the host chooses.
     MP.dialog("💥 Thua rồi", (S.baseAlive ? "Hết xe tăng." : "Ngôi sao vàng đã bị phá.") + "\nBàn " + S.lv + " · Điểm: " + S.players[0].score, [
-      ["🔁 Chơi lại bàn " + S.lv, function () { newRun(S.lv, S.two); }],
+      ["🔁 Chơi lại bàn " + S.lv, function () { newRun(S.lv, ons()); }],
       ["☰ Menu", quitToHome],
     ]);
   }
@@ -550,40 +575,53 @@
       if (net.quietCreate) { net.quietCreate = false; if (S && role === "solo") role = "host"; return; }
       MP.closeDialog();
       role = "host";
-      newRun(maxLv, false);
+      newRun(maxLv);
       startGameScreen();
       MP.toast("🚪 Đã mở phòng " + d.room + " · chơi trước, có bạn vào sẽ được hỏi", 3500);
     });
     net.on("knock", function (d) {
       MP.play("knock");
-      MP.dialog("Có người muốn vào chơi cùng", (d.name || "Người chơi") + " muốn vào phòng.\nCho vào thì cả hai chơi lại bàn hiện tại.", [
+      MP.dialog("Có người muốn vào chơi cùng", (d.name || "Người chơi") + " muốn vào phòng.\nCho vào thì xe của bạn ấy xuất hiện ngay ở bàn này.", [
         ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
         ["Không", function () { net.send({ op: "knock_reply", accept: false }); }],
       ]);
     });
     net.on("knock_cancel", function () { MP.closeDialog(); });
-    net.on("start", function (d) {
-      peerName = d.peer || "Bạn chơi";
+    // Up to 4 players: the relay sends "welcome" to the one who came in and "joined" to the others.
+    net.on("welcome", function (d) {
+      names = d.names || {};
+      mySlot = d.slot || 2;
+      peerName = names["1"] || "Chủ phòng";
       MP.closeDialog();
       MP.play("knock");
-      if (net.host) {
-        role = "host";
-        inp[2] = { d: -1, f: false, sp: 0, spDone: 0 };
-        newRun(S ? S.lv : maxLv, true);
-        lastMapSent = -1;
-        startGameScreen();
-        MP.toast("👥 " + peerName + " đã vào · cùng giữ ngôi sao!", 3000);
-      } else {
-        role = "guest";
-        S = null; guestView = null; prevView = null;
-        inp[1] = { d: -1, f: false, sp: 0, spDone: 0 };
-        startGameScreen();
-        MP.toast("👥 Vào phòng của " + peerName + " · bạn là xe xanh (P2)", 3500);
-      }
+      role = "guest";
+      S = null; guestView = null; prevView = null;
+      inp[1] = freshInp();
+      startGameScreen();
+      MP.toast("👥 Vào phòng của " + peerName + " · bạn là xe " + COLOR_NAME[mySlot - 1] + " (P" + mySlot + ")", 3500);
+    });
+    net.on("joined", function (d) {
+      names = d.names || names;
+      MP.play("knock");
+      if (role === "guest") { MP.toast("👋 " + d.name + " vào chơi (P" + d.slot + ")", 2500); return; }
+      MP.closeDialog();
+      role = "host";
+      if (!S) { newRun(maxLv); startGameScreen(); }
+      addPlayer(d.slot);
+      lastMapSent = -1;
+      if (MP.current !== "game") startGameScreen();
+      MP.toast("👥 " + d.name + " vào chơi · xe " + COLOR_NAME[d.slot - 1] + " (P" + d.slot + ")", 3000);
+    });
+    // Older relay (2-player rooms): treat the guest as P2.
+    net.on("start", function (d) {
+      if (net.host) { names = { "1": MP.name, "2": d.peer || "Bạn chơi" }; net.handlers.joined({ slot: 2, name: d.peer || "Bạn chơi", names: names }); }
+      else net.handlers.welcome({ slot: 2, names: { "1": d.peer || "Chủ phòng", "2": MP.name } });
     });
     net.on("in", function (d) {
       if (role !== "host") return;
-      var k = inp[2];
+      var n = +d.from || 2;
+      if (n < 2 || n > NP) return;
+      var k = inp[n];
       k.d = +d.d; k.f = !!d.f;
       if (d.sp !== k.sp) k.sp = d.sp;
     });
@@ -601,12 +639,12 @@
     });
     net.on("snd", function (d) { if (role === "guest") sfx(d.n); });
     net.on("peer_left", function (d) {
+      if (d.names) names = d.names;
       if (role === "host" && S) {
-        S.two = false;
-        var p = S.players[1];
-        if (p.tank) { p.tank.dead = true; S.tanks = S.tanks.filter(function (t) { return !t.dead; }); }
-        p.on = false; p.out = true; p.tank = null;
-        MP.toast("👋 " + (peerName || "Bạn chơi") + " đã rời phòng", 3000);
+        removePlayer(d.slot || 2);
+        MP.toast("👋 " + (d.name || "Bạn chơi") + " đã rời phòng", 3000);
+      } else if (role === "guest" && !d.host && d.slot) {
+        MP.toast("👋 " + (d.name || "Một người") + " đã rời phòng", 2500);
       } else if (role === "guest") {
         role = "solo";
         MP.dialog("Chủ phòng đã rời", "Ván chơi chung kết thúc.", [["OK", quitToHome]]);
@@ -641,7 +679,7 @@
     placePad();
   }
   var COL = {
-    p1: ["#f2c230", "#a77f0c"], p2: ["#47c26a", "#22793c"],
+    p1: ["#f2c230", "#a77f0c"], p2: ["#47c26a", "#22793c"], p3: ["#4aa3ff", "#245f99"], p4: ["#e46ae8", "#8a2f8f"],
     e: [["#c9c9d1", "#77778a"], ["#9fd3ff", "#4c7aa3"], ["#ffb0c8", "#a5566e"], ["#d8d8d8", "#6b6b6b"]],
     armor: ["#ffffff", "#e6c35c", "#7fd38b", "#b8b8c8"],
   };
@@ -701,8 +739,7 @@
       return;
     }
     var c;
-    if (t.pl === 1) c = COL.p1;
-    else if (t.pl === 2) c = COL.p2;
+    if (t.pl) c = COL["p" + t.pl];
     else if (t.bonus && (now / 160 | 0) % 2) c = ["#ff4a4a", "#8a1f1f"];
     else if (t.kind === 3) c = [COL.armor[Math.max(0, Math.min(3, 4 - t.hp))], "#5d5d6b"];
     else c = COL.e[t.kind];
@@ -861,13 +898,15 @@
       return '<span style="color:' + col + '">■</span> <b>' + MP.esc(name) + "</b>" + (p.out ? " · <i>hết mạng</i>" : "") +
         "<br>❤ " + p.lives + " · ⭐ " + p.star + " · 🚀 " + p.sp + "<br>Điểm: <b>" + p.score + "</b>";
     }
-    var meName = MP.name || "Bạn";
-    var n1 = role === "guest" ? peerName : meName, n2 = role === "guest" ? meName : peerName || "Bạn chơi";
-    $("p1Lbl").innerHTML = pl(v.players[0], "P1 " + n1, "#f2c230");
-    $("p2Lbl").innerHTML = pl(v.players[1], "P2 " + n2, "#47c26a");
-    $("p2Lbl").style.display = v.players[1] && v.players[1].on ? "" : "none";
+    for (var n = 1; n <= NP; n++) {
+      var el = $("p" + n + "Lbl"), p = v.players[n - 1];
+      var nm = n === 1 && role !== "guest" ? MP.name || "Bạn" : names[String(n)] || (n === mySlot && role === "guest" ? MP.name : "Người chơi");
+      if (role === "guest" && n === mySlot) nm += " (bạn)";
+      el.innerHTML = pl(p, "P" + n + " " + nm, COLOR_HEX[n - 1]);
+      el.style.display = p && p.on ? "" : "none";
+    }
     $("hint").innerHTML = "◀▲▶▼ đi · OK bắn (giữ để bắn liên tục)<br>Menu: bắn 🚀 đạn đặc biệt (nổ phá cả tường thép)<br>Back: tạm dừng" +
-      (role === "host" && S && !S.two && MP.net.room ? "<br>🚪 Phòng " + MP.net.room + " đang mở" : "");
+      (role === "host" && S && MP.net.room && S.players.filter(function (q) { return q.on; }).length < NP ? "<br>🚪 Phòng " + MP.net.room + " đang mở · tối đa 4 người" : "");
   }
 
   // ------------------------------------------------------------------ main loop
@@ -992,7 +1031,7 @@
   }
   function soloStart(lv) {
     role = MP.net.room && MP.net.host ? "host" : "solo";
-    newRun(lv, false);
+    newRun(lv);
     startGameScreen();
     // Like the other games: a room opens quietly, so a friend can join.
     if (!MP.net.room) MP.net.autoHost();
@@ -1006,13 +1045,13 @@
   }
   function pauseMenu() {
     if (role === "guest") {
-      MP.dialog("Đang chơi cùng " + peerName, "", [["▶ Chơi tiếp", null], ["🚪 Rời phòng", quitToHome]]);
+      MP.dialog("Đang chơi trong phòng của " + peerName, "", [["▶ Chơi tiếp", null], ["🚪 Rời phòng", quitToHome]]);
       return;
     }
     var two = S && S.two;
     MP.dialog(two ? "Menu (game vẫn chạy)" : "⏸ Tạm dừng", "Bàn " + S.lv + " · Điểm " + S.players[0].score, [
       ["▶ Chơi tiếp", null],
-      ["🔁 Chơi lại bàn này", function () { newRun(S.lv, S.two); }],
+      ["🔁 Chơi lại bàn này", function () { newRun(S.lv, ons()); }],
       ["📖 Cách chơi", help],
       ["🔊 Âm thanh", function () { MP.soundDialog(); }],
       ["☰ Về menu", quitToHome],
@@ -1024,7 +1063,7 @@
       "Remote / tay cầm:\n• Mũi tên: đi\n• OK: bắn (giữ để bắn liên tục)\n• Menu (tay cầm: X / Y): bắn 🚀 đạn đặc biệt, nổ rộng, phá cả tường thép\n• Back: tạm dừng\n\n" +
       "Xe địch nhấp nháy đỏ: bắn trúng rơi ra đồ:\n⭐ nâng cấp súng (3 sao bắn vỡ thép) · 🛡 khiên · ⏰ đóng băng địch · 🧱 tường thép quanh sao · 💣 nổ hết địch · ❤ thêm mạng · 🚀 thêm đạn đặc biệt\n\n" +
       "Mỗi bàn được thêm 2 đạn đặc biệt. Qua bàn được thưởng xu.\n" +
-      "Chơi 2 người: một người chơi, người kia vào phòng từ máy khác.", [["OK", null]]);
+      "Chơi nhiều người (tối đa 4): một người chơi, những người khác vào phòng từ máy khác. Mỗi người một màu xe: vàng, xanh lá, xanh dương, tím.", [["OK", null]]);
   }
   function refreshHome() {
     $("contBtn").textContent = "▶ Chơi tiếp (bàn " + maxLv + ")";

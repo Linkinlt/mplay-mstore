@@ -9,7 +9,9 @@
   #boardWrap { background: #0b0b12; }
   #panel { font-size: 15px; }
   #panel .lv { font-size: 22px; font-weight: 800; color: #ffd54a; }
-  #panel .pl { line-height: 1.55; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  #panel .pl { line-height: 1.4; padding: 4px 8px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: 14px; }
+  #panel > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #panel { overflow-y: auto; }
   #panel .pl b { color: #ffd54a; }
   #enemyIcons { line-height: 1; letter-spacing: 1px; font-size: 13px; color: #c8c3dc; word-break: break-all; }
   #levelGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 620px; }
@@ -32,7 +34,7 @@
   <p class="sub">Bảo vệ ngôi sao vàng, diệt hết 20 xe địch để qua bàn. 100 bàn, càng về sau càng khó.</p>
   <div class="btn" data-act="cont" id="contBtn">▶ Chơi tiếp</div>
   <div class="btn" data-act="levels">🔢 Chọn bàn</div>
-  <div class="btn" data-act="online">🌐 Chơi 2 người (online)</div>
+  <div class="btn" data-act="online">🌐 Chơi nhiều người (online, tối đa 4)</div>
   <div class="btn" data-act="help">📖 Cách chơi</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
@@ -43,7 +45,7 @@
   <div class="btn small" data-act="home">◀ Quay lại</div>
 </div>
 <div class="screen menu" id="online">
-  <h1>Chơi <span>2 người</span></h1>
+  <h1>Chơi <span>nhiều người</span></h1>
   <p class="sub" id="roomInfo">Đang tìm phòng…</p>
   <div id="roomList" class="row"></div>
   <div class="row"><div class="btn small" data-act="create">➕ Tạo phòng</div><div class="btn small" data-act="home">◀ Quay lại</div></div>
@@ -61,6 +63,8 @@
     <div id="enemyIcons"></div>
     <div class="pl" id="p1Lbl"></div>
     <div class="pl" id="p2Lbl"></div>
+    <div class="pl" id="p3Lbl"></div>
+    <div class="pl" id="p4Lbl"></div>
     <div id="hint" style="font-size:13px;color:#b9b0d8;line-height:1.5"></div>
   </div>
 </div>
