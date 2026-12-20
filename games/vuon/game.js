@@ -79,7 +79,7 @@
       var row = [];
       for (var c = 0; c < COLS; c++) row.push(null);
       G.grid.push(row);
-      G.mowers.push({ x: -0.55, run: false, used: false });
+      G.mowers.push({ x: -0.38, run: false, used: false });
     }
   }
 
@@ -118,13 +118,15 @@
   function tryUse(r, c) {
     var card = G.cards[G.sel];
     if (card.p.id === "shovel") {
-      if (G.grid[r][c]) { G.grid[r][c] = null; sfx("plant"); } else sfx("no");
-      return;
+      if (G.grid[r][c]) { G.grid[r][c] = null; sfx("plant"); return true; }
+      sfx("no");
+      return false;
     }
-    if (G.grid[r][c]) { MP.toast("Ô này đã có cây", 1200); sfx("no"); return; }
-    if (card.cool > 0) { MP.toast(card.p.name + " chưa sẵn sàng", 1200); sfx("no"); return; }
-    if (G.sun < card.p.cost) { MP.toast("Thiếu ⚡ nắng (cần " + card.p.cost + ")", 1400); sfx("no"); return; }
+    if (G.grid[r][c]) { MP.toast("Ô này đã có cây", 1200); sfx("no"); return false; }
+    if (card.cool > 0) { MP.toast(card.p.name + " chưa sẵn sàng", 1200); sfx("no"); return false; }
+    if (G.sun < card.p.cost) { MP.toast("Thiếu ⚡ nắng (cần " + card.p.cost + ")", 1400); sfx("no"); return false; }
     placePlant(r, c, card);
+    return true;
   }
   function spawnZombie(kind, row) {
     var z = ZOMB[kind];
@@ -352,19 +354,50 @@
 
   // ------------------------------------------------------------------ drawing
   var cv = $("cv"), ctx = cv.getContext("2d"), dpr = 1, CW = 0, CH = 0, U = 60, OX = 0, OY = 0, BAR = 0, CARD = 0, BX = 0;
+  // Phones held upright: the whole page is turned sideways, this game is only played in landscape.
+  var ROT = false, SIDEBAR = false, PERCOL = 10, SUNX = 0, SUNY = 0, LBW = 0;
+  function isTouchDev() { return ("ontouchstart" in window || navigator.maxTouchPoints > 0) && !MP.param("tv"); }
+  function setRotation() {
+    var want = isTouchDev() && window.innerHeight > window.innerWidth;
+    if (want !== ROT) {
+      ROT = want;
+      document.documentElement.className = document.documentElement.className.replace(/ ?rot/g, "") + (ROT ? " rot" : "");
+    }
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) { /* not allowed here */ }
+  }
   function resize() {
-    var w = window.innerWidth, h = window.innerHeight;
+    setRotation();
+    var w = ROT ? window.innerHeight : window.innerWidth, h = ROT ? window.innerWidth : window.innerHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     CW = w; CH = h;
     cv.style.width = w + "px"; cv.style.height = h + "px";
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    // lawn = 9 columns + the house strip on the left + the street on the right; bar on top
-    U = Math.floor(Math.min(w / (COLS + 1.9), h / (ROWS + 1.85)));
-    BAR = Math.round(U * 1.3);
-    OX = Math.round((w - U * (COLS + 1.9)) / 2 + U * 0.9);
-    OY = Math.round(BAR + Math.max(4, (h - BAR - U * ROWS - U * 0.5) / 2));
-    CARD = Math.min(Math.round(U * 0.95), Math.floor((w - U * 2.2 - 150) / (G ? G.cards.length : 10)) - 6);
-    BX = Math.round(U * 2.1);
+    var n = G ? G.cards.length : 10;
+    // Wide screens (phones sideways): the cards go in a column on the left, so the lawn can be taller.
+    SIDEBAR = w / h >= 1.85;
+    if (SIDEBAR) {
+      U = Math.floor(Math.min(w / (COLS + 3.0), (h - 6) / (ROWS + 0.5)));
+      var ncol = 1;
+      PERCOL = n;
+      CARD = Math.floor((h - U * 0.95) / n / 1.15) - 6;
+      if (CARD < U * 0.62) { ncol = 2; PERCOL = Math.ceil(n / 2); CARD = Math.min(Math.round(U * 0.8), Math.floor((h - U * 0.95) / PERCOL / 1.15) - 6); }
+      CARD = Math.min(CARD, Math.round(U * 0.85));
+      LBW = 8 + ncol * (CARD + 6) + 4;
+      LBW = Math.max(LBW, Math.round(U * 1.2));
+      U = Math.floor(Math.min((w - LBW) / (COLS + 1.45), (h - 6) / (ROWS + 0.5)));
+      BAR = 0;
+      OX = Math.round(LBW + U * 0.75 + Math.max(0, (w - LBW - U * (COLS + 1.45)) / 2));
+      OY = Math.round(Math.max(4, (h - U * ROWS - U * 0.45) / 2));
+      SUNX = LBW / 2; SUNY = U * 0.45;
+    } else {
+      U = Math.floor(Math.min(w / (COLS + 1.6), h / (ROWS + 1.85)));
+      BAR = Math.round(U * 1.3);
+      OX = Math.round((w - U * COLS) / 2 + U * 0.05);
+      OY = Math.round(BAR + Math.max(4, (h - BAR - U * ROWS - U * 0.5) / 2));
+      CARD = Math.min(Math.round(U * 0.95), Math.floor((w - U * 2.2 - 200) / n) - 6);
+      BX = Math.round(U * 2.1);
+      SUNX = U * 0.9; SUNY = BAR / 2;
+    }
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath();
@@ -502,17 +535,29 @@
     }
     if (z.kind === "giant") { ctx.fillStyle = "#7a5a3a"; ctx.fillRect(x - ss * 0.5, by - ss * 0.95, ss * 0.1, ss * 0.6); }
   }
-  function cardRect(i) { return [BX + i * (CARD + 6), Math.round((BAR - CARD * 1.15) / 2), CARD, Math.round(CARD * 1.15)]; }
+  function cardRect(i) {
+    if (SIDEBAR) {
+      var col = Math.floor(i / PERCOL), row = i % PERCOL, top = Math.round(U * 0.95);
+      return [8 + col * (CARD + 6), top + row * Math.round(CARD * 1.15 + 6), CARD, Math.round(CARD * 1.15)];
+    }
+    return [BX + i * (CARD + 6), Math.round((BAR - CARD * 1.15) / 2), CARD, Math.round(CARD * 1.15)];
+  }
   function render() {
     if (!G) return;
     var t = G.t, r, c, s = U;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // background: sky-ish bar, street, house
-    ctx.fillStyle = "#2a1f14"; ctx.fillRect(0, 0, CW, CH);
-    ctx.fillStyle = "#4a3824"; ctx.fillRect(0, 0, CW, BAR);
-    ctx.fillStyle = "#6c6a66"; ctx.fillRect(OX + COLS * U, OY - U * 0.2, CW, U * ROWS + U * 0.4);
-    ctx.fillStyle = "#b5895a"; ctx.fillRect(0, OY - U * 0.2, OX - U * 0.05, U * ROWS + U * 0.4);
-    ctx.fillStyle = "#8a6038"; for (r = 0; r < ROWS * 2; r++) ctx.fillRect(0, OY - U * 0.2 + r * U * 0.54, OX - U * 0.05, 2);
+    ctx.fillStyle = "#24331b"; ctx.fillRect(0, 0, CW, CH);
+    if (BAR) { ctx.fillStyle = "#4a3824"; ctx.fillRect(0, 0, CW, BAR); }
+    if (SIDEBAR) { ctx.fillStyle = "#4a3824"; ctx.fillRect(0, 0, LBW, CH); }
+    // the street on the right, where they come from (narrow)
+    var stx = OX + COLS * U, stw = Math.min(U * 0.75, CW - stx);
+    ctx.fillStyle = "#6c6a66"; ctx.fillRect(stx, OY - U * 0.15, stw, U * ROWS + U * 0.3);
+    ctx.fillStyle = "#8a8884"; for (r = 0; r < ROWS; r++) ctx.fillRect(stx + stw * 0.45, OY + r * U + U * 0.3, 3, U * 0.4);
+    // the house porch on the left (narrow), with the mowers
+    var hx = OX - U * 0.72;
+    ctx.fillStyle = "#b5895a"; ctx.fillRect(hx, OY - U * 0.15, U * 0.7, U * ROWS + U * 0.3);
+    ctx.fillStyle = "#8a6038"; for (r = 0; r <= ROWS * 2; r++) ctx.fillRect(hx, OY - U * 0.15 + r * U * 0.5, U * 0.7, 2);
     // lawn
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       ctx.fillStyle = (r + c) % 2 ? "#4f9e34" : "#5cae3c";
@@ -520,7 +565,7 @@
     }
     // cursor
     var cu = G.cur;
-    if (cu.zone === "lawn" && !G.over && !G.won) {
+    if (cu.zone === "lawn" && !G.over && !G.won && (MP.usingKeys || G.armed)) {
       var x0 = OX + cu.c * U, y0 = OY + cu.r * U;
       ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(x0, y0, U, U);
       ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(2, U * 0.05); ctx.strokeRect(x0 + 2, y0 + 2, U - 4, U - 4);
@@ -532,9 +577,9 @@
     G.mowers.forEach(function (m, row) {
       if (m.used && !m.run) return;
       var x = OX + m.x * U, y = OY + row * U + U * 0.55;
-      ctx.fillStyle = "#d02a2a"; rr(x - U * 0.28, y - U * 0.14, U * 0.5, U * 0.28, U * 0.06); ctx.fill();
-      circle(x - U * 0.18, y + U * 0.16, U * 0.08, "#222"); circle(x + U * 0.14, y + U * 0.16, U * 0.08, "#222");
-      ctx.strokeStyle = "#555"; ctx.lineWidth = U * 0.04; ctx.beginPath(); ctx.moveTo(x - U * 0.25, y - U * 0.1); ctx.lineTo(x - U * 0.42, y - U * 0.38); ctx.stroke();
+      ctx.fillStyle = "#d02a2a"; rr(x - U * 0.22, y - U * 0.11, U * 0.4, U * 0.22, U * 0.05); ctx.fill();
+      circle(x - U * 0.14, y + U * 0.13, U * 0.065, "#222"); circle(x + U * 0.11, y + U * 0.13, U * 0.065, "#222");
+      ctx.strokeStyle = "#555"; ctx.lineWidth = U * 0.035; ctx.beginPath(); ctx.moveTo(x - U * 0.2, y - U * 0.08); ctx.lineTo(x - U * 0.3, y - U * 0.3); ctx.stroke();
     });
     // plants and zombies, row by row (back to front)
     for (r = 0; r < ROWS; r++) {
@@ -577,14 +622,15 @@
     // suns
     G.suns.forEach(function (sn) {
       var x = OX + sn.x * U, y = OY + sn.y * U;
-      if (sn.fly > 0) { var k = Math.min(1, sn.fly), tx = U * 0.9, ty = BAR / 2; x = (OX + sn.fx * U) * (1 - k) + tx * k; y = (OY + sn.fy * U) * (1 - k) + ty * k; }
+      if (sn.fly > 0) { var k = Math.min(1, sn.fly), tx = SUNX, ty = SUNY; x = (OX + sn.fx * U) * (1 - k) + tx * k; y = (OY + sn.fy * U) * (1 - k) + ty * k; }
       circle(x, y, U * 0.26, "rgba(255,230,80,.35)"); circle(x, y, U * 0.17, "#ffd21a"); circle(x, y, U * 0.09, "#fff6b0");
     });
     // top bar: sun counter + cards
-    ctx.fillStyle = "#2d2216"; rr(U * 0.2, BAR * 0.12, U * 1.6, BAR * 0.76, U * 0.15); ctx.fill();
-    circle(U * 0.6, BAR / 2, U * 0.2, "#ffd21a");
-    ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.round(U * 0.36) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(G.sun, U * 1.25, BAR / 2);
+    var sbw = SIDEBAR ? LBW - 10 : U * 1.6, sbh = SIDEBAR ? U * 0.75 : BAR * 0.76, sbx = SIDEBAR ? 5 : U * 0.2, sby = SIDEBAR ? U * 0.08 : BAR * 0.12;
+    ctx.fillStyle = "#2d2216"; rr(sbx, sby, sbw, sbh, U * 0.15); ctx.fill();
+    circle(sbx + sbh * 0.5, sby + sbh / 2, Math.min(U * 0.2, sbh * 0.3), "#ffd21a");
+    ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.round(Math.min(U * 0.36, sbh * 0.5)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(G.sun, sbx + sbh + (sbw - sbh) / 2 - 2, sby + sbh / 2);
     G.cards.forEach(function (cd, i) {
       var q = cardRect(i), x = q[0], y = q[1], w = q[2], h = q[3];
       var ok = cd.p.id === "shovel" || (cd.cool <= 0 && G.sun >= cd.p.cost);
@@ -592,7 +638,7 @@
       drawPlant(cd.p.id, x + w / 2, y + h * 0.42, w * 0.82, null, 0);
       if (cd.p.cost) { ctx.fillStyle = "#3a2a10"; ctx.font = "700 " + Math.round(w * 0.24) + "px sans-serif"; ctx.fillText(cd.p.cost, x + w / 2, y + h * 0.88); }
       if (cd.cool > 0) { ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(x, y, w, h * Math.min(1, cd.cool / cd.p.cd)); }
-      if (i === G.sel) { ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = Math.max(3, w * 0.07); rr(x - 2, y - 2, w + 4, h + 4, w * 0.12); ctx.stroke(); }
+      if (i === G.sel && (MP.usingKeys || G.armed)) { ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = Math.max(3, w * 0.07); rr(x - 2, y - 2, w + 4, h + 4, w * 0.12); ctx.stroke(); }
       if (G.cur.zone === "bar" && i === G.cur.card) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; rr(x - 6, y - 6, w + 12, h + 12, w * 0.15); ctx.stroke(); }
     });
     // progress
@@ -622,14 +668,18 @@
   // ------------------------------------------------------------------ input
   function moveCursor(dir) {
     var cu = G.cur;
+    var n = G.cards.length;
     if (cu.zone === "bar") {
-      if (dir === "left") cu.card = (cu.card + G.cards.length - 1) % G.cards.length;
-      if (dir === "right") cu.card = (cu.card + 1) % G.cards.length;
-      if (dir === "down") { G.sel = cu.card; cu.zone = "lawn"; }
+      var prev = SIDEBAR ? "up" : "left", next = SIDEBAR ? "down" : "right", back = SIDEBAR ? "right" : "down";
+      if (dir === prev) cu.card = (cu.card + n - 1) % n;
+      if (dir === next) cu.card = (cu.card + 1) % n;
       G.sel = cu.card;
+      if (dir === back) cu.zone = "lawn";
       return;
     }
-    if (dir === "up") { if (cu.r > 0) cu.r--; else { cu.zone = "bar"; cu.card = G.sel; } }
+    if (SIDEBAR && dir === "left" && cu.c === 0) { cu.zone = "bar"; cu.card = G.sel; return; }
+    if (!SIDEBAR && dir === "up" && cu.r === 0) { cu.zone = "bar"; cu.card = G.sel; return; }
+    if (dir === "up" && cu.r > 0) cu.r--;
     if (dir === "down" && cu.r < ROWS - 1) cu.r++;
     if (dir === "left" && cu.c > 0) cu.c--;
     if (dir === "right" && cu.c < COLS - 1) cu.c++;
@@ -653,18 +703,35 @@
   };
   MP.onMenuKey = function () { if (MP.current === "game" && G && !MP.dialogOpen()) { nextCard(); return true; } return false; };
   // Touch / mouse: tap a card, then a lawn cell.
+  // Touch: tap a card (it lights up), then a cell; each card is used once per tap so a stray tap
+  // never plants. Tapping a sun picks it up and never plants.
   function tap(e) {
     if (!G || MP.dialogOpen() || G.over || G.won) return;
-    var rect = cv.getBoundingClientRect(), pt = e.changedTouches ? e.changedTouches[0] : e;
-    var x = pt.clientX - rect.left, y = pt.clientY - rect.top;
+    var pt = e.changedTouches ? e.changedTouches[0] : e, x, y;
+    if (ROT) { x = pt.clientY; y = window.innerWidth - pt.clientX; }
+    else { var rect = cv.getBoundingClientRect(); x = pt.clientX - rect.left; y = pt.clientY - rect.top; }
+    if (e.cancelable) e.preventDefault();
     MP.usingKeys = false;
     for (var i = 0; i < G.cards.length; i++) {
       var q = cardRect(i);
-      if (x >= q[0] && x <= q[0] + q[2] && y >= q[1] && y <= q[1] + q[3]) { G.sel = i; G.cur.card = i; sfx("select"); return; }
+      if (x >= q[0] - 3 && x <= q[0] + q[2] + 3 && y >= q[1] - 3 && y <= q[1] + q[3] + 3) {
+        if (G.armed && G.sel === i) { G.armed = false; sfx("select"); return; } // tap again: put it back
+        G.sel = i; G.cur.card = i; G.armed = true; sfx("select");
+        return;
+      }
+    }
+    // A sun under the finger?
+    for (i = 0; i < G.suns.length; i++) {
+      var sn = G.suns[i];
+      if (sn.fly > 0) continue;
+      var dx = OX + sn.x * U - x, dy = OY + sn.y * U - y;
+      if (dx * dx + dy * dy < U * U * 0.25) { sn.fly = 0.001; sn.fx = sn.x; sn.fy = sn.y; return; }
     }
     var c = Math.floor((x - OX) / U), r = Math.floor((y - OY) / U);
-    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) { G.cur.zone = "lawn"; G.cur.r = r; G.cur.c = c; tryUse(r, c); }
-    if (e.cancelable) e.preventDefault();
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    G.cur.zone = "lawn"; G.cur.r = r; G.cur.c = c;
+    if (!G.armed) { MP.toast("👆 Chạm vào thẻ cây " + (SIDEBAR ? "bên trái" : "ở trên") + " trước, rồi chạm ô cỏ", 1600); return; }
+    if (tryUse(r, c)) G.armed = false;
   }
   if (window.PointerEvent) cv.addEventListener("pointerdown", tap);
   else { cv.addEventListener("touchstart", tap); cv.addEventListener("mousedown", tap); }
@@ -734,7 +801,8 @@
     if (id === "game") resize();
     if (id === "home") $("contBtn").textContent = "▶ Chơi tiếp (màn " + maxLv + ")";
   };
-  window.addEventListener("resize", function () { if (MP.current === "game") resize(); });
+  window.addEventListener("resize", function () { setRotation(); if (MP.current === "game") resize(); });
+  setRotation();
   MP.init({
     game: "vuon",
     actions: {
@@ -751,6 +819,6 @@
     },
   });
   $("contBtn").textContent = "▶ Chơi tiếp (màn " + maxLv + ")";
-  if (MP.param("test")) window.VG = { G: function () { return G; }, step: step, startLevel: startLevel, spawn: spawnZombie, place: function (r, c, id) { var cd = { p: PBY[id], cool: 0 }; G.sun += cd.p.cost; placePlant(r, c, cd); } };
+  if (MP.param("test")) window.VG = { geo: function () { return { U: U, OX: OX, OY: OY, card0: cardRect(0), side: SIDEBAR, rot: ROT }; }, G: function () { return G; }, step: step, startLevel: startLevel, spawn: spawnZombie, place: function (r, c, id) { var cd = { p: PBY[id], cool: 0 }; G.sun += cd.p.cost; placePlant(r, c, cd); } };
   raf(frame);
 })();

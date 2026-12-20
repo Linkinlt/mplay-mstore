@@ -11,6 +11,9 @@
   #levelGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 640px; }
   #levelGrid .btn { min-width: 0; width: 54px; padding: 8px 0; margin: 3px; font-size: 16px; }
   #levelGrid .btn.locked { opacity: .35; }
+  /* Phone held upright: turn the whole game sideways (this game is landscape only) */
+  html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    -webkit-transform: rotate(90deg); transform: rotate(90deg); }
 </style>
 </head>
 <body>
