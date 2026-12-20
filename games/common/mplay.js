@@ -132,10 +132,18 @@ var MP = (function () {
       if (snd.ctx) return true;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
-      try { snd.ctx = new AC(); } catch (e) { return false; }
+      // A bigger audio buffer ("playback") stops crackling on weak TV boxes and projectors.
+      try { snd.ctx = new AC({ latencyHint: "playback" }); } catch (e) { try { snd.ctx = new AC(); } catch (e2) { return false; } }
       var c = snd.ctx;
-      snd.sfx = c.createGain(); snd.sfx.connect(c.destination);
-      snd.music = c.createGain(); snd.music.connect(c.destination);
+      // Everything goes through a soft limiter, so many sounds at once never clip (rè).
+      var out = c.destination;
+      try {
+        var comp = c.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+        comp.connect(c.destination); out = comp;
+      } catch (e) { /* old WebView: play straight */ }
+      snd.sfx = c.createGain(); snd.sfx.connect(out);
+      snd.music = c.createGain(); snd.music.connect(out);
       snd.musicIn = c.createGain(); snd.musicIn.connect(snd.music);
       var delay = c.createDelay(); delay.delayTime.value = 0.42;
       var fb = c.createGain(); fb.gain.value = 0.38;
@@ -154,8 +162,18 @@ var MP = (function () {
       snd.sfx.gain.value = LV[snd.sfxLevel];
       snd.music.gain.value = LV[snd.musicLevel] * 0.55;
     },
+    // At most a few sounds at the same moment: more only overloads weak devices and is noise anyway.
+    voices: [], MAXV: 10,
+    room: function (dur) {
+      var now = snd.ctx.currentTime, v = snd.voices, i = 0;
+      while (i < v.length) { if (v[i] < now) v.splice(i, 1); else i++; }
+      if (v.length >= snd.MAXV) return false;
+      v.push(now + dur);
+      return true;
+    },
     noiseHit: function (at, vol, freq, q, dur) {
-      var c = snd.ctx, t = c.currentTime + at;
+      if (!snd.room(at + dur)) return;
+      var c = snd.ctx, t = c.currentTime + at + 0.02;
       var src = c.createBufferSource(); src.buffer = snd.noise;
       var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
       var g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -170,7 +188,8 @@ var MP = (function () {
       o.connect(g2); g2.connect(snd.sfx); o.start(t); o.stop(t + 0.15);
     },
     tone: function (dest, freq, at, dur, vol, type, attack) {
-      var c = snd.ctx, t = c.currentTime + at;
+      if (dest === snd.sfx && !snd.room(at + dur)) return;
+      var c = snd.ctx, t = c.currentTime + at + 0.02;
       var o = c.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
       var g = c.createGain();
       g.gain.setValueAtTime(0.0001, t);

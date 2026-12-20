@@ -209,10 +209,15 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       if (snd.ctx) return true;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
-      try { snd.ctx = new AC(); } catch (e) { return false; }
-      var c = snd.ctx;
-      snd.sfx = c.createGain(); snd.sfx.connect(c.destination);
-      snd.music = c.createGain(); snd.music.connect(c.destination);
+      try { snd.ctx = new AC({ latencyHint: "playback" }); } catch (e) { try { snd.ctx = new AC(); } catch (e2) { return false; } }
+      var c = snd.ctx, out = c.destination;
+      try {
+        var comp = c.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+        comp.connect(c.destination); out = comp;
+      } catch (e) { /* old WebView */ }
+      snd.sfx = c.createGain(); snd.sfx.connect(out);
+      snd.music = c.createGain(); snd.music.connect(out);
       // A soft echo makes the music sound like a quiet room.
       snd.musicIn = c.createGain(); snd.musicIn.connect(snd.music);
       var delay = c.createDelay(); delay.delayTime.value = 0.42;

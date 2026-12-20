@@ -38,9 +38,14 @@
   var speed = +store.get("vuon_speed", 1) === 2 ? 2 : 1;
 
   // ------------------------------------------------------------------ sound
+  // Frequent sounds are spaced out: ten pea plants should not fire ten sounds in the same instant.
+  var SFX_GAP = { shoot: 0.16, hit: 0.1, armor: 0.12, bite: 0.3, sun: 0.12, plant: 0.08, boom: 0.15, groan: 2 }, sfxLast = {};
   function sfx(n) {
     var s = MP.snd;
     if (!s || !s.ctx || s.sfxLevel === 0) return;
+    var now = Date.now() / 1000;
+    if (SFX_GAP[n] && sfxLast[n] && now - sfxLast[n] < SFX_GAP[n]) return;
+    sfxLast[n] = now;
     try {
       var S = s.sfx;
       if (n === "plant") { s.noiseHit(0, 0.35, 500, 1, 0.12); s.tone(S, 220, 0, 0.1, 0.15, "triangle"); }

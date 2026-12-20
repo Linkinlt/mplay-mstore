@@ -29,9 +29,13 @@
   var maxLv = Math.max(1, Math.min(LEVELS, +store.get("tank_maxlv", 1) || 1));
 
   // ------------------------------------------------------------------ sounds (Web Audio via the shared engine)
+  var SFX_GAP = { shoot: 0.07, brick: 0.06, steel: 0.08, hit: 0.08, boom: 0.1 }, sfxLast = {};
   function sfx(n) {
     var s = MP.snd;
     if (!s || !s.ctx || s.sfxLevel === 0) return;
+    var now = Date.now() / 1000;
+    if (SFX_GAP[n] && sfxLast[n] && now - sfxLast[n] < SFX_GAP[n]) return;
+    sfxLast[n] = now;
     try {
       var S = s.sfx;
       if (n === "shoot") s.tone(S, 520, 0, 0.08, 0.12, "square");
