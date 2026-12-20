@@ -6,6 +6,7 @@
     {"id": "tienlen", "name": "Tiến lên", "icon": "🂡", "path": "/games/tienlen/", "cover": "/games/tienlen/cover.jpg", "ready": true},
     {"id": "tala", "name": "Tá lả", "icon": "🂡", "path": "/games/tala/", "cover": "/games/tala/cover.jpg", "ready": true},
     {"id": "sam", "name": "Sâm lốc", "icon": "🂡", "path": "/games/sam/", "cover": "/games/sam/cover.jpg", "ready": true},
+    {"id": "thuvuong", "name": "Thú Vương Ký", "icon": "🦊", "path": "/games/thuvuong/", "cover": "/games/thuvuong/cover.jpg", "ready": true},
     {"id": "vuon", "name": "Giữ vườn", "icon": "🌻", "path": "/games/vuon/", "cover": "/games/vuon/cover.jpg", "ready": true},
     {"id": "tank", "name": "Xe tăng", "icon": "🪖", "path": "/games/tank/", "cover": "/games/tank/cover.jpg", "ready": true},
     {"id": "rubik", "name": "Rubik", "icon": "🧊", "path": "/games/rubik/", "cover": "/games/rubik/cover.jpg", "ready": true},

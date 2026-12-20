@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Thú Vương Ký · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  #game canvas { position: absolute; left: 0; top: 0; touch-action: none; }
+  /* world map */
+  #world { padding: 0; }
+  #wmWrap { position: absolute; left: 0; top: 0; bottom: 0; right: 230px; }
+  #wm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #nodes { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+  #nodes .node { position: absolute; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); white-space: nowrap; font-size: 14px;
+    padding: 6px 10px; min-width: 0; background: rgba(30,20,50,.82); }
+  #nodes .node small { display: block; font-size: 11px; color: #c8c0e0; }
+  #nodes .node.done { opacity: .85; }
+  #nodes .node.next { border-color: #ffd54a; }
+  #side { position: absolute; right: 0; top: 0; bottom: 0; width: 230px; padding: 54px 10px 10px; box-sizing: border-box; overflow-y: auto;
+    background: linear-gradient(180deg, #2a1e3e, #1a1428); display: flex; flex-direction: column; }
+  #side .btn { margin: 4px 0; padding: 9px 10px; font-size: 15px; min-width: 0; }
+  #side h2 { margin: 0 0 4px; font-size: 20px; color: #ffd54a; text-align: center; }
+  #wGold { text-align: center; color: #ffd54a; margin-bottom: 6px; font-weight: 700; }
+  /* story */
+  #story { background: radial-gradient(circle at 78% 22%, rgba(255,90,90,.9) 0, rgba(255,60,60,.55) 5%, rgba(255,40,60,.12) 12%, rgba(0,0,0,0) 22%),
+    linear-gradient(180deg, #2a1a4a 0%, #3a2050 55%, #1a2a1a 56%, #10180e 100%); }
+  #story:before { content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 18%; background:
+    linear-gradient(135deg, transparent 40%, #1c1430 40.5%) 0 0 / 120px 100% repeat-x, linear-gradient(225deg, transparent 40%, #1c1430 40.5%) 0 0 / 120px 100% repeat-x; opacity: .9; }
+  #stBox { position: absolute; left: 4%; right: 4%; bottom: 5%; display: flex; align-items: flex-end; }
+  #ptc { flex: none; margin-right: -20px; position: relative; z-index: 1; }
+  #stPanel { flex: 1; background: rgba(20,14,34,.92); border: 2px solid rgba(255,213,74,.55); border-radius: 16px; padding: 16px 20px 14px 36px; min-height: 120px; }
+  #stWho { color: #ffd54a; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+  #stText { font-size: 21px; line-height: 1.5; color: #fff; }
+  #stText.narr { font-style: italic; color: #e0d8f8; }
+  #stNext { float: right; margin-top: 8px; }
+  /* lists */
+  #party, #stable, #shop, #forge, #story { font-family: inherit; }
+  .ucard, .ucard * { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  .ucard.btn { min-width: 0; padding: 6px 10px; border-radius: 12px; }
+  .ucard.btn.focus .info, .ucard.btn.focus b, .ucard.btn.focus i, .ucard.btn.focus small { color: #1b1433; }
+  .ucard { color: #fff; display: flex; align-items: center; background: rgba(255,255,255,.06); border-radius: 12px; margin: 5px; padding: 6px 10px; width: 440px; max-width: 92vw; text-align: left; }
+  .ucard .info { margin-left: 8px; font-size: 13px; line-height: 1.45; }
+  .ucard b { color: #ffd54a; font-size: 15px; }
+  .ucard i { color: #9fd0ff; font-size: 13px; font-style: normal; }
+  .ucard small { font-size: 11px; color: #c8c0e0; }
+  #partyList, #stableList, #shopList, #forgeList { display: block; text-align: center; max-height: 72vh; overflow-y: auto; flex-shrink: 1; }
+  #partyList .ucard { display: inline-flex; vertical-align: top; }
+  #forgeList .row { justify-content: center; }
+  #stableList .beast { display: flex; align-items: center; margin: 4px; }
+  #stableList canvas { margin-right: 6px; }
+  #shopList .btn, #forgeList .btn { margin: 4px; }
+  #shopList small { display: block; font-size: 12px; color: #c8c0e0; }
+  /* phones held upright: play sideways */
+  html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+  @media (max-height: 480px) {
+    #stText { font-size: 16px; } #stWho { font-size: 16px; } #stPanel { min-height: 80px; padding: 10px 14px 10px 30px; }
+    #side { width: 190px; padding-top: 46px; } #wmWrap { right: 190px; } #side .btn { padding: 6px 8px; font-size: 13px; margin: 2px 0; }
+    #nodes .node { font-size: 12px; padding: 4px 7px; }
+  }
+</style>
+</head>
+<body>
+<div class="screen menu" id="home">
+  <h1>Thú Vương <span>Ký</span></h1>
+  <p class="sub">Trăng máu trở lại trên đại lục Aren. Cầm kiếm, thu phục muôn thú, đánh theo lượt trên từng ô đất — và chặn đứng Huyết Ma.</p>
+  <div class="btn" data-act="cont" id="contBtn">▶ Chơi tiếp</div>
+  <div class="btn" data-act="newgame">✨ Chơi mới</div>
+  <div class="btn" data-act="load">📂 Tải game</div>
+  <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+</div>
+<div class="screen" id="world">
+  <div id="wmWrap"><canvas id="wm"></canvas><div id="nodes"></div></div>
+  <div id="side">
+    <h2>Thú Vương Ký</h2>
+    <div id="wGold"></div>
+    <div class="btn" data-act="hunt">🐾 Săn thú luyện cấp</div>
+    <div class="btn" data-act="party">👥 Đội hình</div>
+    <div class="btn" data-act="stable">🏠 Chuồng thú</div>
+    <div class="btn" data-act="shop">🏪 Cửa hàng</div>
+    <div class="btn" data-act="forge">⚒ Lò rèn</div>
+    <div class="btn" data-act="save">💾 Lưu game</div>
+    <div class="btn" data-act="help">📖 Cách chơi</div>
+  </div>
+</div>
+<div class="screen" id="story">
+  <div id="stBox"><canvas id="ptc"></canvas><div id="stPanel"><div id="stWho"></div><div id="stText"></div><div class="btn small" data-act="next" id="stNext">▶ Tiếp</div></div></div>
+</div>
+<div class="screen menu" id="party"><h1>👥 Đội <span>hình</span></h1><div id="partyList"></div><div class="btn small" data-act="world">◀ Về bản đồ</div></div>
+<div class="screen menu" id="stable"><h1>🏠 Chuồng <span>thú</span></h1><p class="sub" id="stableInfo"></p><div id="stableList"></div><div class="btn small" data-act="world">◀ Về bản đồ</div></div>
+<div class="screen menu" id="shop"><h1>🏪 Cửa <span>hàng</span></h1><p class="sub" id="shopGold"></p><div id="shopList"></div><div class="btn small" data-act="world">◀ Về bản đồ</div></div>
+<div class="screen menu" id="forge"><h1>⚒ Lò <span>rèn</span></h1><p class="sub" id="forgeGold"></p><div id="forgeList"></div><div class="btn small" data-act="world">◀ Về bản đồ</div></div>
+<div class="screen" id="game"><canvas id="cv"></canvas></div>
+<script src="../common/mplay.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
