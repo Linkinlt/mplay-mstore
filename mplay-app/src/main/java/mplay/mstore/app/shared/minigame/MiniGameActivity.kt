@@ -118,6 +118,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Xe tăng", "/games/tank/", mplay.mstore.R.drawable.game_tank),
                 WebGame("Giữ vườn", "/games/vuon/", mplay.mstore.R.drawable.game_vuon),
                 WebGame("Thú Vương Ký", "/games/thuvuong/", mplay.mstore.R.drawable.game_thuvuong),
+                WebGame("Pháo Mây", "/games/phaothu/", mplay.mstore.R.drawable.game_phaothu),
                 WebGame("Rubik", "/games/rubik/", mplay.mstore.R.drawable.game_rubik),
             )
 

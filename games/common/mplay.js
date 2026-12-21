@@ -229,7 +229,7 @@ var MP = (function () {
   var music = { next: 0, pad: 0, last: 4 };
   var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
   setInterval(function () {
-    if (!snd.ctx || snd.musicLevel === 0 || MP.current !== "game" || document.hidden || snd.ctx.state !== "running") {
+    if (!snd.ctx || snd.musicLevel === 0 || MP.ownMusic || MP.current !== "game" || document.hidden || snd.ctx.state !== "running") {
       music.next = 0; music.pad = 0; return;
     }
     var t = snd.ctx.currentTime;

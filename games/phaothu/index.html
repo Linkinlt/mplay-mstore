@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pháo Mây · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  #play { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #0b1530; overflow: hidden; }
+  #play canvas { position: absolute; left: 0; top: 0; touch-action: none; }
+  .menu h1 span { color: #7fe3ff; }
+  #home { background: radial-gradient(circle at 50% 20%, #3b6fd8 0%, #1b2a5a 55%, #0d1430 100%); }
+  #vehGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 980px; }
+  #vehGrid .vcard { width: 220px; min-width: 0; margin: 5px; padding: 6px 8px; text-align: center; white-space: normal; line-height: 1.25; font-size: 15px; }
+  #vehGrid .vcard canvas { display: block; margin: 0 auto; width: 104px; height: 80px; }
+  #vehGrid .vcard small { font-size: 12px; color: #cfd6ff; }
+  #vehGrid .vcard.sel { box-shadow: 0 0 0 3px #7fe3ff inset; }
+  #lobSlots .pl { padding: 7px 12px; margin: 4px auto; border-radius: 10px; background: rgba(255,255,255,.08); max-width: 520px; font-size: 16px; }
+  #lobSlots .tA { border-left: 5px solid #3fa9ff; } #lobSlots .tB { border-left: 5px solid #ff5a5a; }
+  #roomList .btn { margin: 4px; }
+  body.ingame .coins { display: none; }
+  /* touch pad */
+  #pad { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; display: none; }
+  body.touch #pad { display: block; }
+  #pad .k { position: absolute; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.4);
+    color: #fff; font-size: 24px; line-height: 54px; text-align: center; pointer-events: auto; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #pad .k.on { background: rgba(255,213,74,.55); }
+  #pad .fire { width: 88px; height: 88px; line-height: 84px; font-size: 22px; font-weight: 800; background: rgba(255,90,60,.45); }
+  #pad .sm { width: 46px; height: 46px; line-height: 42px; font-size: 17px; font-weight: 700; }
+  /* Phone held upright: turn the whole game sideways (landscape only) */
+  html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+</style>
+</head>
+<body>
+<div class="screen menu" id="home">
+  <h1>Pháo <span>Mây</span></h1>
+  <p class="sub">Bắn pháo theo lượt: canh góc, canh lực, canh gió. 8 loại xe, mỗi xe 3 kiểu đạn. Đấu 1–1 hoặc 2–2.</p>
+  <div class="btn" data-act="solo">🤖 Đấu với máy</div>
+  <div class="btn" data-act="online">🌐 Chơi online (1–1, 2–2)</div>
+  <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="sound">🔊 Âm thanh</div>
+</div>
+<div class="screen menu" id="setup">
+  <h1>Đấu với <span>máy</span></h1>
+  <p class="sub" id="sInfo"></p>
+  <div class="btn" data-act="mode" id="sMode"></div>
+  <div class="btn" data-act="veh" id="sVeh"></div>
+  <div class="btn" data-act="lv" id="sLv"></div>
+  <div class="btn" data-act="map" id="sMap"></div>
+  <div class="btn" data-act="go">▶ Vào trận</div>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
+</div>
+<div class="screen menu" id="pick">
+  <h1>Chọn <span>xe</span></h1>
+  <div id="vehGrid"></div>
+</div>
+<div class="screen menu" id="online">
+  <h1>Chơi <span>online</span></h1>
+  <p class="sub" id="roomInfo">Đang tải danh sách phòng…</p>
+  <div id="roomList"></div>
+  <div class="btn" data-act="create">➕ Tạo phòng</div>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
+</div>
+<div class="screen menu" id="lobby">
+  <h1>Phòng <span>chờ</span></h1>
+  <p class="sub" id="lobInfo"></p>
+  <div id="lobSlots"></div>
+  <div class="btn" data-act="lobVeh">🚜 Chọn xe</div>
+  <div class="btn" data-act="lobMode" id="lobMode">⚔ Đổi 1–1 / 2–2</div>
+  <div class="btn" data-act="lobLv" id="lobLv">🤖 Đổi mức máy</div>
+  <div class="btn" data-act="lobMap" id="lobMap">🗺 Đổi bản đồ</div>
+  <div class="btn" data-act="lobGo" id="lobGo">▶ Bắt đầu</div>
+  <div class="btn small" data-act="lobLeave">🚪 Rời phòng</div>
+</div>
+<div class="screen" id="game"><div id="play"><canvas id="cv"></canvas>
+  <div id="pad">
+    <div class="k" data-k="l" style="left:14px;bottom:86px">◀</div>
+    <div class="k" data-k="r" style="left:84px;bottom:86px">▶</div>
+    <div class="k" data-k="u" style="left:50px;bottom:150px">▲</div>
+    <div class="k" data-k="d" style="left:50px;bottom:16px">▼</div>
+    <div class="k fire" data-k="fire" style="right:20px;bottom:14px">BẮN</div>
+    <div class="k sm" data-k="shot" id="padShot" style="right:118px;bottom:58px">1</div>
+    <div class="k sm" data-k="item" style="right:118px;bottom:6px">🎒</div>
+    <div class="k sm" data-k="menu" style="right:20px;bottom:112px">☰</div>
+  </div>
+</div></div>
+<script src="../common/mplay.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
