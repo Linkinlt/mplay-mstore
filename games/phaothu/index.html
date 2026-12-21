@@ -36,7 +36,11 @@
   #homeR > * { margin: 5px 0; }
   #homeR .btn { min-width: 320px; padding-top: 1.5vh; padding-bottom: 1.5vh; }
   #logo { display: block; height: 30vh; max-width: 90%; margin: 0 0 2px; }
-  @media (max-width: 700px) { #home.screen.menu { flex-direction: column; } #homeL, #homeR { width: 100%; } #homeL { height: 40%; } }
+  @media (max-width: 700px) and (orientation: landscape) { #homeR .btn { min-width: 240px; } }
+  /* phone turned sideways: the short side is the width (vw), not the height */
+  html.rot #logo { height: 26vw; } html.rot #homeR .btn { padding-top: 1.4vw; padding-bottom: 1.4vw; min-width: 250px; font-size: 16px; }
+  html.rot #homeR .sub { font-size: 12px; } html.rot #shopGrid { max-height: calc(100vw - 120px); }
+  html.rot #shopPrev { width: 250px; } html.rot #shop .menu h1, html.rot #shop h1 { font-size: 26px; margin: 0; }
   /* mount picker: dark cards, sharp pictures */
   #vehGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1240px; }
   #vehGrid .vcard { position: relative; width: 280px; min-width: 0; margin: 6px; padding: 8px 10px 10px; text-align: left; white-space: normal; line-height: 1.25; font-size: 15px;
@@ -82,7 +86,7 @@
   #roomList .btn { margin: 4px; }
   canvas.stage { display: block; margin: 4px auto 8px; border-radius: 18px; }
   body.ingame .coins, body.inshop .coins { display: none; }
-  @media (max-width: 760px) { #shop .wrap { flex-direction: column; align-items: center; } #vehGrid .vcard { width: 240px; } }
+  @media (max-width: 760px) and (orientation: landscape) { #vehGrid .vcard { width: 240px; } }
   /* touch pad */
   #pad { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; display: none; }
   body.touch #pad { display: block; }

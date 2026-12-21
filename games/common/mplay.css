@@ -32,6 +32,12 @@ body { background: radial-gradient(circle at 20% 10%, #3a1d70 0%, transparent 45
 #mpDialog .box { background: #221a3d; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; padding: 22px 26px;
   display: flex; flex-direction: column; align-items: center; min-width: 300px; max-width: 92vw; max-height: 92vh; overflow-y: auto; }
 #mpDialog .box > * { margin: 5px 0; }
+#mpDialog .box, #mpChatBox .box { -webkit-overflow-scrolling: touch; }
+#mpDlgBtns { max-width: 720px; }
+/* phone held upright and the page turned sideways: the box must fit the short side, then scroll */
+html.rot #mpDialog .box, html.rot #mpChatBox .box { max-height: 92vw; max-width: 94vh; }
+html.rot #mpDialog .box { padding: 12px 18px; }
+html.rot #mpDialog .title { font-size: 20px; }
 #mpDialog .title { font-size: 24px; font-weight: 700; text-align: center; }
 #mpDialog .msg { color: #cfc6ee; text-align: center; white-space: pre-line; }
 #mpToast { position: absolute; top: 12px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);

@@ -1334,7 +1334,8 @@
   }
   function tryTick() {
     var T = tryEqFor(MP.focused && MP.focused()), info = $("tryInfo");
-    showcase("tryStage", setup.veh, T.eq, 306, 250, false);
+    var pw = Math.max(160, ($("shopPrev").clientWidth || 330) - 24);
+    showcase("tryStage", setup.veh, T.eq, pw, Math.round(pw * (document.documentElement.className.indexOf("rot") >= 0 ? 0.62 : 0.82)), false);
     if (!info || T.key === tryKey) return;
     tryKey = T.key;
     var cur = PD.stats(setup.veh, myEq()), nw = PD.stats(setup.veh, T.eq), parts = [];
@@ -1570,7 +1571,7 @@
     btns.push(["📖 Cách chơi", help]);
     btns.push(["🔊 Âm thanh", function () { MP.soundDialog(); }]);
     btns.push([role === "solo" ? "🏳 Bỏ trận, về menu" : "🚪 Rời phòng", quit]);
-    MP.dialog(role === "solo" ? "Tạm nghỉ (trận vẫn chạy giờ)" : "Menu", "Máy: " + LEVELS[M.lv].name + " · Bản đồ: " + THEMES[M.theme].name, btns);
+    MP.dialog(role === "solo" ? "Tạm nghỉ (trận vẫn chạy giờ)" : "Menu", (MP.net.room ? "Phòng " + MP.net.room + " · " : "") + "Máy: " + LEVELS[M.lv].name + " · Bản đồ: " + THEMES[M.theme].name, btns);
   }
   function help() {
     MP.dialog("📖 Cách chơi Biệt Đội Bùm",
@@ -1593,7 +1594,7 @@
   }
   function quit() {
     MP.closeDialog();
-    if (role !== "solo") MP.net.leave();
+    if (role !== "solo" || MP.net.room) MP.net.leave();
     role = "solo"; M = null;
     PA.music("menu");
     MP.show("home");
@@ -1613,6 +1614,8 @@
     MP.closeDialog();
     startMatch(Math.floor(Math.random() * 1e9), theme, setup.lv, units);
     setTimeout(nextTurn, 2900);
+    // Like Cờ tướng: playing the computer also opens a waiting room others can ask to join.
+    if (!MP.net.room) MP.net.autoHost();
   }
   function refreshSetup() {
     $("sMode").textContent = "⚔ Chế độ: " + (setup.mode === 2 ? "1 đấu 1" : "2 đấu 2 (bạn + máy đồng đội)");
@@ -1867,12 +1870,21 @@
   function setupNet() {
     var net = MP.net;
     net.on("created", function (d) {
+      if (net.quietCreate) { net.quietCreate = false; if (role === "solo") { MP.toast("🚪 Phòng " + d.room + " đang mở · bạn bè xin vào được", 3000); return; } }
       MP.closeDialog();
       role = "host"; lobbyNew(); lobbySend(); lobbyShow();
       MP.toast("🚪 Đã mở phòng " + d.room + ". Chờ bạn bè vào, chỗ trống máy sẽ chơi.", 3500);
     });
     net.on("knock", function (d) {
       MP.play("knock");
+      if (role === "solo") {
+        // playing the computer in my open room: let them in → everyone meets in the waiting room
+        MP.dialog("Có người muốn vào chơi cùng", (d.name || "Người chơi") + " muốn vào phòng của bạn.\nCho vào thì trận với máy dừng lại, cả hai về phòng chờ để đấu cùng (chỗ trống máy chơi).", [
+          ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); role = "host"; M = null; PA.music("menu"); lobbyNew(); lobbyShow(); }],
+          ["Không", function () { net.send({ op: "knock_reply", accept: false }); }],
+        ]);
+        return;
+      }
       MP.dialog("Có người muốn vào", (d.name || "Người chơi") + " muốn vào phòng." + (M ? "\nĐang đấu: bạn ấy sẽ xem trận này và chơi từ ván sau." : ""), [
         ["Cho vào", function () { net.send({ op: "knock_reply", accept: true }); }],
         ["Không", function () { net.send({ op: "knock_reply", accept: false }); }],
@@ -1973,6 +1985,7 @@
     return false;
   };
   MP.onShow = function (id) {
+    setRotation(); // phone held upright: the whole game (menus too) is turned sideways
     if (id === "game") resize();
     if (id === "setup") refreshSetup();
     if (id === "home") homeHero();
@@ -1980,7 +1993,7 @@
     document.body.classList.toggle("ingame", id === "game");
     document.body.classList.toggle("inshop", id === "shop");
   };
-  window.addEventListener("resize", function () { if (MP.current === "game") resize(); });
+  window.addEventListener("resize", function () { if (MP.current === "game") resize(); else setRotation(); });
 
   function homeHero() {
     var box = $("hero"); if (!box) return;
