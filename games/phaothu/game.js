@@ -162,7 +162,7 @@
 
   // ------------------------------------------------------------------ match state
   // M: the match. units: {name, v, team, ctl ("me" | "bot" | net slot), x, y, face, ang, hp, max, alive, delay, ss, items{}, flags{}, lastPw}
-  var M = null, role = "solo", setup = { mode: 2, veh: +store.get("pm_veh", 0) || 0, lv: +store.get("pm_lv", 1) || 0, theme: -1 };
+  var M = null, role = "solo", setup = { mode: [2, 4, 6, 8].indexOf(+store.get("pm_mode", 2)) >= 0 ? +store.get("pm_mode", 2) : 2, veh: +store.get("pm_veh", 0) || 0, lv: +store.get("pm_lv", 1) || 0, theme: -1 };
   var PIV = []; // cannon pivot + seat per mount in world units
   VEH.forEach(function (v, i) { PIV[i] = PA.mount(i, UNIT).piv; });
   // What this player owns and wears (bought in the shop with the shared Mplay coins).
@@ -222,7 +222,13 @@
       // teams alternate along the map in 2v2; 1v1 random side
       var order = units.map(function (u, k) { return k; });
       if (n === 2 && R() < 0.5) order.reverse();
-      if (n === 4) order = R() < 0.5 ? [0, 1, 2, 3] : [1, 0, 3, 2];
+      if (n > 2) {
+        // teams take turns along the map: blue, red, blue, red… (or red first)
+        var tA = [], tB = [], first = R() < 0.5;
+        units.forEach(function (u, k) { (u.team === 0 ? tA : tB).push(k); });
+        var a1 = first ? tA : tB, b1 = first ? tB : tA; order = [];
+        for (i = 0; i < Math.max(a1.length, b1.length); i++) { if (a1[i] != null) order.push(a1[i]); if (b1[i] != null) order.push(b1[i]); }
+      }
       order.forEach(function (ui, k) {
         var u = units[ui], x = Math.round(slots[k] + (R() - 0.5) * 90), tries = 0;
         while (surfaceY(x) > H - 40 && tries++ < 80) x += (tries % 2 ? 1 : -1) * tries * 6;
@@ -321,7 +327,7 @@
       c.drawImage(hat, hx - hw / 2, hy - hh, hw, hh);
     }
     if (acc && ak === "bow") accPic(c, acc, HX + HW * 0.34, HT + HW * 0.1, HW * 0.42, 0.35);
-    if (acc && ak === "top") accPic(c, acc, HX, HT - HW * 0.12 - (hat ? HW * 0.35 : 0) + Math.sin(A.t * 2.2) * HW * 0.05, HW * 0.8, 0);
+    if (acc && ak === "top") accPic(c, acc, HX, HT - HW * 0.1 - (hat ? HW * 0.2 : 0) + Math.sin(A.t * 2.2) * HW * 0.05, HW * 0.8, 0);
     c.restore();
   }
   // where each accessory goes on the body (anything not listed is held at the front of the cart)
@@ -1230,10 +1236,11 @@
     c.fillStyle = g; c.fillRect(0, 0, CW, CH);
     for (var r = 0; r < 14; r++) { c.fillStyle = "rgba(255,255,255," + (0.04 + 0.03 * Math.sin(now * 3 + r)) + ")"; c.fillRect(((r * 137 + now * 260) % (CW + 200)) - 100, 0, 18, CH); }
     [0, 1].forEach(function (team) {
-      var list = M.units.filter(function (u) { return u.team === team; }), hh = Math.min(CH * 0.42, 260);
+      var list = M.units.filter(function (u) { return u.team === team; }), hh = Math.min(CH * 0.42, 260) * (list.length > 2 ? (list.length > 3 ? 0.58 : 0.68) : 1);
+      var gap = Math.min(hh * 0.85, CW * 0.42 / Math.max(1, list.length));
       list.forEach(function (u, j) {
         var ease = 1 - Math.pow(1 - k, 3), base = team === 0 ? CW * 0.25 : CW * 0.75, off = (team === 0 ? -1 : 1) * (1 - ease) * CW * 0.6;
-        var x = base + off + (list.length > 1 ? (j - 0.5) * hh * 0.85 : 0), y = CH * 0.68;
+        var x = base + off + (j - (list.length - 1) / 2) * gap, y = CH * 0.68 + (list.length > 2 ? (j % 2 ? 0.05 : -0.03) * CH : 0);
         if (charPic(u.v)) drawRider(c, u, x, y, hh, team === 0 ? 1 : -1, 0.6, null, riderAnim(u, j + team * 2, now, hh / 110));
         c.font = "bold " + Math.round(hh * 0.11) + "px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff";
         c.fillText(u.name, x, y + hh * 0.16);
@@ -1254,7 +1261,7 @@
   // Little picture row of what someone wears (hat, shirt, armor, accessory, back, pet).
   function gearRow(c, eq, x, y, s) {
     var ids = ["hat", "shirt", "armor", "acc", "back", "pet"].map(function (k) { return eq && eq[k]; }).filter(Boolean);
-    var x0 = x - (ids.length * (s + 4)) / 2;
+    var x0 = x - (ids.length * (s + 4) - 4) / 2;
     ids.forEach(function (id, i) {
       var cx = x0 + i * (s + 4) + s / 2, pic = PA.img(id), g = PD.find(PD.GEAR, id);
       c.fillStyle = "rgba(255,255,255,.16)"; PA.rrect(c, cx - s / 2, y, s, s, s * 0.25); c.fill();
@@ -1267,8 +1274,8 @@
   // ---- the lobby / setup stage: everyone on a glowing stand, breathing and hopping, with their gear
   function drawStage(id, slots) {
     var el = $(id); if (!el || !el.offsetParent) return;
-    var w = Math.min(1100, Math.round(window.innerWidth / (MP.zoom || 1) - 40)), h = 300, d = Math.min(2, window.devicePixelRatio || 1) * (MP.zoom || 1);
-    if (el.width !== Math.round(w * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + "px"; el.style.height = h + "px"; }
+    var w = Math.min(1100, Math.round(window.innerWidth / (MP.zoom || 1) - 40)), h = slots.length > 4 ? 290 : 330, d = Math.min(2, window.devicePixelRatio || 1) * (MP.zoom || 1);
+    if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + "px"; el.style.height = h + "px"; }
     var c = el.getContext("2d"), now = Date.now() / 1000;
     c.setTransform(d, 0, 0, d, 0, 0);
     var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7cc8ff"); g.addColorStop(0.6, "#b49bff"); g.addColorStop(1, "#7a4fe0");
@@ -1277,15 +1284,16 @@
     for (var p = 0; p < 26; p++) { var px = (p * 97 + now * (10 + p % 7) * 6) % w, py = h - ((p * 53 + now * (14 + p % 5) * 5) % h); c.fillStyle = "rgba(255,230,160," + (0.3 + 0.3 * Math.sin(now * 3 + p)) + ")"; c.beginPath(); c.arc(px, py, 1.5 + (p % 3), 0, 7); c.fill(); }
     var n = slots.length, cell = w / Math.max(1, n);
     slots.forEach(function (sl, i) {
-      var x = cell * (i + 0.5), y = h - 78, col = sl.team === 0 ? "63,169,255" : "255,90,90";
+      var gs = Math.max(18, Math.min(32, cell / 6.4)), x = cell * (i + 0.5), y = h - 58 - gs * 1.6, col = sl.team === 0 ? "63,169,255" : "255,90,90";
       var pg = c.createRadialGradient(x, y + 4, 4, x, y + 4, cell * 0.42); pg.addColorStop(0, "rgba(" + col + ",.65)"); pg.addColorStop(1, "rgba(" + col + ",0)");
       c.fillStyle = pg; PA.ell(c, x, y + 4, cell * 0.42, 22); c.fill();
       c.strokeStyle = "rgba(" + col + ",.9)"; c.lineWidth = 3; PA.ell(c, x, y + 4, cell * 0.3, 12); c.stroke();
       var u = { v: sl.v, eq: sl.eq || {}, alive: true, hop: ((now + i * 1.7) % 4) < 0.5 ? 0.5 - ((now + i * 1.7) % 4) : 0 };
       if (charPic(sl.v)) drawRider(c, u, x, y, Math.min(170, cell * 0.8), 1, 0.65, sl.bot ? 0.8 : null, riderAnim(u, i, now, 1));
-      c.textAlign = "center"; c.font = "bold 16px sans-serif"; c.fillStyle = "rgba(50,15,110,.8)"; c.fillText(sl.name, x + 1, h - 41); c.fillStyle = "#fff"; c.fillText(sl.name, x, h - 42);
-      c.font = "bold 13px sans-serif"; c.fillStyle = "#3a1670"; c.fillText(VEH[sl.v].name + (sl.bot ? " · máy" : ""), x, h - 26);
-      gearRow(c, sl.eq, x, h - 20, 16);
+      var ty = y + 26, fs = n > 4 ? 13 : 16;
+      c.textAlign = "center"; c.font = "bold " + fs + "px sans-serif"; c.fillStyle = "rgba(50,15,110,.8)"; c.fillText(sl.name, x + 1, ty + 1); c.fillStyle = "#fff"; c.fillText(sl.name, x, ty);
+      c.font = "bold " + (fs - 3) + "px sans-serif"; c.fillStyle = "#3a1670"; c.fillText(VEH[sl.v].name + (sl.bot ? " · máy" : ""), x, ty + fs);
+      gearRow(c, sl.eq, x, ty + fs + 6, gs);
     });
   }
   // A big animated rider on a bright little stage (home screen, shop fitting room).
@@ -1443,10 +1451,10 @@
       tick(dt);
       render();
     } else if (MP.current === "lobby" && L) {
-      var sl = L.slots.slice(0, L.mode).map(function (s, i) { return { v: s.v, eq: s.c === "host" && role === "host" ? myEq() : s.eq, name: s.c === "bot" ? "Máy " + LEVELS[L.lv].name : s.n, team: L.mode === 2 ? i : i % 2, bot: s.c === "bot" }; });
+      var sl = L.slots.slice(0, L.mode).map(function (s, i) { return { v: s.v, eq: s.c === "host" && role === "host" ? myEq() : s.eq, name: s.c === "bot" ? "Máy " + LEVELS[L.lv].name : s.n, team: i % 2, bot: s.c === "bot" }; });
       drawStage("lobStage", sl);
     } else if (MP.current === "setup") {
-      drawStage("setStage", [{ v: setup.veh, eq: myEq(), name: MP.name.slice(0, 12), team: 0 }]);
+      var sl2 = $("setL"); if (sl2) showcase("setStage", setup.veh, myEq(), Math.min(520, sl2.clientWidth), Math.min(440, Math.max(160, sl2.clientHeight - 120)), true);
     } else if (MP.current === "home") {
       var hl = $("homeL"); if (hl) showcase("homeStage", setup.veh, myEq(), Math.min(560, hl.clientWidth), Math.min(520, hl.clientHeight), true);
     } else if (MP.current === "shop") {
@@ -1607,9 +1615,9 @@
     used[setup.veh] = 1;
     function pickV() { var v; do { v = Math.floor(Math.random() * VEH.length); } while (used[v] && Object.keys(used).length < VEH.length); used[v] = 1; return v; }
     units.push(newUnit(MP.name.slice(0, 12), setup.veh, 0, "me", myEq()));
-    if (n === 4) units.push(newUnit("Máy đồng đội", pickV(), 0, "bot", botEq(setup.lv)));
-    var foes = n === 4 ? ["Máy Đỏ 1", "Máy Đỏ 2"] : ["Máy " + LEVELS[setup.lv].name];
-    for (i = 0; i < foes.length; i++) units.push(newUnit(foes[i], pickV(), 1, "bot", botEq(setup.lv)));
+    var side = n / 2;
+    for (i = 1; i < side; i++) units.push(newUnit(side > 2 ? "Đồng đội " + i : "Máy đồng đội", pickV(), 0, "bot", botEq(setup.lv)));
+    for (i = 0; i < side; i++) units.push(newUnit(side > 1 ? "Máy Đỏ " + (i + 1) : "Máy " + LEVELS[setup.lv].name, pickV(), 1, "bot", botEq(setup.lv)));
     var theme = setup.theme >= 0 ? setup.theme : Math.floor(Math.random() * THEMES.length);
     MP.closeDialog();
     startMatch(Math.floor(Math.random() * 1e9), theme, setup.lv, units);
@@ -1617,8 +1625,22 @@
     // Like Cờ tướng: playing the computer also opens a waiting room others can ask to join.
     if (!MP.net.room) MP.net.autoHost();
   }
+  function modeName(n) { return (n / 2) + " đấu " + (n / 2); }
+  function nextMode(n) { return n >= 8 ? 2 : n + 2; }
+  // the worn gear as big picture tiles (setup screen)
+  function gearHtml(eq) {
+    var h = "";
+    ["hat", "shirt", "armor", "acc", "back", "pet"].forEach(function (k) {
+      var id = eq && eq[k], g = id && PD.find(PD.GEAR, id);
+      if (!g) return;
+      h += '<span class="gt" title="' + MP.esc(g.name) + '">' + (!g.ic || PD.HAVE[id] ? '<img src="img/' + id + '.webp" alt="">' : "<i>" + g.ic + "</i>") + "</span>";
+    });
+    var sets = PD.setsOn(eq);
+    return (h || '<span class="none">Chưa mặc đồ · vào Cửa hàng để mua</span>') + (sets.length ? '<div class="sets">✨ ' + sets.map(function (st) { return MP.esc(st.name); }).join(", ") + "</div>" : "");
+  }
   function refreshSetup() {
-    $("sMode").textContent = "⚔ Chế độ: " + (setup.mode === 2 ? "1 đấu 1" : "2 đấu 2 (bạn + máy đồng đội)");
+    $("sMode").textContent = "⚔ Chế độ: " + modeName(setup.mode) + (setup.mode > 2 ? " (bạn + " + (setup.mode / 2 - 1) + " máy đồng đội)" : "");
+    $("setGear").innerHTML = gearHtml(myEq());
     $("sVeh").textContent = "🐾 Thú cưỡi: " + VEH[setup.veh].name + " (tuổi " + VEH[setup.veh].zod + ")";
     $("sLv").textContent = "🤖 Máy: " + LEVELS[setup.lv].name;
     $("sMap").textContent = "🗺 Bản đồ: " + (setup.theme < 0 ? "Ngẫu nhiên" : THEMES[setup.theme].name);
@@ -1793,21 +1815,21 @@
   var L = null; // { mode, lv, theme, slots: [{c: "host" | net slot | "bot", n, v}] }
   function lobbyNew() {
     L = { mode: setup.mode, lv: setup.lv, theme: setup.theme, slots: [] };
-    for (var i = 0; i < 4; i++) L.slots.push(i === 0 ? { c: "host", n: MP.name.slice(0, 12), v: setup.veh, eq: myEq() } : { c: "bot", n: "Máy", v: (setup.veh + i * 3) % VEH.length, eq: botEq(setup.lv) });
+    for (var i = 0; i < 8; i++) L.slots.push(i === 0 ? { c: "host", n: MP.name.slice(0, 12), v: setup.veh, eq: myEq() } : { c: "bot", n: "Máy", v: (setup.veh + i * 3) % VEH.length, eq: botEq(setup.lv) });
   }
   function lobbySend() { if (role === "host") MP.net.send({ op: "lob", L: L }); }
   function lobbyShow() {
     if (!L) return;
     var n = L.mode, html = "";
     for (var i = 0; i < n; i++) {
-      var s = L.slots[i], team = n === 2 ? i : (i % 2), me = (role === "host" && s.c === "host") || (role === "guest" && s.c === MP.net.slot);
+      var s = L.slots[i], team = i % 2, me = (role === "host" && s.c === "host") || (role === "guest" && s.c === MP.net.slot);
       var rdr = PD.find(PD.RIDERS, s.eq && s.eq.rider);
       html += '<div class="pl ' + (team === 0 ? "tA" : "tB") + '">' + (team === 0 ? "🔵" : "🔴") + " " + MP.esc(s.c === "bot" ? "Máy " + LEVELS[L.lv].name : s.n) + (me ? " (bạn)" : "") + " · " + MP.esc(VEH[s.v].name) + (rdr ? " · " + MP.esc(rdr.name) : "") + "</div>";
     }
     var extra = L.slots.slice(n).filter(function (s) { return s.c !== "bot"; });
     if (extra.length) html += '<div class="pl">👀 Đang xem: ' + extra.map(function (s) { return MP.esc(s.n); }).join(", ") + "</div>";
     $("lobSlots").innerHTML = html;
-    $("lobInfo").textContent = "Phòng " + (MP.net.room || "") + " · " + (n === 2 ? "1 đấu 1" : "2 đấu 2") + " · Bản đồ: " + (L.theme < 0 ? "Ngẫu nhiên" : THEMES[L.theme].name) + " · Chỗ trống do máy " + LEVELS[L.lv].name + " chơi";
+    $("lobInfo").textContent = "Phòng " + (MP.net.room || "") + " · " + modeName(n) + " · Bản đồ: " + (L.theme < 0 ? "Ngẫu nhiên" : THEMES[L.theme].name) + " · Chỗ trống do máy " + LEVELS[L.lv].name + " chơi";
     var host = role === "host";
     ["lobMode", "lobLv", "lobMap", "lobGo"].forEach(function (id) { $(id).style.display = host ? "" : "none"; });
     if (MP.current !== "lobby") MP.show("lobby");
@@ -1815,7 +1837,7 @@
   function lobbyJoin(slot, name) {
     var free = -1;
     for (var i = 1; i < L.mode; i++) if (L.slots[i].c === "bot") { free = i; break; }
-    if (free < 0) for (i = L.mode; i < 4; i++) if (L.slots[i].c === "bot") { free = i; break; }
+    if (free < 0) for (i = L.mode; i < 8; i++) if (L.slots[i].c === "bot") { free = i; break; }
     if (free < 0) return;
     L.slots[free] = { c: slot, n: String(name || "Bạn chơi").slice(0, 12), v: L.slots[free].v, eq: { rider: "boy" } };
   }
@@ -1826,9 +1848,9 @@
     if (role !== "host") return;
     var n = L.mode, units = [];
     // fill the playing seats with spectators first
-    for (var i = 1; i < n; i++) if (L.slots[i].c === "bot") for (var j = n; j < 4; j++) if (L.slots[j].c !== "bot") { var t = L.slots[i]; L.slots[i] = L.slots[j]; L.slots[j] = t; break; }
+    for (var i = 1; i < n; i++) if (L.slots[i].c === "bot") for (var j = n; j < 8; j++) if (L.slots[j].c !== "bot") { var t = L.slots[i]; L.slots[i] = L.slots[j]; L.slots[j] = t; break; }
     for (i = 0; i < n; i++) {
-      var s = L.slots[i], team = n === 2 ? i : i % 2;
+      var s = L.slots[i], team = i % 2;
       units.push(newUnit(s.c === "bot" ? "Máy " + (i + 1) : s.n, s.v, team, s.c === "host" ? "me" : s.c, s.c === "host" ? myEq() : s.eq));
     }
     var seed = Math.floor(Math.random() * 1e9), theme = L.theme >= 0 ? L.theme : Math.floor(Math.random() * THEMES.length);
@@ -2007,7 +2029,7 @@
     zoom: [],
     actions: {
       solo: function () { MP.show("setup"); },
-      mode: function () { setup.mode = setup.mode === 2 ? 4 : 2; refreshSetup(); },
+      mode: function () { setup.mode = nextMode(setup.mode); store.set("pm_mode", setup.mode); refreshSetup(); },
       veh: function () { vehPicker("setup"); },
       lv: function () { setup.lv = (setup.lv + 1) % 4; refreshSetup(); },
       map: function () { setup.theme = setup.theme + 1 >= THEMES.length ? -1 : setup.theme + 1; refreshSetup(); },
@@ -2027,7 +2049,7 @@
       shopItem: function (el) { shopItem(el.getAttribute("data-id")); },
       shopSet: function (el) { shopSet(el.getAttribute("data-id")); },
       create: function () { MP.net.send({ op: "create", name: MP.name }); },
-      lobMode: function () { L.mode = L.mode === 2 ? 4 : 2; lobbySend(); lobbyShow(); },
+      lobMode: function () { L.mode = nextMode(L.mode); lobbySend(); lobbyShow(); },
       lobLv: function () { L.lv = (L.lv + 1) % 4; lobbySend(); lobbyShow(); },
       lobMap: function () { L.theme = L.theme + 1 >= THEMES.length ? -1 : L.theme + 1; lobbySend(); lobbyShow(); },
       lobVeh: function () { vehPicker("lobby"); },

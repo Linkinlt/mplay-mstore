@@ -422,7 +422,7 @@ WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 WS_MAX = 64 * 1024
 xq_rooms = {}  # code -> {"game", "max", "players": {slot: writer}, "names": {slot: str}, "conns": {slot: conn}}
 # Players per room for each web game (card games seat 4; the host's device plays the empty seats).
-ROOM_SIZE = {"tienlen": 4, "tala": 4, "sam": 4, "chan": 4, "tank": 4, "phaothu": 4}
+ROOM_SIZE = {"tienlen": 4, "tala": 4, "sam": 4, "chan": 4, "tank": 4, "phaothu": 8}
 WEB_GAME_NAMES = {"cotuong": "Cờ tướng", "covua": "Cờ vua", "caro": "Cờ caro", "tienlen": "Tiến lên", "tala": "Tá lả", "sam": "Sâm lốc", "chan": "Chắn", "tank": "Xe tăng", "rubik": "Rubik", "vuon": "Zome Cute", "thuvuong": "Thú Vương Ký", "phaothu": "Biệt Đội Bùm"}
 # Messages the server handles itself; every other message is passed on between the players.
 SERVER_OPS = {"list", "create", "join", "knock_reply", "leave", "kick"}
