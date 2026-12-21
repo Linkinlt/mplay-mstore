@@ -1271,7 +1271,7 @@
     if (el.width !== Math.round(w * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + "px"; el.style.height = h + "px"; }
     var c = el.getContext("2d"), now = Date.now() / 1000;
     c.setTransform(d, 0, 0, d, 0, 0);
-    var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#2a1f6e"); g.addColorStop(1, "#120c33");
+    var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7cc8ff"); g.addColorStop(0.6, "#b49bff"); g.addColorStop(1, "#7a4fe0");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     for (var r = 0; r < 5; r++) { var a = Math.sin(now * 0.6 + r * 1.3) * 0.5; c.save(); c.translate(w * (0.1 + r * 0.2), 0); c.rotate(a * 0.3); var lg = c.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, "rgba(255,240,200,.18)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(60, h); c.lineTo(-60, h); c.fill(); c.restore(); }
     for (var p = 0; p < 26; p++) { var px = (p * 97 + now * (10 + p % 7) * 6) % w, py = h - ((p * 53 + now * (14 + p % 5) * 5) % h); c.fillStyle = "rgba(255,230,160," + (0.3 + 0.3 * Math.sin(now * 3 + p)) + ")"; c.beginPath(); c.arc(px, py, 1.5 + (p % 3), 0, 7); c.fill(); }
@@ -1283,10 +1283,69 @@
       c.strokeStyle = "rgba(" + col + ",.9)"; c.lineWidth = 3; PA.ell(c, x, y + 4, cell * 0.3, 12); c.stroke();
       var u = { v: sl.v, eq: sl.eq || {}, alive: true, hop: ((now + i * 1.7) % 4) < 0.5 ? 0.5 - ((now + i * 1.7) % 4) : 0 };
       if (charPic(sl.v)) drawRider(c, u, x, y, Math.min(170, cell * 0.8), 1, 0.65, sl.bot ? 0.8 : null, riderAnim(u, i, now, 1));
-      c.textAlign = "center"; c.font = "bold 16px sans-serif"; c.fillStyle = "#fff"; c.fillText(sl.name, x, h - 42);
-      c.font = "13px sans-serif"; c.fillStyle = "#ffe9a8"; c.fillText(VEH[sl.v].name + (sl.bot ? " · máy" : ""), x, h - 26);
+      c.textAlign = "center"; c.font = "bold 16px sans-serif"; c.fillStyle = "rgba(50,15,110,.8)"; c.fillText(sl.name, x + 1, h - 41); c.fillStyle = "#fff"; c.fillText(sl.name, x, h - 42);
+      c.font = "bold 13px sans-serif"; c.fillStyle = "#3a1670"; c.fillText(VEH[sl.v].name + (sl.bot ? " · máy" : ""), x, h - 26);
       gearRow(c, sl.eq, x, h - 20, 16);
     });
+  }
+  // A big animated rider on a bright little stage (home screen, shop fitting room).
+  function showcase(id, vi, eq, w, h, big) {
+    var el = $(id); if (!el || !el.offsetParent || w < 50 || h < 50) return;
+    var d = Math.min(2, window.devicePixelRatio || 1) * (MP.zoom || 1);
+    if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + "px"; el.style.height = h + "px"; }
+    var c = el.getContext("2d"), now = Date.now() / 1000, cx = w / 2, fy = h * (big ? 0.8 : 0.84);
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+    if (!big) { var bgc = c.createLinearGradient(0, 0, 0, h); bgc.addColorStop(0, "#ffd9f2"); bgc.addColorStop(0.55, "#bfe6ff"); bgc.addColorStop(1, "#8c6cf0"); c.fillStyle = bgc; PA.rrect(c, 0, 0, w, h, 16); c.fill(); }
+    // turning rainbow rays behind
+    var cols = ["255,120,200", "255,220,90", "120,230,255", "170,255,150", "200,150,255"];
+    c.save(); c.translate(cx, fy - h * 0.38); c.rotate(now * 0.25);
+    for (var r = 0; r < 10; r++) { c.rotate(Math.PI / 5); c.fillStyle = "rgba(" + cols[r % 5] + "," + (big ? 0.28 : 0.35) + ")"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-w * 0.09, -h * 0.8); c.lineTo(w * 0.09, -h * 0.8); c.fill(); }
+    c.restore();
+    var glow = c.createRadialGradient(cx, fy - h * 0.38, 6, cx, fy - h * 0.38, h * 0.45); glow.addColorStop(0, "rgba(255,255,255,.75)"); glow.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = glow; c.fillRect(0, 0, w, h);
+    // floating sparkles
+    for (var p = 0; p < 18; p++) {
+      var px = (p * 71 + now * (8 + p % 5) * 4) % w, py = h - ((p * 47 + now * (12 + p % 4) * 6) % h), a2 = 0.45 + 0.45 * Math.sin(now * 3 + p);
+      PA.star(c, px, py, 3 + p % 4, p % 3 ? "rgba(255,255,255," + a2 + ")" : "rgba(255,236,120," + a2 + ")");
+    }
+    // pedestal
+    var pg = c.createLinearGradient(0, fy - 10, 0, fy + 26); pg.addColorStop(0, "#fff3a8"); pg.addColorStop(1, "#ff9de2");
+    c.fillStyle = "rgba(60,20,120,.35)"; PA.ell(c, cx, fy + 22, w * 0.3, 14); c.fill();
+    c.fillStyle = pg; PA.ell(c, cx, fy + 8, w * 0.28, 18); c.fill();
+    c.fillStyle = "#ffffff"; PA.ell(c, cx, fy, w * 0.28, 16); c.fill();
+    c.strokeStyle = "#ffd23f"; c.lineWidth = 3; PA.ell(c, cx, fy, w * 0.24, 12); c.stroke();
+    if (charPic(vi)) {
+      var u = { v: vi, eq: eq || {}, alive: true, hop: (now % 5) < 0.5 ? 0.5 - (now % 5) : 0 };
+      drawRider(c, u, cx + w * 0.03, fy + 4, Math.min(h * 0.62, w * 0.62), 1, 0.65 + Math.sin(now * 1.2) * 0.1, null, riderAnim(u, 0, now, h / 300));
+    }
+  }
+  // Shop fitting room: whatever card has the focus is tried on in the preview (not bought).
+  var tryKey = null;
+  function tryEqFor(el) {
+    var e = myEq(), act = el && el.getAttribute("data-act"), id = el && el.getAttribute("data-id"), name = null;
+    if (act === "shopItem") {
+      var g = PD.find(PD.GEAR, id), rd = !g && PD.find(PD.RIDERS, id);
+      if (g) { e[g.slot] = id; name = g.name; } else if (rd) { e.rider = id; name = rd.name; }
+    } else if (act === "shopSet") {
+      var st = PD.SETS.filter(function (x) { return x.id === id; })[0];
+      if (st) { PD.setPieces(st.id).forEach(function (pc) { e[pc.slot] = pc.id; }); name = st.name; }
+    }
+    return { eq: e, name: name, key: (act || "") + ":" + (id || "") };
+  }
+  function tryTick() {
+    var T = tryEqFor(MP.focused && MP.focused()), info = $("tryInfo");
+    showcase("tryStage", setup.veh, T.eq, 306, 250, false);
+    if (!info || T.key === tryKey) return;
+    tryKey = T.key;
+    var cur = PD.stats(setup.veh, myEq()), nw = PD.stats(setup.veh, T.eq), parts = [];
+    [["hp", "máu"], ["atk", "công"], ["def", "thủ"], ["move", "xăng"]].forEach(function (k) {
+      var dv = nw[k[0]] - cur[k[0]];
+      if (dv > 0) parts.push("<u>+" + dv + " " + k[1] + "</u>"); else if (dv < 0) parts.push("<s>" + dv + " " + k[1] + "</s>");
+    });
+    var V = VEH[setup.veh];
+    info.innerHTML = (T.name ? '<span class="try">👀 Đang thử: ' + MP.esc(T.name) + "</span>" : '<span class="try">👕 Đồ đang mặc</span>') +
+      "<div><b>" + MP.esc(V.name) + "</b> · tuổi " + V.zod + "</div>" + statBars(setup.veh, T.eq) +
+      (T.name ? '<div class="diff">So với đồ đang mặc: ' + (parts.length ? parts.join(" · ") : "chỉ đổi kiểu, chỉ số như cũ") + "</div>" : "");
   }
   function hud(c) {
     var u = M.units[M.turn], z = Math.max(1, Math.min(CW / 1000, CH / 560, 2.2)), touch = document.body.classList.contains("touch");
@@ -1387,6 +1446,10 @@
       drawStage("lobStage", sl);
     } else if (MP.current === "setup") {
       drawStage("setStage", [{ v: setup.veh, eq: myEq(), name: MP.name.slice(0, 12), team: 0 }]);
+    } else if (MP.current === "home") {
+      var hl = $("homeL"); if (hl) showcase("homeStage", setup.veh, myEq(), Math.min(560, hl.clientWidth), Math.min(520, hl.clientHeight), true);
+    } else if (MP.current === "shop") {
+      tryTick();
     }
     raf(frame);
   }
@@ -1622,11 +1685,8 @@
   function shopShow(tab) {
     if (tab) shopTab = tab;
     var eq = myEq(), prev = $("shopPrev");
-    prev.innerHTML = "";
-    portraitInto(prev, setup.veh, eq, 260, 190, 150);
-    var info = document.createElement("div"); info.className = "stats";
-    info.innerHTML = "<b>" + MP.esc(VEH[setup.veh].name) + "</b>" + (charPic(0) ? " · tuổi " + VEH[setup.veh].zod : " · " + MP.esc((PD.find(PD.RIDERS, eq.rider) || PD.RIDERS[0]).name)) + statBars(setup.veh, eq);
-    prev.appendChild(info);
+    if (!$("tryStage")) prev.innerHTML = '<canvas id="tryStage"></canvas><div class="stats" id="tryInfo"></div>';
+    tryKey = null;
     var tabs = $("shopTabs"); tabs.innerHTML = "";
     if (charPic(0) && shopTab === "rider") shopTab = "hat";
     PD.SLOTS.forEach(function (sl) {
