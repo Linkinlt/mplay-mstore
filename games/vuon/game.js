@@ -1,4 +1,4 @@
-/* Giữ vườn — lane defence for TV remotes (Mplay mini game). Plain ES5 + 2D canvas.
+/* Zome Cute (folder vuon) — lane defence for TV remotes (Mplay mini game). Plain ES5 + 2D canvas.
  * Lawn: 5 rows × 9 columns. Plants are bought with ⚡ sun points; zombies walk in from the right. */
 (function () {
   "use strict";
@@ -988,7 +988,7 @@
     ]);
   }
   function help() {
-    MP.dialog("📖 Cách chơi Giữ vườn",
+    MP.dialog("📖 Cách chơi Zome Cute",
       "Xác sống đi từ phải sang trái. Trồng cây để chặn, đừng để chúng vào nhà.\n" +
       "Mỗi hàng có một xe cắt cỏ cứu nguy một lần.\n\n" +
       "Remote / tay cầm:\n• Mũi tên: di chuyển ô trên bãi cỏ\n• OK: trồng cây đang chọn vào ô\n" +

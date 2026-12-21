@@ -1,0 +1,218 @@
+LỆNH TẠO HÌNH, NHẠC, HIỆU ỨNG CHO GAME "ZOME CUTE" (dán vào Gemini)
+=====================================================================
+
+PHẦN A. EM ĐỊNH NÂNG CẤP NHỮNG GÌ (để anh nắm, không cần dán vào Gemini)
+------------------------------------------------------------------------
+1. Tên mới "Zome Cute", đứng thứ 2 ở hàng game (đã làm xong).
+2. Làm lại toàn bộ hình theo kiểu 3D bông mềm, đáng yêu giống Biệt Đội Bùm.
+   Thiết kế RIÊNG của mình, mang chất Việt Nam (sen, bắp, bí, dừa, thanh long, nón lá,
+   mũ bảo hiểm, nhà ngói...), không giống game nào khác.
+3. Cây (12 loại, mở dần theo màn):
+   - Hoa Sen Nắng: làm ra Nắng để mua cây.
+   - Bé Bắp: bắn hạt bắp.
+   - Bắp Đôi: bắn 2 hạt.
+   - Bạc Hà Băng: bắn hạt băng làm Zome đi chậm.
+   - Bí Đỏ Chắn: tường trâu, nứt dần khi bị cắn.
+   - Lạc Nổ: chôn dưới đất, Zome chạm vào là nổ.
+   - Dừa Bom: nổ ngay cả vùng 3x3.
+   - Ớt Hiểm Lửa: đốt cháy cả hàng.
+   - Thanh Long Há Miệng: nuốt chửng 1 Zome rồi nhai.
+   - Chông Tre (MỚI): nằm dưới đất, Zome đi qua bị đâm.
+   - Bưởi Ném (MỚI): ném quả bưởi vồng qua đầu, trúng được cả Zome có khiên.
+   - Sầu Riêng Gai (MỚI): tường có gai, Zome cắn vào bị đau.
+   - Hoa Súng Gió (MỚI): thổi bay cả hàng Zome lùi về sau.
+4. Zome (Zome là xác sống bé xíu, đáng yêu, tinh nghịch, không đáng sợ):
+   - Zome thường.
+   - Zome nón lá (thay cho nón).
+   - Zome mũ bảo hiểm (trâu hơn).
+   - Zome đội nồi (trâu nhất).
+   - Zome trượt patin (chạy nhanh).
+   - Zome lò xo (nhảy qua cây đầu tiên).
+   - Zome cầm vung nồi làm khiên (chặn đạn thẳng).
+   - Zome gánh thúng (chết thì thả ra 3 Zome con).
+   - Zome Khổng Lồ (vác cối đá).
+   - Vua Zome: trùm cuối, cứ 10 màn gặp 1 lần.
+   - Mũ và khiên là hình rời, khi bị bắn vỡ sẽ bay ra khỏi đầu.
+   - Zome bị hạ sẽ "bụp" thành mây và bướm bay lên, không có máu me.
+5. Vịt Con Bảo Vệ thay máy cắt cỏ: mỗi hàng có 1 chú vịt, Zome tới sát nhà thì vịt lao ra quét cả hàng.
+6. 4 sân chơi:
+   - Vườn nhà ban ngày.
+   - Vườn lúc hoàng hôn.
+   - Vườn ban đêm có đèn lồng (Nắng rơi ít hơn).
+   - Bờ ruộng lúa.
+7. Thêm chế độ chơi:
+   - 50 màn như cũ, có trùm ở màn 10, 20, 30, 40, 50.
+   - Chế độ VÔ TẬN: sống càng lâu điểm càng cao.
+   - Dùng xu chung của Mplay để NÂNG CẤP CÂY (cây cấp cao bắn mạnh hơn, rẻ hơn).
+8. Nhạc thật cho menu, ban ngày, ban đêm, đợt cuối, thắng, thua.
+   Thêm hiệu ứng nổ, lửa, băng, trồng cây, nhặt Nắng.
+9. Banner mới em tự ghép từ hình anh gửi, giống banner Biệt Đội Bùm.
+
+
+PHẦN B. CÁCH LÀM VỚI GEMINI
+---------------------------
+1. Mở Gemini, gõ "Tạo ảnh:" rồi dán NGUYÊN câu lệnh tiếng Anh của từng mục.
+2. Mỗi lệnh có sẵn đoạn phong cách ở cuối, anh cứ dán cả khối, không cần thêm gì.
+3. Ảnh nào chưa ưng thì bảo Gemini "làm lại" hoặc "đổi màu ..." đến khi ưng.
+4. Không cần đặt tên file. Làm xong thì nén hết thành 1 file zip gửi em, em tự nhận ra từng ảnh.
+5. Ảnh dạng bảng 3 cột x 2 hàng: em sẽ tự cắt từng món, nên Gemini phải để mỗi món một ô riêng, không chồng lên nhau.
+6. Thứ tự từng ô trong lệnh rất quan trọng (đọc từ trái sang phải, hàng trên rồi hàng dưới).
+   Nếu Gemini xếp sai thứ tự thì bảo nó "xếp lại đúng thứ tự".
+
+
+PHẦN C. LỆNH TẠO ẢNH
+-------------------
+
+[ĐOẠN PHONG CÁCH CHUNG - đã gắn sẵn ở cuối mỗi lệnh ảnh nhân vật/đồ vật]
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 1 - CÂY (bảng 1)
+A 3x2 grid sheet of six separate cute plant characters for a garden defense game, each one alone and centered in its own cell, all facing RIGHT, full body visible, standing on a tiny round patch of soil. In order, left to right, top row then bottom row:
+1) a pink lotus flower with a smiling sunny face in the middle, glowing warm golden petals tips, on a short green stem with two lily-pad leaves;
+2) a cheerful little corn cob character with a round kernel-mouth pointed forward like it is about to shoot, green husk leaves like arms, determined cute eyes;
+3) a chubby round orange pumpkin with a brave face and a small leaf on top, big and sturdy like a cushion wall;
+4) a small peanut character with a tiny red fuse sprout on its head, sneaky grin, half popping out of the soil;
+5) a green coconut with a fierce cute face, a short burning fuse on top and a little leaf, looking ready to explode;
+6) a fresh mint plant character with icy blue-tipped leaves and a round frosty mouth, cool calm expression, small snowflake sparkles around it.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 2 - CÂY (bảng 2)
+A 3x2 grid sheet of six separate cute plant characters for a garden defense game, each one alone and centered in its own cell, all facing RIGHT, full body visible, standing on a tiny round patch of soil. In order, left to right, top row then bottom row:
+1) a double corn character: two small corn cobs growing from one stalk, both mouths pointed forward, playful twin faces;
+2) a dragon fruit character (bright pink skin with green-tipped scales) with a huge open mouth full of soft white flesh and black seeds, hungry funny expression;
+3) a cluster of three tiny red bird's-eye chili peppers with angry-cute faces and little flames on their tips;
+4) a low row of sharp green bamboo spikes poking out of the ground, with a tiny cute bamboo shoot face in the middle, wide and flat;
+5) a pomelo catapult plant: a leafy stalk with a spoon-like leaf arm holding a big green pomelo fruit, ready to throw, cheerful face on the stalk;
+6) a chubby durian character covered in soft rounded spikes, grumpy but cute face, sturdy like a wall.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 3 - CÂY: CÁC TRẠNG THÁI + CÂY MỚI (bảng 3)
+A 3x2 grid sheet of six separate items for a garden defense game, each alone and centered in its own cell, all facing RIGHT, full body visible. In order, left to right, top row then bottom row:
+1) the same chubby orange pumpkin wall character but with a few cracks and a worried face;
+2) the same pumpkin with many deep cracks, a missing chunk and a scared crying face;
+3) the same small peanut character fully buried, only its sleepy eyes and the tiny red fuse sprout showing above a small mound of soil, zzz;
+4) the same pink dragon fruit character with its mouth closed, cheeks puffed out, happily chewing;
+5) the same pink lotus flower with a smiling face, now glowing brightly with golden light rays, making sunshine;
+6) a water lily plant character with a big round leaf shaped like a fan, puffing its cheeks to blow a strong gust of wind, little wind swirls in front of it.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 4 - ZOME (bảng 1)
+A 3x2 grid sheet of six separate cute little zombie characters called "Zome" for a family-friendly game, each alone and centered in its own cell, all walking toward the LEFT, full body visible. Zomes are tiny, chubby and mischievous, NOT scary: soft pastel mint-green skin, big round sleepy-silly eyes, a tiny stitched patch on the cheek, messy little hair tuft, small tattered but colorful clothes, no blood, no gore. They wear NO hats. In order, left to right, top row then bottom row:
+1) a basic Zome in a faded blue t-shirt with arms stretched forward, walking slowly and goofily;
+2) a Zome on bright roller skates leaning forward, going fast, scarf flying behind;
+3) a Zome bouncing on a pogo spring stick, mid-jump, very happy;
+4) a Zome holding a big round aluminum pot lid in front of him like a shield, peeking over it;
+5) a Zome carrying a bamboo shoulder pole with two woven baskets, each basket with tiny baby Zomes peeking out;
+6) a big chubby giant Zome, much taller and wider, carrying a heavy stone mortar on his shoulder, friendly-dumb face.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 5 - MŨ, KHIÊN, TRÙM (bảng 2 của Zome)
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, objects shown from the side facing LEFT. In order, left to right, top row then bottom row:
+1) a Vietnamese conical palm-leaf hat (non la), slightly worn, with a little ribbon strap, on its own with no head;
+2) a small shiny red motorbike helmet with a sticker of a star, on its own with no head;
+3) a dented aluminum cooking pot worn upside down like a helmet, with two little handles, on its own with no head;
+4) a round aluminum pot lid with a knob, slightly dented, on its own;
+5) the Zome King boss: an extra chubby pastel mint-green Zome wearing a golden crown made of a cooking pot, a red royal cape and riding a small wooden ox cart, mischievous grin, walking toward the LEFT, full body;
+6) a tiny baby Zome, very small and round, pastel mint-green, wearing a diaper-like cloth, waddling toward the LEFT.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 6 - ĐẠN, NẮNG, XU, VỊT BẢO VỆ
+A 3x2 grid sheet of six separate small game objects, each alone and centered in its own cell. In order, left to right, top row then bottom row:
+1) a single shiny yellow corn kernel projectile, glossy, with a tiny motion sparkle;
+2) a single icy blue frost seed projectile made of ice crystal with a mint leaf, cold sparkles;
+3) a single round green pomelo fruit projectile, glossy, with a small leaf;
+4) a cute round "sunshine drop" pickup: a glowing golden little sun with a happy face and soft rays;
+5) a shiny gold coin with a small lotus flower stamped on it;
+6) a brave cute yellow duckling wearing a tiny red bandana, running toward the RIGHT, ready to defend.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+
+
+ẢNH 7 - GIAO DIỆN (UI)
+A 3x2 grid sheet of six separate cute game interface items, each alone and centered in its own cell, front view. In order, left to right, top row then bottom row:
+1) an empty seed packet card frame: a vertical rounded rectangle made of light wood with a cream paper inside and a small green leaf at the top corner, the inside left blank and empty;
+2) a small garden hoe tool with a wooden handle and a shiny metal blade, cute and chunky;
+3) a small red triangular flag on a bamboo stick, waving;
+4) a golden trophy cup decorated with a lotus flower and green leaves, sparkling;
+5) a cute round wooden sign shaped like a pumpkin with a sad crying face, no text;
+6) a round wooden badge with a glowing golden sun in the middle, like a counter icon, no text.
+Style: adorable 3D animated movie style, soft plush toy look, soft warm lighting, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no letters, no numbers, no logo, no watermark.
+
+
+ẢNH 8 - HIỆU ỨNG (NỀN ĐEN)
+A 3x2 grid sheet of six separate cartoon visual effects for a cute game, each alone and centered in its own cell, on a plain pure black background. In order, left to right, top row then bottom row:
+1) a big round cartoon explosion with orange fire, coconut shell pieces and white smoke puffs;
+2) a long horizontal wall of cute cartoon flames, bright red-orange, wide and low;
+3) a burst of ice crystals and frost snowflakes, icy blue and white, round shape;
+4) a small puff of brown soil and tiny green leaves flying up, like planting a seed;
+5) a soft white cloud puff with several small colorful butterflies flying out of it and little stars;
+6) a ring of golden sparkles and tiny suns, like collecting sunshine.
+Style: high quality cartoon game effect art, soft glow, vivid colors. Pure black background (#000000), no text, no logo, no watermark.
+
+
+ẢNH 9 - SÂN VƯỜN BAN NGÀY (ảnh ngang 16:9, làm riêng 1 ảnh)
+A wide 16:9 background for a cute garden defense game, seen from a slight top-down three-quarter angle. On the far LEFT edge: the front of a cozy small Vietnamese countryside house with a red tiled roof, a wooden door and a porch with potted plants. The rest of the picture (from about 15% to 100% of the width) is a big FLAT open lawn of even bright green grass with a gentle checkerboard of two soft green shades, clearly divided into 5 horizontal rows, nothing standing on the lawn, no plants, no characters. Around the lawn: a low bamboo fence at the top, banana trees and areca palms in the far background, a small dirt path on the right edge where enemies will come from. Bright sunny morning, soft fluffy clouds, warm cheerful colors, adorable 3D animated movie style, high quality render. No characters, no text, no logo, no watermark.
+
+
+ẢNH 10 - SÂN VƯỜN HOÀNG HÔN (16:9)
+Same layout and camera angle as a cute garden defense game background: on the far LEFT edge the front of a cozy Vietnamese countryside house with a red tiled roof; the rest is a big FLAT open lawn of even green grass with a soft two-shade checkerboard, clearly divided into 5 horizontal rows, nothing standing on it. Low bamboo fence at the top, banana trees and coconut palms behind. Time is sunset: warm orange and pink sky, long soft shadows, birds flying home, golden light. Adorable 3D animated movie style, high quality render. No characters, no text, no logo, no watermark.
+
+
+ẢNH 11 - SÂN VƯỜN BAN ĐÊM (16:9)
+Same layout and camera angle as a cute garden defense game background: on the far LEFT edge the front of a cozy Vietnamese countryside house with a red tiled roof and warm light in the windows; the rest is a big FLAT open lawn of even green grass with a soft two-shade checkerboard, clearly divided into 5 horizontal rows, nothing standing on it. Night time: deep blue sky with a big round moon and stars, red paper lanterns hanging along the bamboo fence at the top, fireflies, cozy and magical, not scary. Adorable 3D animated movie style, high quality render. No characters, no text, no logo, no watermark.
+
+
+ẢNH 12 - BỜ RUỘNG LÚA (16:9)
+Same layout and camera angle as a cute garden defense game background: on the far LEFT edge a small thatched-roof hut with a straw roof and a water jar; the rest is a big FLAT open grassy dike field of even green grass with a soft two-shade checkerboard, clearly divided into 5 horizontal rows, nothing standing on it. Behind: golden rice paddies, a buffalo resting far away, a small bamboo bridge, mountains of northwest Vietnam with soft mist in the distance. Bright afternoon. Adorable 3D animated movie style, high quality render. No characters, no text, no logo, no watermark.
+
+
+ẢNH 13 - ẢNH MÀN HÌNH CHÍNH (16:9, để làm menu và banner)
+A wide 16:9 cute game title illustration WITHOUT any text: on the left, a team of cute plush plant characters (a pink lotus with a sunny face, a corn cob, a chubby orange pumpkin, a green coconut with a fuse) standing proudly in a sunny Vietnamese countryside garden in front of a house with a red tiled roof; on the right, a funny crowd of tiny pastel mint-green mischievous zombies called Zomes (one in a conical hat, one in a red motorbike helmet, one with a pot on his head) tiptoeing in, comedic not scary. Leave clear empty sky space in the upper middle for a title. Adorable 3D animated movie style, soft warm lighting, high quality render, original designs. No text, no letters, no logo, no watermark.
+
+
+PHẦN D. LỆNH TẠO NHẠC (Gemini, công cụ "Nhạc" / Create music, chọn KHÔNG LỜI - instrumental)
+-----------------------------------------------------------------------------------------------
+NHẠC 1 - menu
+Instrumental only, no vocals. A cute, cozy and cheerful game menu theme for a Vietnamese countryside garden, relaxed tempo around 95 BPM, plucked dan tranh (zither) and bamboo flute melody with soft marimba, light ukulele and gentle hand percussion, warm and happy, loops smoothly.
+
+NHẠC 2 - đánh ban ngày
+Instrumental only, no vocals. A bouncy, playful and slightly mischievous garden battle theme, tempo around 120 BPM, pizzicato strings, bamboo flute, marimba and a light funky bass, a catchy Vietnamese pentatonic melody, fun and lively, loops smoothly.
+
+NHẠC 3 - đánh ban đêm
+Instrumental only, no vocals. A cute spooky-but-funny night garden theme, tempo around 105 BPM, tiptoeing pizzicato, celesta, soft bamboo flute and a little bass clarinet, gentle mysterious mood with fireflies, never scary, loops smoothly.
+
+NHẠC 4 - đợt cuối (Zome kéo tới đông)
+Instrumental only, no vocals. An exciting and urgent cartoon battle theme for the final wave, tempo around 145 BPM, driving drums, brass stabs, fast strings and a heroic Vietnamese pentatonic hook on bamboo flute, tense but still fun and cute, loops smoothly.
+
+NHẠC 5 - thắng
+Instrumental only, no vocals. A short happy victory fanfare, bright brass, bells and a cheerful bamboo flute flourish, joyful and triumphant, as short as possible.
+
+NHẠC 6 - thua
+Instrumental only, no vocals. A short funny "oh no" lose jingle, comedic descending trombone "wah wah" with a little xylophone, light and playful, not sad, as short as possible.
+
+
+PHẦN E. ÂM THANH HIỆU ỨNG (KHÔNG BẮT BUỘC)
+------------------------------------------
+Gemini thường chỉ làm được bài nhạc dài, khó làm tiếng ngắn. Nếu không được thì bỏ qua phần này,
+em vẫn dùng tiếng do code tạo ra. Nếu anh muốn thử, dán từng câu:
+- A short cute "pop" sound of a seed being planted in soft soil, under one second.
+- A short cheerful "pew" sound of a small corn kernel being shot, under one second.
+- A short sparkly chime when collecting a sunshine coin, under one second.
+- A short cartoon explosion "boom" with a soft comedic ending, about one second.
+- A short goofy cute zombie groan "uuuh", funny not scary, about one second.
+- A short cartoon chomping and munching sound, about one second.
+
+
+PHẦN F. GỬI EM
+--------------
+- Làm xong gom tất cả ảnh và nhạc vào 1 file zip rồi gửi thẳng trong chat. Hoặc chép vào:
+  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-zome
+  rồi bật máy báo em.
+- Không cần làm hết một lúc: làm ẢNH 1 đến ẢNH 6 trước (cây, Zome, đạn) gửi em ghép thử,
+  ưng rồi làm tiếp sân vườn, hiệu ứng và nhạc.
+- Ảnh nào bị dính chữ, logo, hoặc các món dính vào nhau thì bảo Gemini làm lại.
