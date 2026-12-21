@@ -128,18 +128,21 @@ var PD = (function () {
   var SLOTS = [["rider", "Nhân vật"], ["hat", "Mũ"], ["shirt", "Áo"], ["armor", "Giáp xe"], ["acc", "Phụ kiện"]];
   // Map themes: sky, far hills, ground layers (top, soil, deep), crater rim, decorations.
   var THEMES = [
-    { name: "Đồng Cỏ Mây", sky: ["#6cc0ff", "#e4f6ff"], hill: "#8fd0a0", hill2: "#5fae7c", top: [104, 198, 64], soil: [158, 110, 64], deep: [104, 70, 44], rim: "rgba(60,35,15,.55)", kind: "hills", deco: "meadow", sun: "#fff3b0", water: "#4aa8e8" },
-    { name: "Đảo Bay", sky: ["#4f8ff0", "#ffe3bd"], hill: "#a6c0ee", hill2: "#7f9fda", top: [120, 205, 80], soil: [176, 134, 82], deep: [124, 92, 60], rim: "rgba(70,45,20,.55)", kind: "islands", deco: "palm", sun: "#fff0a0", water: "#3b7fd8" },
-    { name: "Băng Tuyết", sky: ["#8fbde8", "#f2f8ff"], hill: "#d3e3f4", hill2: "#aecbe8", top: [246, 250, 255], soil: [150, 190, 225], deep: [90, 130, 175], rim: "rgba(30,60,100,.45)", kind: "valley", deco: "pine", sun: "#ffffff", water: "#6fb3e8" },
-    { name: "Sa Mạc Đỏ", sky: ["#f69a4c", "#ffe6b3"], hill: "#eaa57a", hill2: "#d47e55", top: [238, 184, 104], soil: [208, 124, 72], deep: [152, 82, 50], rim: "rgba(90,40,15,.5)", kind: "cliffs", deco: "cactus", sun: "#fff1b8", water: "#3aa6b8" },
-    { name: "Núi Lửa", sky: ["#2e1426", "#c4503a"], hill: "#5a2a2a", hill2: "#3d1b1f", top: [96, 82, 82], soil: [72, 56, 56], deep: [45, 35, 38], rim: "rgba(255,120,40,.6)", kind: "hills", deco: "lava", sun: "#ff7a3a", water: "#ff5a1f" },
+    { name: "Đồng Cỏ Mây", bg: "bg_0", sky: ["#6cc0ff", "#e4f6ff"], hill: "#8fd0a0", hill2: "#5fae7c", top: [104, 198, 64], soil: [158, 110, 64], deep: [104, 70, 44], rim: "rgba(60,35,15,.55)", kind: "hills", deco: "meadow", sun: "#fff3b0", water: "#4aa8e8" },
+    { name: "Đảo Bay", bg: "bg_1", sky: ["#4f8ff0", "#ffe3bd"], hill: "#a6c0ee", hill2: "#7f9fda", top: [120, 205, 80], soil: [176, 134, 82], deep: [124, 92, 60], rim: "rgba(70,45,20,.55)", kind: "islands", deco: "palm", sun: "#fff0a0", water: "#3b7fd8" },
+    { name: "Băng Tuyết", bg: "bg_2", sky: ["#8fbde8", "#f2f8ff"], hill: "#d3e3f4", hill2: "#aecbe8", top: [246, 250, 255], soil: [150, 190, 225], deep: [90, 130, 175], rim: "rgba(30,60,100,.45)", kind: "valley", deco: "pine", sun: "#ffffff", water: "#6fb3e8" },
+    { name: "Sa Mạc Đỏ", bg: "bg_3", sky: ["#f69a4c", "#ffe6b3"], hill: "#eaa57a", hill2: "#d47e55", top: [238, 184, 104], soil: [208, 124, 72], deep: [152, 82, 50], rim: "rgba(90,40,15,.5)", kind: "cliffs", deco: "cactus", sun: "#fff1b8", water: "#3aa6b8" },
+    { name: "Núi Lửa", bg: "bg_4", sky: ["#2e1426", "#c4503a"], hill: "#5a2a2a", hill2: "#3d1b1f", top: [96, 82, 82], soil: [72, 56, 56], deep: [45, 35, 38], rim: "rgba(255,120,40,.6)", kind: "hills", deco: "lava", sun: "#ff7a3a", water: "#ff5a1f" },
     { name: "Hang Pha Lê", sky: ["#180f3c", "#523e98"], hill: "#3b2f70", hill2: "#2a2058", top: [160, 128, 238], soil: [92, 72, 152], deep: [55, 45, 100], rim: "rgba(200,170,255,.5)", kind: "islands", deco: "crystal", sun: "#d9ccff", water: "#6b4cff" },
-    { name: "Vườn Kẹo", sky: ["#ff9ed2", "#fff0f8"], hill: "#ffc9e3", hill2: "#f7a6cf", top: [255, 140, 190], soil: [196, 120, 92], deep: [150, 86, 70], rim: "rgba(120,50,60,.45)", kind: "hills", deco: "candy", sun: "#fff7c8", water: "#7ad7f0" },
+    { name: "Vườn Kẹo", bg: "bg_6", sky: ["#ff9ed2", "#fff0f8"], hill: "#ffc9e3", hill2: "#f7a6cf", top: [255, 140, 190], soil: [196, 120, 92], deep: [150, 86, 70], rim: "rgba(120,50,60,.45)", kind: "hills", deco: "candy", sun: "#fff7c8", water: "#7ad7f0" },
+    { name: "Đêm Giao Thừa", bg: "bg_7", sky: ["#141033", "#3a1f4a"], hill: "#2c2250", hill2: "#1d1840", top: [196, 64, 64], soil: [120, 72, 60], deep: [70, 44, 40], rim: "rgba(255,200,80,.5)", kind: "islands", deco: "lantern", sun: "#ffe9a8", water: "#3a5cff" },
   ];
   var LEVELS = [
     { name: "Dễ", wind: 8 }, { name: "Trung bình", wind: 14 }, { name: "Khó", wind: 20 }, { name: "Rất khó", wind: 26 },
   ];
   var REWARD = [600, 1200, 2200, 4000];
+  // Pictures made with Gemini by the game's owner (img/*.webp). hx/hw/ht = head centre, width and top (0..1 of the picture).
+  var META = {"c_dan": {"w": 252, "h": 300, "hx": 0.51, "hw": 0.583, "ht": 0.003}, "c_dau": {"w": 192, "h": 300, "hx": 0.594, "hw": 0.625, "ht": 0.003}, "c_hoi": {"w": 228, "h": 300, "hx": 0.507, "hw": 0.636, "ht": 0.003}, "c_mao": {"w": 193, "h": 300, "hx": 0.575, "hw": 0.746, "ht": 0.003}, "c_mui": {"w": 214, "h": 300, "hx": 0.488, "hw": 0.762, "ht": 0.003}, "c_ngo": {"w": 232, "h": 300, "hx": 0.677, "hw": 0.543, "ht": 0.003}, "c_suu": {"w": 237, "h": 300, "hx": 0.458, "hw": 0.738, "ht": 0.003}, "c_than": {"w": 262, "h": 300, "hx": 0.559, "hw": 0.561, "ht": 0.003}, "c_thin": {"w": 215, "h": 300, "hx": 0.519, "hw": 0.674, "ht": 0.003}, "c_ti": {"w": 214, "h": 300, "hx": 0.57, "hw": 0.682, "ht": 0.003}, "c_tuat": {"w": 219, "h": 300, "hx": 0.532, "hw": 0.909, "ht": 0.003}, "c_ty": {"w": 229, "h": 300, "hx": 0.476, "hw": 0.803, "ht": 0.003}};
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   // A mount's numbers with the rider and the worn gear added. eq = { rider, hat, shirt, armor, acc }.
   function stats(vi, eq) {
@@ -151,5 +154,5 @@ var PD = (function () {
     s.def = Math.min(40, s.def);
     return s;
   }
-  return { VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
+  return { META: META, VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
 })();

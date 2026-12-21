@@ -134,6 +134,9 @@
         } else if (d === "crystal") {
           var cc = ["#b388ff", "#7fe3ff", "#ff8ad8"][Math.floor(R() * 3)];
           for (var q = -1; q <= 1; q++) { var hh = (30 - Math.abs(q) * 10) * s, g = c.createLinearGradient(x + q * 9 * s - 6 * s, 0, x + q * 9 * s + 6 * s, 0); g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, cc); g.addColorStop(1, PA.shade(cc, -0.4)); c.fillStyle = g; c.beginPath(); c.moveTo(x + q * 9 * s - 6 * s, y); c.lineTo(x + q * 9 * s - 5 * s, y - hh); c.lineTo(x + q * 9 * s, y - hh - 9 * s); c.lineTo(x + q * 9 * s + 5 * s, y - hh); c.lineTo(x + q * 9 * s + 6 * s, y); c.fill(); }
+        } else if (d === "lantern") {
+          if (k < 0.5) { c.strokeStyle = "#5a3a20"; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 46 * s); c.lineTo(x + 14 * s, y - 46 * s); c.stroke(); c.save(); c.shadowColor = "#ffb347"; c.shadowBlur = 16; PA.blob(c, x + 14 * s, y - 34 * s, 9 * s, 11 * s, "#e53935"); c.restore(); c.fillStyle = "#ffd23f"; c.fillRect(x + 9 * s, y - 46 * s, 10 * s, 3 * s); }
+          else ball(x, y - 6 * s, 8 * s, ["#ffd23f", "#ff6b6b"][Math.floor(R() * 2)]);
         } else if (d === "candy") {
           if (k < 0.45) { c.fillStyle = "#ffffff"; c.fillRect(x - 2 * s, y - 40 * s, 4 * s, 40 * s); var lc = ["#ff5fa2", "#4fc3f7", "#ffd23f"][Math.floor(R() * 3)]; ball(x, y - 46 * s, 14 * s, lc); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 3 * s; c.beginPath(); c.arc(x, y - 46 * s, 7 * s, 0, 5); c.stroke(); }
           else ball(x, y - 7 * s, 9 * s, ["#ff7eb6", "#7ed957", "#ffcf3a"][Math.floor(R() * 3)]);
@@ -255,9 +258,43 @@
     return true;
   }
   function muzzle(u, ang) {
-    var p = PIV[u.v], a = ang * Math.PI / 180;
+    var p = charPic(u.v) ? picPivot(u.v) : PIV[u.v], a = ang * Math.PI / 180;
     var px = u.x + p.x * u.face, py = u.y + p.y;
     return { x: px + Math.cos(a) * p.len * u.face, y: py - Math.sin(a) * p.len };
+  }
+  // Pictures: the zodiac riders in their carts (made with Gemini by the game's owner), cannon, shells, items.
+  var PIC = (function () {
+    var n = ["cannon_gold", "cannon_bronze", "z_sun", "z_bolt", "z_tor", "m_bomb", "m_spore", "m_envelope", "m_coin", "m_star", "m_drop", "bs_meteor"];
+    VEH.forEach(function (v) { n.push("c_" + v.id, "b_" + v.id); });
+    ["ty", "suu", "dan", "mao", "thin"].forEach(function (k) { n.push("bs_" + k); });
+    ITEMS.forEach(function (it) { n.push("i_" + it.id); });
+    PD.GEAR.forEach(function (g) { if (g.id !== "c_kinh" && g.id !== "c_halo") n.push(g.id); });
+    THEMES.forEach(function (t) { if (t.bg) n.push(t.bg); });
+    return n;
+  })();
+  PA.load(PIC);
+  PA.ready(function () { BG = null; homeHero(); if (MP.current === "shop") shopShow(); if (MP.current === "pick" && pickThen) vehPicker(pickThen); });
+  var RH = 116; // rider picture height in world units
+  function charPic(v) { return PA.img("c_" + VEH[v].id); }
+  // cannon pivot on a rider picture (world units, facing right, feet at 0,0)
+  function picPivot(v) { var im = charPic(v); var w = RH * im.width / im.height; return { x: -w * 0.3, y: -RH * 0.36, len: RH * 0.62, w: RH * 0.15 }; }
+  // draw rider + cart (+ cannon behind, + hat on the head) at canvas point x,y with height hpx
+  function drawRider(c, u, x, y, hpx, face, ang, alpha) {
+    var im = charPic(u.v), w = hpx * im.width / im.height, m = PD.META["c_" + VEH[u.v].id] || { hx: 0.5, hw: 0.6, ht: 0 };
+    c.save(); c.translate(x, y); c.scale(face, 1);
+    if (alpha != null) c.globalAlpha = alpha;
+    var cn = PA.img(VEH[u.v].g > 1.1 || VEH[u.v].def >= 10 ? "cannon_bronze" : "cannon_gold");
+    if (cn && ang != null) {
+      var px = -w * 0.3, py = -hpx * 0.36, L = hpx * 0.62, T = L * cn.height / cn.width;
+      c.save(); c.translate(px, py); c.rotate(-ang); c.drawImage(cn, -L * 0.12, -T / 2, L, T); c.restore();
+    }
+    c.drawImage(im, -w / 2, -hpx, w, hpx);
+    var hat = u.eq && u.eq.hat && PA.img(u.eq.hat);
+    if (hat) {
+      var hw = w * m.hw * 0.78, hh = hw * hat.height / hat.width, hx = -w / 2 + w * m.hx, hy = -hpx + hpx * m.ht + hpx * 0.16;
+      c.drawImage(hat, hx - hw / 2, hy - hh, hw, hh);
+    }
+    c.restore();
   }
   function seat(u) { var p = PIV[u.v]; return { x: u.x + p.seat.x * u.face, y: u.y + p.seat.y }; }
   function enemiesOf(u) { return M.units.filter(function (o) { return o.alive && o.team !== u.team; }); }
@@ -822,6 +859,13 @@
   function paintBg() {
     var th = THEMES[M.theme], c = document.createElement("canvas");
     c.width = cv.width; c.height = cv.height;
+    var bgp = th.bg && PA.img(th.bg);
+    if (bgp) {
+      var gq = c.getContext("2d"), sc = Math.max(c.width / bgp.width, c.height / bgp.height);
+      gq.drawImage(bgp, (c.width - bgp.width * sc) / 2, (c.height - bgp.height * sc) / 2, bgp.width * sc, bgp.height * sc);
+      BG = c; CLOUD = null; CLOUDS = [];
+      return;
+    }
     var g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, c.height);
     gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
     g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
@@ -859,6 +903,15 @@
   function drawHazards(c, now) {
     M.haz.forEach(function (Z) {
       var x = wx(Z.x), y = wy(Z.y), fl = Z.flash > 0 ? Z.flash : 0;
+      var zp = PA.img(Z.k === "sun" ? "z_sun" : Z.k === "bolt" ? "z_bolt" : "z_tor");
+      if (zp) {
+        c.save();
+        if (Z.k === "sun") { var r = Z.r * K * (2.2 + fl * 0.4); c.translate(x, y); c.rotate(Math.sin(now) * 0.08); c.drawImage(zp, -r / 2, -r / 2, r, r * zp.height / zp.width); }
+        else if (Z.k === "bolt") { var y2 = wy(Z.y2), top = Math.max(0, y), bw = Z.r * K * 4; c.globalAlpha = 0.85 + Math.sin(now * 20) * 0.15; c.drawImage(zp, x - bw / 2, top, bw, y2 - top); }
+        else { var tr = Z.r * K * 2.1; c.translate(x, y); c.scale(1 + Math.sin(now * 6) * 0.05, 1); c.globalAlpha = 0.9; c.drawImage(zp, -tr / 2, -tr / 2, tr, tr * zp.height / zp.width); }
+        c.restore();
+        return;
+      }
       if (Z.k === "sun") {
         var r = Z.r * K;
         c.save(); c.translate(x, y); c.rotate(now * 0.4);
@@ -934,10 +987,16 @@
     var s = Math.round(UNIT * K * dpr);
     M.units.forEach(function (u, i) {
       if (!u.alive && u.y > H) return;
-      var spr = PA.mount(u.v, s, u.eq.armor), rd = PA.rider(u.eq, s), x = wx(u.x), y = wy(u.y);
+      var x = wx(u.x), y = wy(u.y);
       if (u.fallFrom != null) y = wy(u.fallFrom + (u.fallTo - u.fallFrom) * Math.min(1, u.fallT * u.fallT * 4));
       var bob = (M.turn === i && M.state === "aim" && u.alive) ? Math.sin(now * 5.5) * 1.3 : 0;
       c.fillStyle = "rgba(0,0,0,.25)"; PA.ell(c, x, y + 1, 30 * K, 6 * K); c.fill();
+      if (charPic(u.v)) {
+        c.save(); if (!u.alive) { c.translate(x, y); c.rotate(0.5 * u.face); c.translate(-x, -y); }
+        drawRider(c, u, x, y + bob, RH * K, u.face, u.alive ? u.ang * Math.PI / 180 : null, !u.alive ? 0.45 : u.hit > 0 ? 0.6 + 0.4 * Math.sin(u.hit * 60) : null);
+        c.restore();
+      } else {
+      var spr = PA.mount(u.v, s, u.eq.armor), rd = PA.rider(u.eq, s);
       var p = PIV[u.v];
       c.save();
       c.translate(x, y);
@@ -948,9 +1007,10 @@
       if (u.alive) { c.scale(dpr, dpr); PA.barrel(c, p.x * K, p.y * K + bob, 1, u.ang * Math.PI / 180, { len: p.len * K, w: p.w * K, col: p.col }); c.scale(1 / dpr, 1 / dpr); }
       c.drawImage(rd.cv, p.seat.x * K * dpr - rd.ox, p.seat.y * K * dpr - rd.oy + bob * dpr * 1.4);
       c.restore();
+      }
       if (u.alive) {
         // name, HP bar, and what this player picked (shot + items) right on the bar
-        var bw = 64 * K, by = y - 116 * K, bh = 8 * K;
+        var bw = 64 * K, by = y - (charPic(u.v) ? RH + 14 : 116) * K, bh = 8 * K;
         c.fillStyle = "rgba(0,0,0,.6)"; PA.rrect(c, x - bw / 2 - 2, by - 2, bw + 4, bh + 4, 4); c.fill();
         var hg = c.createLinearGradient(0, by, 0, by + bh);
         hg.addColorStop(0, u.team === 0 ? "#8fd3ff" : "#ff9a9a"); hg.addColorStop(1, u.team === 0 ? "#1e88e5" : "#e53935");
@@ -978,7 +1038,16 @@
         if (!at) return;
         var kind = pth[1], col = kind === "ss" ? "#ff4dd2" : kind === "s2" ? "#6ef0ff" : "#ffd54a";
         for (var k = 1; k <= 5; k++) { var tr = pathAt(pth, pl.t - k * 0.03); if (!tr) break; c.fillStyle = "rgba(255,255,255," + (0.35 - k * 0.06) + ")"; c.beginPath(); c.arc(wx(tr.x), wy(tr.y), (6 - k * 0.8) * K, 0, 7); c.fill(); }
-        PA.ball(c, wx(at.x), wy(at.y), (kind === "ss" ? 9 : 7) * K, col);
+        var shooter = M.units[pl.rec.s], vid = shooter ? VEH[shooter.v].id : "ty", pic = null, sz = 30;
+        if (kind === "ss") { pic = PA.img("bs_" + vid) || PA.img("bs_meteor"); sz = 46; }
+        else if (kind === "s1" || kind === "s2") pic = PA.img("b_" + vid);
+        else if (kind === "sp") { pic = PA.img(vid === "mui" ? "b_mui" : "m_spore"); sz = 22; }
+        else if (kind === "rn") { pic = PA.img(vid === "than" ? "b_than" : vid === "mui" ? "b_mui" : "m_star"); sz = 26; }
+        else if (kind === "cl") { pic = PA.img(vid === "hoi" ? "m_coin" : "m_bomb"); sz = 20; }
+        if (pic) {
+          var prv = pathAt(pth, pl.t - 0.03) || at, ang2 = Math.atan2(at.y - prv.y, at.x - prv.x), dw = sz * K, dh = dw * pic.height / pic.width;
+          c.save(); c.translate(wx(at.x), wy(at.y)); c.rotate(ang2); c.drawImage(pic, -dw / 2, -dh / 2, dw, dh); c.restore();
+        } else PA.ball(c, wx(at.x), wy(at.y), (kind === "ss" ? 9 : 7) * K, col);
       });
     }
     // effects
@@ -1093,7 +1162,10 @@
       c.fillStyle = on ? "#ffe14d" : has ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.05)";
       PA.rrect(c, x, y, 40 * z, 22 * z, 6 * z); c.fill();
       c.globalAlpha = has || on ? 1 : 0.3; c.font = Math.round(14 * z) + "px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff";
-      c.fillText(it.icon, x + 20 * z, y + 16 * z); c.globalAlpha = 1;
+      var ip = PA.img("i_" + it.id);
+      if (ip) { var ih = 19 * z, iw = ih * ip.width / ip.height; c.drawImage(ip, x + 20 * z - iw / 2, y + 1.5 * z, iw, ih); }
+      else c.fillText(it.icon, x + 20 * z, y + 16 * z);
+      c.globalAlpha = 1;
     });
   }
 
@@ -1280,10 +1352,13 @@
     gl.addColorStop(0, "rgba(255,255,255,.22)"); gl.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gl; g.fillRect(0, 0, w, h);
     g.fillStyle = "rgba(0,0,0,.25)"; PA.ell(g, w / 2, h - 10, size * 0.45, size * 0.08); g.fill();
-    g.save(); g.scale(1 / hc.d, 1 / hc.d);
-    var s = Math.round(size * hc.d);
-    PA.portrait(g, vi, eq, s, Math.round(w / 2 * hc.d - s * 0.05), Math.round((h - 10) * hc.d), 0.75);
-    g.restore();
+    if (charPic(vi)) drawRider(g, { v: vi, eq: eq }, w / 2 + size * 0.05, h - 8, size * 1.25, 1, 0.75);
+    else {
+      g.save(); g.scale(1 / hc.d, 1 / hc.d);
+      var s = Math.round(size * hc.d);
+      PA.portrait(g, vi, eq, s, Math.round(w / 2 * hc.d - s * 0.05), Math.round((h - 10) * hc.d), 0.75);
+      g.restore();
+    }
     box.appendChild(hc.c);
     return hc.c;
   }
@@ -1328,10 +1403,12 @@
     prev.innerHTML = "";
     portraitInto(prev, setup.veh, eq, 260, 190, 150);
     var info = document.createElement("div"); info.className = "stats";
-    info.innerHTML = "<b>" + MP.esc(VEH[setup.veh].name) + "</b> · " + MP.esc((PD.find(PD.RIDERS, eq.rider) || PD.RIDERS[0]).name) + statBars(setup.veh, eq);
+    info.innerHTML = "<b>" + MP.esc(VEH[setup.veh].name) + "</b>" + (charPic(0) ? " · tuổi " + VEH[setup.veh].zod : " · " + MP.esc((PD.find(PD.RIDERS, eq.rider) || PD.RIDERS[0]).name)) + statBars(setup.veh, eq);
     prev.appendChild(info);
     var tabs = $("shopTabs"); tabs.innerHTML = "";
+    if (charPic(0) && shopTab === "rider") shopTab = "hat";
     PD.SLOTS.forEach(function (sl) {
+      if (sl[0] === "rider" && charPic(0)) return;
       var b = document.createElement("div");
       b.className = "btn small tab" + (sl[0] === shopTab ? " on" : "");
       b.setAttribute("data-act", "shopTab"); b.setAttribute("data-t", sl[0]); b.textContent = sl[1];
@@ -1345,7 +1422,15 @@
       el.className = "btn icard" + (on ? " worn" : "");
       el.setAttribute("data-act", "shopItem"); el.setAttribute("data-id", it.id);
       var e2 = myEq(); e2[slot] = it.id;
-      if (slot === "armor") portraitInto(el, setup.veh, e2, 150, 100, 82);
+      var ipic = slot !== "rider" && PA.img(it.id);
+      if (ipic) {
+        var hi = hiCanvas(150, 100), gi = hi.g, ih = 84, iw = ih * ipic.width / ipic.height;
+        if (iw > 130) { iw = 130; ih = iw * ipic.height / ipic.width; }
+        var glo = gi.createRadialGradient(75, 52, 4, 75, 52, 60); glo.addColorStop(0, "rgba(255,255,255,.25)"); glo.addColorStop(1, "rgba(255,255,255,0)");
+        gi.fillStyle = glo; gi.fillRect(0, 0, 150, 100);
+        gi.drawImage(ipic, 75 - iw / 2, 52 - ih / 2, iw, ih);
+        el.appendChild(hi.c);
+      } else if (slot === "armor") portraitInto(el, setup.veh, e2, 150, 100, 82);
       else {
         var hc = hiCanvas(150, 100), g = hc.g, rd = PA.rider(e2, Math.round(120 * hc.d));
         g.save(); g.scale(1 / hc.d, 1 / hc.d); g.drawImage(rd.cv, 75 * hc.d - rd.ox, 98 * hc.d - rd.oy); g.restore();

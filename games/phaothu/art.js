@@ -376,6 +376,21 @@ var PA = (function () {
     if (!MU.timer) MU.timer = setInterval(musicTick, 400);
     musicTick();
   }
-  return { mount: mount, rider: rider, portrait: portrait, barrel: barrel, clear: clear, ball: ball, blob: blob, shade: shade,
+  // ---------------------------------------------------------------- pictures (img/*.webp), loaded in the background
+  var IMG = {}, waiting = 0, onReady = [];
+  function load(names) {
+    names.forEach(function (n) {
+      if (IMG[n]) return;
+      var im = new Image(); waiting++;
+      im.onload = function () { im.ok = true; done(); };
+      im.onerror = function () { done(); };
+      im.src = "img/" + n + ".webp";
+      IMG[n] = im;
+    });
+    function done() { waiting--; if (waiting <= 0) { var f = onReady; onReady = []; f.forEach(function (g) { g(); }); } }
+  }
+  function img(n) { var im = IMG[n]; return im && im.ok ? im : null; }
+  function ready(f) { if (waiting <= 0) f(); else onReady.push(f); }
+  return { load: load, img: img, ready: ready, mount: mount, rider: rider, portrait: portrait, barrel: barrel, clear: clear, ball: ball, blob: blob, shade: shade,
     music: music, rrect: rrect, star: star, ell: ell };
 })();
