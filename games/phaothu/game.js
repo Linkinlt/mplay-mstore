@@ -297,13 +297,28 @@
       var px = -w * 0.3, py = -hpx * 0.36, L = hpx * 0.62, T = L * cn.height / cn.width;
       c.save(); c.translate(px, py); c.rotate(-ang); c.drawImage(cn, -L * 0.12 - (A.kick || 0) * L * 0.15, -T / 2, L, T); c.restore();
     }
+    var acc = u.eq && u.eq.acc && PA.img(u.eq.acc), ak = acc && (ACC_AT[u.eq.acc] || "hand");
+    var HX = -w / 2 + w * m.hx, HW = w * m.hw, HT = -hpx + hpx * m.ht;
+    if (acc && ak === "wing") accPic(c, acc, -w * 0.2, -hpx * 0.6, w * 0.7, Math.sin(A.t * 3) * 0.06);
     c.drawImage(im, -w / 2, -hpx, w, hpx);
+    // held things sit at the front of the cart; glasses on the eyes; necklace/scarf under the chin
+    if (acc && ak === "hand") accPic(c, acc, w * 0.36, -hpx * 0.3, w * 0.34, -0.25 + Math.sin(A.t * 2.4) * 0.08);
+    if (acc && ak === "face") accPic(c, acc, HX + HW * 0.16, HT + HW * 0.52, HW * 0.62, 0);
+    if (acc && ak === "neck") accPic(c, acc, HX + HW * 0.04, HT + HW * 0.98, HW * 0.66, 0);
     var hat = u.eq && u.eq.hat && PA.img(u.eq.hat);
     if (hat) {
       var hw = w * m.hw * 0.78, hh = hw * hat.height / hat.width, hx = -w / 2 + w * m.hx, hy = -hpx + hpx * m.ht + hpx * 0.16;
       c.drawImage(hat, hx - hw / 2, hy - hh, hw, hh);
     }
+    if (acc && ak === "bow") accPic(c, acc, HX + HW * 0.34, HT + HW * 0.1, HW * 0.42, 0.35);
+    if (acc && ak === "top") accPic(c, acc, HX, HT - HW * 0.12 - (hat ? HW * 0.35 : 0) + Math.sin(A.t * 2.2) * HW * 0.05, HW * 0.8, 0);
     c.restore();
+  }
+  // where each accessory goes on the body (anything not listed is held at the front of the cart)
+  var ACC_AT = { c_kinh: "face", c_kinhtron: "face", c_halo: "top", c_ngoctrai: "neck", c_khan: "neck", c_no: "bow", c_canh: "wing" };
+  function accPic(c, im, x, y, aw, rot) {
+    var ah = aw * im.height / im.width;
+    c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(im, -aw / 2, -ah / 2, aw, ah); c.restore();
   }
   // How a rider moves this frame: breathing, a bob on its turn, hops while driving, recoil, shake when hit, cheering.
   function riderAnim(u, i, now, K2) {
@@ -707,7 +722,7 @@
   function showEnd(win) {
     var me = M.units.filter(function (u) { return mine(u); })[0];
     var iWon = me && me.team === win;
-    sfx(iWon ? "win" : "lose");
+    if (iWon && PA.fileOk("win")) PA.music("win", "menu"); else sfx(iWon ? "win" : "lose");
     var st = stats();
     if (me) {
       if (iWon) { st.w[M.lv]++; MP.coins.add(MP.net.room && role !== "solo" && M.online ? 250 : PD.REWARD[M.lv], "Thắng trận"); }
@@ -1844,6 +1859,7 @@
     if (id === "home") homeHero();
     if (id !== "game") PA.music("menu");
     document.body.classList.toggle("ingame", id === "game");
+    document.body.classList.toggle("inshop", id === "shop");
   };
   window.addEventListener("resize", function () { if (MP.current === "game") resize(); });
 
@@ -1892,6 +1908,6 @@
   });
   PA.music("menu");
   homeHero();
-  if (MP.param("test")) window.PM = { M: function () { return M; }, setup: setup, soloStart: soloStart, fire: fire, resolve: resolve, botPlan: botPlan, quickSim: quickSim, muzzle: muzzle, solid: solid, mask: mask, render: render, tick: tick, nextTurn: nextTurn, role: function () { return role; }, L: function () { return L; } };
+  if (MP.param("test")) window.PM = { M: function () { return M; }, drawRider: drawRider, setup: setup, soloStart: soloStart, fire: fire, resolve: resolve, botPlan: botPlan, quickSim: quickSim, muzzle: muzzle, solid: solid, mask: mask, render: render, tick: tick, nextTurn: nextTurn, role: function () { return role; }, L: function () { return L; } };
   raf(frame);
 })();

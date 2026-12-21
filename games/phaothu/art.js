@@ -371,9 +371,44 @@ var PA = (function () {
     src.connect(snd.music); src.start(snd.ctx.currentTime + 0.05);
     MU.src = src; MU.playing = name;
   }
-  function music(name) {
+  // Real songs made by the game's owner (snd/*.mp3), streamed with an <audio> tag so weak TVs don't have
+  // to keep minutes of decoded sound in memory. If a file can't play, the code-made song above is used.
+  var FILES = { menu: "snd/menu.mp3", battle: "snd/tran.mp3", win: "snd/thang.mp3" }, LVV = [0, 0.3, 0.65, 1];
+  var FM = { el: {}, bad: {}, cur: null };
+  function fileEl(name) {
+    if (FM.bad[name] || !FILES[name] || !window.Audio) return null;
+    var el = FM.el[name];
+    if (!el) {
+      el = new Audio(); el.preload = "auto"; el.loop = name !== "win"; el.src = FILES[name];
+      el.onerror = function () { FM.bad[name] = 1; if (FM.cur === name) FM.cur = null; MU.playing = null; musicTick(); };
+      if (name === "win") el.onended = function () { if (MU.want === "win") { MU.want = MU.after || "menu"; musicTick(); } };
+      FM.el[name] = el;
+    }
+    return el;
+  }
+  function fileTick() {
+    var want = MU.want, lv = MP.snd.musicLevel, vol = LVV[lv] * 0.5, el;
+    for (var k in FM.el) if (k !== want && !FM.el[k].paused) { FM.el[k].pause(); if (k === "win") FM.el[k].currentTime = 0; }
+    el = want && fileEl(want);
+    if (!el) { FM.cur = null; return false; }
+    FM.cur = want;
+    if (MU.src) { try { MU.src.stop(); } catch (e) { /* already stopped */ } MU.src = null; MU.playing = null; }
+    el.volume = Math.min(1, want === "win" ? vol * 1.3 : vol);
+    if (lv === 0 || document.hidden) { if (!el.paused) el.pause(); return true; }
+    if (el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () { /* needs a key press first; retried next tick */ }); }
+    return true;
+  }
+  var codeTick = musicTick;
+  musicTick = function () {
+    if (fileTick()) return;
+    if (MU.want && !SONGS[MU.want]) { MU.want = MU.after || "menu"; if (fileTick()) return; }
+    codeTick();
+  };
+  function music(name, after) {
+    if (name === "win") MU.after = after || "menu";
+    if (MU.want === "win" && name !== "win" && FM.el.win && !FM.el.win.paused && !FM.el.win.ended) { MU.after = name; return; }
     MU.want = name;
-    if (!MU.timer) MU.timer = setInterval(musicTick, 400);
+    if (!MU.timer) MU.timer = setInterval(function () { musicTick(); }, 400);
     musicTick();
   }
   // ---------------------------------------------------------------- pictures (img/*.webp), loaded in the background
@@ -392,5 +427,5 @@ var PA = (function () {
   function img(n) { var im = IMG[n]; return im && im.ok ? im : null; }
   function ready(f) { if (waiting <= 0) f(); else onReady.push(f); }
   return { load: load, img: img, ready: ready, mount: mount, rider: rider, portrait: portrait, barrel: barrel, clear: clear, ball: ball, blob: blob, shade: shade,
-    music: music, rrect: rrect, star: star, ell: ell };
+    _fm: FM, music: music, fileOk: function (n) { return !!(window.Audio && FILES[n] && !FM.bad[n]); }, rrect: rrect, star: star, ell: ell };
 })();

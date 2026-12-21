@@ -162,6 +162,10 @@ var PD = (function () {
     { id: "p_phuong", slot: "pet", name: "Phượng hoàng con", price: 28000, atk: 6, ic: "🐦" },
     { id: "p_dom", slot: "pet", name: "Đom đóm", price: 8000, move: 15, ic: "✨" },
     { id: "p_long", slot: "pet", name: "Đèn lồng biết bay", price: 14000, hp: 60, def: 2, ic: "🏮" },
+    { id: "c_no", slot: "acc", name: "Nơ hồng xinh", price: 6000, hp: 50, def: 1, ic: "🎀" },
+    { id: "p_gau", slot: "pet", name: "Gấu trúc con", price: 20000, hp: 90, def: 2, ic: "🐼" },
+    { id: "p_sua", slot: "pet", name: "Sứa tím phát sáng", price: 16000, def: 3, move: 10, ic: "🪼" },
+    { id: "p_rong", slot: "pet", name: "Rồng vàng tí hon", price: 36000, atk: 8, hp: 40, ic: "🐲" },
   ];
   // Outfit sets: wear every piece for the bonus.
   var SETS = [
@@ -206,6 +210,7 @@ var PD = (function () {
   }
   // pieces whose Gemini picture is already in img/ (the rest show an emoji until it arrives)
   var HAVE = {};
+  "h_lan s_tet c_lixi h_hiep s_hiep k_choang h_vutru s_vutru k_tenlua h_cuop s_cuop c_kiemgo h_ninja s_ninja c_phitieu h_bep s_bep c_chao h_caobo s_caobo c_daythung h_noel s_noel k_tuiqua c_kinhtron c_kinh c_ngoctrai k_canhvang k_canhrong c_halo k_dentroi k_hoaquang c_no p_may p_sao p_long p_ca p_phuong p_dom p_gau p_sua p_rong".split(" ").forEach(function (k) { HAVE[k] = 1; });
   function setPieces(id) { return GEAR.filter(function (g) { return g.set === id; }); }
   function setsOn(eq) {
     eq = eq || {};
