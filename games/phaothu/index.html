@@ -9,16 +9,47 @@
   #play { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #0b1530; overflow: hidden; }
   #play canvas { position: absolute; left: 0; top: 0; touch-action: none; }
   .menu h1 span { color: #7fe3ff; }
-  #home { background: radial-gradient(circle at 50% 20%, #3b6fd8 0%, #1b2a5a 55%, #0d1430 100%); }
-  #vehGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 980px; }
-  #vehGrid .vcard { width: 220px; min-width: 0; margin: 5px; padding: 6px 8px; text-align: center; white-space: normal; line-height: 1.25; font-size: 15px; }
-  #vehGrid .vcard canvas { display: block; margin: 0 auto; width: 104px; height: 80px; }
-  #vehGrid .vcard small { font-size: 12px; color: #cfd6ff; }
-  #vehGrid .vcard.sel { box-shadow: 0 0 0 3px #7fe3ff inset; }
-  #lobSlots .pl { padding: 7px 12px; margin: 4px auto; border-radius: 10px; background: rgba(255,255,255,.08); max-width: 520px; font-size: 16px; }
+  .screen.menu { background: radial-gradient(circle at 50% 0%, #4b6bff 0%, #2a2a7a 40%, #140f33 100%); }
+  #hero { height: 200px; margin: -6px auto 4px; }
+  #hero canvas { display: block; margin: 0 auto; }
+  /* mount picker: dark cards, sharp pictures */
+  #vehGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1240px; }
+  #vehGrid .vcard { position: relative; width: 280px; min-width: 0; margin: 6px; padding: 8px 10px 10px; text-align: left; white-space: normal; line-height: 1.25; font-size: 15px;
+    background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 2px solid rgba(255,255,255,.14); }
+  #vehGrid .vcard canvas { display: block; margin: 0 auto; }
+  #vehGrid .vcard b { font-size: 18px; }
+  #vehGrid .vcard small { display: block; margin-top: 4px; font-size: 12px; color: #d9defa; }
+  #vehGrid .vcard .zod { position: absolute; left: 10px; top: 8px; font-size: 12px; font-weight: 800; color: #1b1433; background: #ffd23f; border-radius: 9px; padding: 2px 8px; }
+  #vehGrid .vcard.sel { border-color: #7fe3ff; }
+  #vehGrid .vcard.focus, #shopGrid .icard.focus { background: linear-gradient(160deg, rgba(127,227,255,.35), rgba(80,90,255,.25)); color: #fff; border-color: #fff; box-shadow: 0 0 0 3px #7fe3ff, 0 10px 30px rgba(0,0,0,.4); }
+  .shots { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .shots span { font-size: 11px; background: rgba(255,255,255,.14); border-radius: 8px; padding: 2px 6px; }
+  .shots span.ss { background: rgba(255,77,210,.45); }
+  .bar { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 3px; }
+  .bar span { width: 58px; color: #e9ecff; } .bar i { flex: 1; height: 7px; border-radius: 5px; background: rgba(255,255,255,.15); overflow: hidden; }
+  .bar i b { display: block; height: 100%; border-radius: 5px; } .bar em { width: 66px; text-align: right; font-style: normal; color: #fff; }
+  .bar u { text-decoration: none; color: #7dff9a; }
+  /* shop */
+  #shop .wrap { display: flex; gap: 18px; align-items: flex-start; justify-content: center; max-width: 1240px; margin: 0 auto; }
+  #shopPrev { width: 280px; flex: none; padding: 10px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); }
+  #shopPrev canvas { display: block; margin: 0 auto; }
+  #shopPrev .stats { text-align: left; font-size: 14px; }
+  #shopRight { flex: 1; min-width: 0; }
+  #shopTabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+  #shopTabs .tab.on { background: #ffd23f; color: #1b1433; }
+  #shopGrid { display: flex; flex-wrap: wrap; justify-content: center; }
+  #shopGrid .icard { width: 170px; min-width: 0; margin: 5px; padding: 6px 8px 8px; white-space: normal; font-size: 14px; line-height: 1.25;
+    background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 2px solid rgba(255,255,255,.14); }
+  #shopGrid .icard canvas { display: block; margin: 0 auto; }
+  #shopGrid .icard small { display: block; font-size: 12px; color: #c9f7d0; min-height: 16px; }
+  #shopGrid .icard .price { margin-top: 4px; font-weight: 800; color: #ffd23f; }
+  #shopGrid .icard.worn { border-color: #7dff9a; }
+  #shopCoins { font-weight: 800; color: #ffd23f; margin: 2px 0 8px; }
+  #lobSlots .pl { padding: 7px 12px; margin: 4px auto; border-radius: 10px; background: rgba(255,255,255,.08); max-width: 560px; font-size: 16px; }
   #lobSlots .tA { border-left: 5px solid #3fa9ff; } #lobSlots .tB { border-left: 5px solid #ff5a5a; }
   #roomList .btn { margin: 4px; }
   body.ingame .coins { display: none; }
+  @media (max-width: 760px) { #shop .wrap { flex-direction: column; align-items: center; } #vehGrid .vcard { width: 240px; } }
   /* touch pad */
   #pad { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; display: none; }
   body.touch #pad { display: block; }
@@ -35,9 +66,11 @@
 <body>
 <div class="screen menu" id="home">
   <h1>Pháo <span>Mây</span></h1>
-  <p class="sub">Bắn pháo theo lượt: canh góc, canh lực, canh gió. 8 loại xe, mỗi xe 3 kiểu đạn. Đấu 1–1 hoặc 2–2.</p>
+  <p class="sub">Bắn pháo theo lượt trên lưng 12 con giáp: canh góc, canh lực, canh gió. Đấu 1–1 hoặc 2–2.</p>
+  <div id="hero"></div>
   <div class="btn" data-act="solo">🤖 Đấu với máy</div>
   <div class="btn" data-act="online">🌐 Chơi online (1–1, 2–2)</div>
+  <div class="btn" data-act="shop">🛍 Cửa hàng &amp; trang phục</div>
   <div class="btn" data-act="help">📖 Cách chơi</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
@@ -48,12 +81,18 @@
   <div class="btn" data-act="veh" id="sVeh"></div>
   <div class="btn" data-act="lv" id="sLv"></div>
   <div class="btn" data-act="map" id="sMap"></div>
+  <div class="btn" data-act="shop">🛍 Cửa hàng &amp; trang phục</div>
   <div class="btn" data-act="go">▶ Vào trận</div>
   <div class="btn small" data-act="home">◀ Quay lại</div>
 </div>
 <div class="screen menu" id="pick">
-  <h1>Chọn <span>xe</span></h1>
+  <h1>Chọn <span>thú cưỡi</span></h1>
   <div id="vehGrid"></div>
+</div>
+<div class="screen menu" id="shop">
+  <h1>Cửa <span>hàng</span></h1>
+  <div id="shopCoins"></div>
+  <div class="wrap"><div id="shopPrev"></div><div id="shopRight"><div id="shopTabs"></div><div id="shopGrid"></div></div></div>
 </div>
 <div class="screen menu" id="online">
   <h1>Chơi <span>online</span></h1>
@@ -66,7 +105,7 @@
   <h1>Phòng <span>chờ</span></h1>
   <p class="sub" id="lobInfo"></p>
   <div id="lobSlots"></div>
-  <div class="btn" data-act="lobVeh">🚜 Chọn xe</div>
+  <div class="btn" data-act="lobVeh">🐾 Chọn thú cưỡi</div>
   <div class="btn" data-act="lobMode" id="lobMode">⚔ Đổi 1–1 / 2–2</div>
   <div class="btn" data-act="lobLv" id="lobLv">🤖 Đổi mức máy</div>
   <div class="btn" data-act="lobMap" id="lobMap">🗺 Đổi bản đồ</div>

@@ -1,50 +1,84 @@
-/* Pháo Mây: vehicles, shots, items and map themes. An original game (own names, art and music). */
+/* Pháo Mây: the 12 zodiac mounts, shots, items, shop and map themes. An original game (own names, art and music). */
 var PD = (function () {
   "use strict";
-  // Shot fields: r crater radius, dmg damage, n shells fired (spread = degrees apart), dly extra delay,
+  // Mount stats: hp, atk (100 = normal damage), def (% less damage taken), move (fuel to drive).
+  // Shot fields: r crater radius, dmg damage, n shells (spread = degrees apart), dly extra delay,
   // bounce (boom: explode at every bounce), drill (tunnel length), split (split at the top of the arc),
-  // bolt (lightning columns at the impact), rain (shells falling from the sky), roll (rolls along the ground),
-  // beam (straight laser), g / spd / wind multiply the vehicle's own values.
+  // bolt (lightning columns), rain (shells from the sky), roll (rolls along the ground), cluster (bomblets after the blast),
+  // beam (straight light), g / spd / wind multiply the mount's own values.
+  // Look (art.js): body, belly, robe colours; ear, extra = what makes the animal.
   var VEH = [
-    { id: "bo", name: "Bò Thép", hp: 1100, move: 120, amin: 8, amax: 72, wind: 1, g: 1, spd: 1, col: "#b06a3b",
-      desc: "Trâu bò chắc chắn, máu dày. Đạn đặc biệt nổ rất to.",
-      s1: { name: "Đạn sừng", r: 32, dmg: 240 },
-      s2: { name: "Đạn đôi", n: 2, spread: 4, r: 25, dmg: 150, dly: 120 },
-      ss: { name: "Bò Tót Nổ", r: 72, dmg: 470, dly: 260 } },
-    { id: "tho", name: "Thỏ Lò Xo", hp: 960, move: 170, amin: 15, amax: 80, wind: 1, g: 1, spd: 1, col: "#f48fb1",
-      desc: "Nhanh nhẹn, đi xa. Đạn nảy trên đất rồi mới nổ.",
-      s1: { name: "Bóng nảy", bounce: 1, r: 30, dmg: 225 },
-      s2: { name: "Nảy liên hoàn", bounce: 3, boom: 1, r: 22, dmg: 95, dly: 120 },
-      ss: { name: "Mưa cà rốt nảy", n: 3, spread: 6, bounce: 2, boom: 1, r: 24, dmg: 105, dly: 260 } },
-    { id: "chim", name: "Chim Sấm", hp: 900, move: 150, amin: 12, amax: 78, wind: 1.2, g: 0.9, spd: 0.96, col: "#ffcc33",
-      desc: "Đạn gọi sét đánh thẳng xuống chỗ rơi. Hơi bị gió đẩy.",
-      s1: { name: "Sét đánh", r: 18, dmg: 110, bolt: 1, bdmg: 150 },
-      s2: { name: "Sét đôi", r: 14, dmg: 70, bolt: 2, bdmg: 115, dly: 120 },
-      ss: { name: "Bão sét", r: 18, dmg: 90, bolt: 5, bdmg: 150, dly: 260 } },
-    { id: "chuot", name: "Chuột Chũi", hp: 1050, move: 110, amin: 10, amax: 75, wind: 1, g: 1, spd: 1, col: "#7a5c4a",
-      desc: "Đạn khoan sâu vào đất rồi nổ, trị đối thủ nấp sau đồi.",
+    { id: "ty", name: "Tý Khoan", zod: "Tý", hp: 980, atk: 100, def: 6, move: 140, amin: 10, amax: 75, wind: 1, g: 1, spd: 1,
+      look: { body: "#a7aec0", belly: "#f6e8f0", robe: "#e84a7a", ear: "round", extra: "mouse" },
+      desc: "Chuột nhắt khéo tay. Đạn khoan sâu vào đất rồi nổ, trị đối thủ nấp sau đồi.",
       s1: { name: "Mũi khoan", drill: 70, r: 30, dmg: 230 },
       s2: { name: "Khoan dài", drill: 170, r: 38, dmg: 160, dly: 120 },
       ss: { name: "Bom khoan", drill: 120, r: 74, dmg: 420, dly: 260 } },
-    { id: "nam", name: "Nấm Ba Tia", hp: 950, move: 150, amin: 15, amax: 80, wind: 1, g: 1, spd: 1, col: "#e53935",
-      desc: "Đạn tách ra nhiều bào tử khi bay lên tới đỉnh.",
-      s1: { name: "Ba bào tử", split: 3, r: 22, dmg: 115 },
-      s2: { name: "Năm bào tử", split: 5, r: 18, dmg: 80, dly: 120 },
-      ss: { name: "Mưa nấm", rain: 7, r: 26, dmg: 115, dly: 260 } },
-    { id: "rong", name: "Rồng Gió", hp: 950, move: 160, amin: 10, amax: 78, wind: 0.35, g: 1, spd: 1, col: "#26c6da",
-      desc: "Gần như không bị gió ảnh hưởng. Đạn 2 bay nhanh, thẳng.",
+    { id: "suu", name: "Sửu Thép", zod: "Sửu", hp: 1150, atk: 100, def: 12, move: 110, amin: 8, amax: 72, wind: 1, g: 1, spd: 1,
+      look: { body: "#8a5a3c", belly: "#f1d2b4", robe: "#2f7de1", ear: "horn", extra: "ox" },
+      desc: "Trâu khoẻ, máu và thủ dày nhất. Đạn đặc biệt nổ rất to.",
+      s1: { name: "Đạn sừng", r: 32, dmg: 240 },
+      s2: { name: "Đạn đôi", n: 2, spread: 4, r: 25, dmg: 150, dly: 120 },
+      ss: { name: "Trâu Vàng Nổ", r: 72, dmg: 470, dly: 260 } },
+    { id: "dan", name: "Dần Lửa", zod: "Dần", hp: 960, atk: 110, def: 4, move: 150, amin: 10, amax: 76, wind: 1, g: 1, spd: 1,
+      look: { body: "#ff9b3d", belly: "#fff3dc", robe: "#7b3fc4", ear: "pointy", extra: "tiger" },
+      desc: "Hổ con công cao. Đạn 2 và đặc biệt bung thêm nhiều quả bom nhỏ.",
+      s1: { name: "Vuốt lửa", r: 30, dmg: 235 },
+      s2: { name: "Bom chùm", r: 24, dmg: 130, cluster: 4, cdmg: 70, dly: 120 },
+      ss: { name: "Hổ Gầm", r: 46, dmg: 260, cluster: 7, cdmg: 95, dly: 260 } },
+    { id: "mao", name: "Mão Nảy", zod: "Mão", hp: 940, atk: 100, def: 5, move: 170, amin: 15, amax: 80, wind: 1, g: 1, spd: 1,
+      look: { body: "#fdfcff", belly: "#ffd6e5", robe: "#ff7eb6", ear: "pointy", extra: "cat" },
+      desc: "Mèo lanh lợi, chạy xa nhất. Đạn nảy trên đất rồi mới nổ.",
+      s1: { name: "Bóng len", bounce: 1, r: 30, dmg: 225 },
+      s2: { name: "Nảy liên hoàn", bounce: 3, boom: 1, r: 22, dmg: 95, dly: 120 },
+      ss: { name: "Mưa cuộn len", n: 3, spread: 6, bounce: 2, boom: 1, r: 24, dmg: 105, dly: 260 } },
+    { id: "thin", name: "Thìn Gió", zod: "Thìn", hp: 950, atk: 104, def: 6, move: 160, amin: 10, amax: 78, wind: 0.35, g: 1, spd: 1,
+      look: { body: "#2fc7d6", belly: "#fff1b8", robe: "#ffb020", ear: "dragon", extra: "dragon" },
+      desc: "Rồng nhỏ gần như không bị gió ảnh hưởng. Đạn 2 bay nhanh, thẳng.",
       s1: { name: "Lửa rồng", r: 30, dmg: 230 },
       s2: { name: "Lửa tốc", spd: 1.3, g: 1.6, r: 24, dmg: 205, dly: 120 },
       ss: { name: "Năm quả lửa", n: 5, spread: 3, r: 26, dmg: 125, dly: 260 } },
-    { id: "bo2", name: "Bọ Laze", hp: 900, move: 150, amin: 0, amax: 60, wind: 0.5, g: 0.55, spd: 0.85, col: "#8e5bd6",
-      desc: "Đạn bay thẳng, ít rơi. Đặc biệt: tia laze xuyên mọi thứ.",
+    { id: "ti", name: "Tỵ Trườn", zod: "Tỵ", hp: 920, atk: 106, def: 4, move: 150, amin: 12, amax: 78, wind: 1, g: 1, spd: 1,
+      look: { body: "#7ccf4f", belly: "#f5f3b0", robe: "#ff6b4a", ear: "none", extra: "snake" },
+      desc: "Rắn tinh nghịch. Đạn trườn theo dốc tới chỗ đối thủ rồi nổ.",
+      s1: { name: "Nọc xanh", r: 30, dmg: 230 },
+      s2: { name: "Trứng lăn", roll: 230, r: 34, dmg: 225, dly: 120 },
+      ss: { name: "Rắn khổng lồ", roll: 380, r: 58, dmg: 380, dly: 260 } },
+    { id: "ngo", name: "Ngọ Tia", zod: "Ngọ", hp: 900, atk: 102, def: 5, move: 165, amin: 0, amax: 60, wind: 0.5, g: 0.55, spd: 0.85,
+      look: { body: "#c98a5a", belly: "#f7e2c8", robe: "#1fb57a", ear: "pointy", extra: "horse" },
+      desc: "Ngựa phi nhanh. Đạn bay thẳng ít rơi; đặc biệt: tia sáng xuyên mọi thứ.",
       s1: { name: "Tia nhỏ", r: 22, dmg: 210 },
-      s2: { name: "Laze xuyên đất", drill: 240, r: 22, dmg: 215, dly: 120 },
-      ss: { name: "Đại laze", beam: 1, r: 12, dmg: 380, dly: 260 } },
-    { id: "voi", name: "Voi Đá", hp: 1200, move: 100, amin: 15, amax: 80, wind: 0.9, g: 1.3, spd: 1.12, col: "#8d9aa6",
-      desc: "Nặng nề, máu nhiều nhất. Đá lăn theo dốc, thiên thạch cực mạnh.",
+      s2: { name: "Tia xuyên đất", drill: 240, r: 22, dmg: 215, dly: 120 },
+      ss: { name: "Đại tia sáng", beam: 1, r: 12, dmg: 380, dly: 260 } },
+    { id: "mui", name: "Mùi Bông", zod: "Mùi", hp: 960, atk: 100, def: 8, move: 140, amin: 15, amax: 80, wind: 1.1, g: 1, spd: 1,
+      look: { body: "#fff8ee", belly: "#ffe1c4", robe: "#5b8cff", ear: "goat", extra: "goat" },
+      desc: "Dê bông xù. Đạn tách ra nhiều cục bông khi bay lên tới đỉnh.",
+      s1: { name: "Ba cục bông", split: 3, r: 22, dmg: 115 },
+      s2: { name: "Năm cục bông", split: 5, r: 18, dmg: 80, dly: 120 },
+      ss: { name: "Mưa bông", rain: 7, r: 26, dmg: 115, dly: 260 } },
+    { id: "than", name: "Thân Nghịch", zod: "Thân", hp: 930, atk: 104, def: 5, move: 160, amin: 12, amax: 78, wind: 1, g: 1, spd: 1,
+      look: { body: "#b07a4e", belly: "#ffe3cf", robe: "#9b4dd8", ear: "monkey", extra: "monkey" },
+      desc: "Khỉ nghịch ngợm. Bắn nhiều quả một lúc, đặc biệt là mưa chuối.",
+      s1: { name: "Đạn khỉ", r: 28, dmg: 220 },
+      s2: { name: "Ba quả chuối", n: 3, spread: 5, r: 20, dmg: 100, dly: 120 },
+      ss: { name: "Mưa chuối", rain: 9, r: 22, dmg: 95, dly: 260 } },
+    { id: "dau", name: "Dậu Sấm", zod: "Dậu", hp: 900, atk: 100, def: 5, move: 150, amin: 12, amax: 78, wind: 1.2, g: 0.9, spd: 0.96,
+      look: { body: "#ffd23f", belly: "#fff6d6", robe: "#e53935", ear: "none", extra: "rooster" },
+      desc: "Gà trống gọi sét đánh thẳng xuống chỗ đạn rơi. Hơi bị gió đẩy.",
+      s1: { name: "Sét đánh", r: 18, dmg: 110, bolt: 1, bdmg: 150 },
+      s2: { name: "Sét đôi", r: 14, dmg: 70, bolt: 2, bdmg: 115, dly: 120 },
+      ss: { name: "Bão sét", r: 18, dmg: 90, bolt: 5, bdmg: 150, dly: 260 } },
+    { id: "tuat", name: "Tuất Trung", zod: "Tuất", hp: 1080, atk: 100, def: 10, move: 130, amin: 10, amax: 75, wind: 1, g: 1, spd: 1,
+      look: { body: "#e8b273", belly: "#fff4e6", robe: "#2aa198", ear: "floppy", extra: "dog" },
+      desc: "Chó trung thành, thủ tốt. Đạn đôi nặng, đặc biệt bắn liền 3 quả to.",
+      s1: { name: "Xương bay", r: 31, dmg: 235 },
+      s2: { name: "Hai xương", n: 2, spread: 3, r: 28, dmg: 160, dly: 120 },
+      ss: { name: "Tam xương", n: 3, spread: 4, r: 40, dmg: 190, dly: 260 } },
+    { id: "hoi", name: "Hợi Đá", zod: "Hợi", hp: 1200, atk: 108, def: 8, move: 100, amin: 15, amax: 80, wind: 0.9, g: 1.3, spd: 1.12,
+      look: { body: "#ffaec9", belly: "#ffe1ec", robe: "#ff9f1a", ear: "floppy", extra: "pig" },
+      desc: "Heo con nặng ký, máu nhiều. Đạn rơi nhanh, đặc biệt là thiên thạch cực mạnh.",
       s1: { name: "Đá tảng", r: 38, dmg: 270 },
-      s2: { name: "Đá lăn", roll: 230, r: 34, dmg: 230, dly: 120 },
+      s2: { name: "Bom chùm", r: 28, dmg: 150, cluster: 3, cdmg: 80, dly: 120 },
       ss: { name: "Thiên thạch", r: 95, dmg: 520, dly: 280 } },
   ];
   var ITEMS = [
@@ -54,18 +88,68 @@ var PD = (function () {
     { id: "tele", icon: "🌀", name: "Dịch chuyển", desc: "Bay tới chỗ đạn rơi, không gây sát thương" },
     { id: "calm", icon: "🍃", name: "Lặng gió", desc: "Phát này không bị gió" },
   ];
-  // Map themes: sky, far hills, ground layers (top, soil, deep), crater rim.
+  // Riders: the kid on the mount. kind = how art.js draws the head. Original cute dolls of this game.
+  var RIDERS = [
+    { id: "boy", name: "Bé Tin", kind: "boy", hair: "#3b2a20", price: 0, desc: "Cậu bé tóc xù" },
+    { id: "girl", name: "Bé Na", kind: "girl", hair: "#6a3420", price: 0, desc: "Cô bé tóc hai bím" },
+    { id: "bunny", name: "Bé Thỏ Bông", kind: "hood", hood: "bunny", col: "#ffd1e3", price: 8000, desc: "Mũ trùm tai thỏ hồng", hp: 30 },
+    { id: "dino", name: "Nhóc Khủng Long", kind: "hood", hood: "dino", col: "#7ed957", price: 9000, desc: "Áo trùm khủng long gai", def: 1 },
+    { id: "cat", name: "Bé Mèo Mun", kind: "hood", hood: "cat", col: "#3c3550", price: 9000, desc: "Mũ trùm mèo đen", atk: 1 },
+    { id: "bear", name: "Bé Gấu Mật", kind: "hood", hood: "bear", col: "#c58a4f", price: 10000, desc: "Mũ trùm gấu nâu", hp: 50 },
+    { id: "cloud", name: "Bé Mây Hồng", kind: "cloud", col: "#ffc4e6", price: 12000, desc: "Mái tóc mây bồng bềnh", move: 10 },
+    { id: "star", name: "Bé Sao Băng", kind: "star", col: "#ffe066", hair: "#ffb347", price: 15000, desc: "Vương miện ngôi sao", atk: 2 },
+    { id: "robo", name: "Nhóc Rô-bốt", kind: "robo", col: "#9fb7d6", price: 18000, desc: "Mũ rô-bốt có ăng-ten", def: 2 },
+    { id: "fairy", name: "Bé Tiên Nấm", kind: "mush", col: "#ff6b6b", hair: "#7a4a2a", price: 22000, desc: "Mũ nấm chấm bi", hp: 60, atk: 1 },
+  ];
+  // Shop gear. slot: hat (mũ), shirt (áo), armor (giáp cho xe), acc (phụ kiện).
+  // hp = more health, atk = % more damage, def = % less damage taken, move = more fuel.
+  var GEAR = [
+    { id: "h_non", slot: "hat", name: "Nón lá", price: 1500, hp: 40, col: "#e9cf8a" },
+    { id: "h_len", slot: "hat", name: "Mũ len", price: 3000, hp: 70, col: "#ff6b8b" },
+    { id: "h_luoi", slot: "hat", name: "Mũ lưỡi trai", price: 4500, atk: 2, col: "#3f7ee8" },
+    { id: "h_sat", slot: "hat", name: "Mũ sắt", price: 8000, def: 4, col: "#a8b3c2" },
+    { id: "h_phu", slot: "hat", name: "Mũ phù thuỷ", price: 12000, atk: 5, col: "#6a3fc4" },
+    { id: "h_vm", slot: "hat", name: "Vương miện vàng", price: 22000, atk: 6, hp: 80, col: "#ffd23f" },
+    { id: "s_phong", slot: "shirt", name: "Áo phông", price: 1500, hp: 50, col: "#4fc3f7" },
+    { id: "s_khoac", slot: "shirt", name: "Áo khoác", price: 4000, hp: 100, col: "#ff8a3d" },
+    { id: "s_dai", slot: "shirt", name: "Áo dài đỏ", price: 7000, def: 3, hp: 60, col: "#e53935" },
+    { id: "s_sieu", slot: "shirt", name: "Áo siêu anh hùng", price: 11000, atk: 5, col: "#2962ff" },
+    { id: "s_hg", slot: "shirt", name: "Áo hoàng gia", price: 26000, def: 6, hp: 150, col: "#8e44ad" },
+    { id: "a_go", slot: "armor", name: "Giáp gỗ", price: 5000, def: 5, col: "#b07a4e" },
+    { id: "a_sat", slot: "armor", name: "Giáp sắt", price: 12000, def: 9, col: "#9aa7b5" },
+    { id: "a_vang", slot: "armor", name: "Giáp vàng", price: 30000, def: 13, hp: 60, col: "#ffcf3a" },
+    { id: "a_kc", slot: "armor", name: "Giáp kim cương", price: 50000, def: 17, hp: 120, col: "#7fe3ff" },
+    { id: "c_kinh", slot: "acc", name: "Kính râm", price: 2500, atk: 2, col: "#222831" },
+    { id: "c_khan", slot: "acc", name: "Khăn quàng", price: 4000, hp: 40, def: 2, col: "#ff5252" },
+    { id: "c_bua", slot: "acc", name: "Bùa may mắn", price: 9000, atk: 4, col: "#ff3b3b" },
+    { id: "c_canh", slot: "acc", name: "Đôi cánh", price: 16000, atk: 3, move: 25, col: "#ffffff" },
+    { id: "c_halo", slot: "acc", name: "Vầng hào quang", price: 28000, atk: 7, hp: 50, col: "#ffe066" },
+  ];
+  var SLOTS = [["rider", "Nhân vật"], ["hat", "Mũ"], ["shirt", "Áo"], ["armor", "Giáp xe"], ["acc", "Phụ kiện"]];
+  // Map themes: sky, far hills, ground layers (top, soil, deep), crater rim, decorations.
   var THEMES = [
-    { name: "Đồng Cỏ Mây", sky: ["#7ec8ff", "#d8f1ff"], hill: "#8fc7a0", top: [98, 190, 60], soil: [150, 104, 60], deep: [104, 70, 44], rim: "rgba(60,35,15,.55)", kind: "hills" },
-    { name: "Đảo Bay", sky: ["#5aa0f0", "#ffe9c2"], hill: "#9db8e6", top: [120, 205, 80], soil: [170, 130, 80], deep: [120, 90, 60], rim: "rgba(70,45,20,.55)", kind: "islands" },
-    { name: "Băng Tuyết", sky: ["#9fc4e8", "#eef6ff"], hill: "#c9dbee", top: [245, 250, 255], soil: [150, 190, 225], deep: [90, 130, 175], rim: "rgba(30,60,100,.45)", kind: "valley" },
-    { name: "Sa Mạc Đỏ", sky: ["#f6a45c", "#fde3b0"], hill: "#e7a27a", top: [235, 180, 100], soil: [205, 120, 70], deep: [150, 80, 50], rim: "rgba(90,40,15,.5)", kind: "cliffs" },
-    { name: "Núi Lửa", sky: ["#3a1c2e", "#b8503a"], hill: "#5a2a2a", top: [90, 80, 80], soil: [70, 55, 55], deep: [45, 35, 38], rim: "rgba(255,120,40,.55)", kind: "hills" },
-    { name: "Hang Pha Lê", sky: ["#1b1440", "#4b3a8a"], hill: "#3b2f70", top: [150, 120, 230], soil: [90, 70, 150], deep: [55, 45, 100], rim: "rgba(200,170,255,.5)", kind: "islands" },
+    { name: "Đồng Cỏ Mây", sky: ["#6cc0ff", "#e4f6ff"], hill: "#8fd0a0", hill2: "#5fae7c", top: [104, 198, 64], soil: [158, 110, 64], deep: [104, 70, 44], rim: "rgba(60,35,15,.55)", kind: "hills", deco: "meadow", sun: "#fff3b0", water: "#4aa8e8" },
+    { name: "Đảo Bay", sky: ["#4f8ff0", "#ffe3bd"], hill: "#a6c0ee", hill2: "#7f9fda", top: [120, 205, 80], soil: [176, 134, 82], deep: [124, 92, 60], rim: "rgba(70,45,20,.55)", kind: "islands", deco: "palm", sun: "#fff0a0", water: "#3b7fd8" },
+    { name: "Băng Tuyết", sky: ["#8fbde8", "#f2f8ff"], hill: "#d3e3f4", hill2: "#aecbe8", top: [246, 250, 255], soil: [150, 190, 225], deep: [90, 130, 175], rim: "rgba(30,60,100,.45)", kind: "valley", deco: "pine", sun: "#ffffff", water: "#6fb3e8" },
+    { name: "Sa Mạc Đỏ", sky: ["#f69a4c", "#ffe6b3"], hill: "#eaa57a", hill2: "#d47e55", top: [238, 184, 104], soil: [208, 124, 72], deep: [152, 82, 50], rim: "rgba(90,40,15,.5)", kind: "cliffs", deco: "cactus", sun: "#fff1b8", water: "#3aa6b8" },
+    { name: "Núi Lửa", sky: ["#2e1426", "#c4503a"], hill: "#5a2a2a", hill2: "#3d1b1f", top: [96, 82, 82], soil: [72, 56, 56], deep: [45, 35, 38], rim: "rgba(255,120,40,.6)", kind: "hills", deco: "lava", sun: "#ff7a3a", water: "#ff5a1f" },
+    { name: "Hang Pha Lê", sky: ["#180f3c", "#523e98"], hill: "#3b2f70", hill2: "#2a2058", top: [160, 128, 238], soil: [92, 72, 152], deep: [55, 45, 100], rim: "rgba(200,170,255,.5)", kind: "islands", deco: "crystal", sun: "#d9ccff", water: "#6b4cff" },
+    { name: "Vườn Kẹo", sky: ["#ff9ed2", "#fff0f8"], hill: "#ffc9e3", hill2: "#f7a6cf", top: [255, 140, 190], soil: [196, 120, 92], deep: [150, 86, 70], rim: "rgba(120,50,60,.45)", kind: "hills", deco: "candy", sun: "#fff7c8", water: "#7ad7f0" },
   ];
   var LEVELS = [
     { name: "Dễ", wind: 8 }, { name: "Trung bình", wind: 14 }, { name: "Khó", wind: 20 }, { name: "Rất khó", wind: 26 },
   ];
-  var REWARD = [60, 120, 220, 400];
-  return { VEH: VEH, ITEMS: ITEMS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD };
+  var REWARD = [600, 1200, 2200, 4000];
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  // A mount's numbers with the rider and the worn gear added. eq = { rider, hat, shirt, armor, acc }.
+  function stats(vi, eq) {
+    var V = VEH[vi], s = { hp: V.hp, atk: V.atk, def: V.def, move: V.move };
+    eq = eq || {};
+    var parts = [find(RIDERS, eq.rider)];
+    ["hat", "shirt", "armor", "acc"].forEach(function (k) { parts.push(find(GEAR, eq[k])); });
+    parts.forEach(function (p) { if (!p) return; s.hp += p.hp || 0; s.atk += p.atk || 0; s.def += p.def || 0; s.move += p.move || 0; });
+    s.def = Math.min(40, s.def);
+    return s;
+  }
+  return { VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
 })();
