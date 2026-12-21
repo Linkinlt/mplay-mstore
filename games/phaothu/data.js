@@ -1,4 +1,4 @@
-/* Pháo Mây: the 12 zodiac mounts, shots, items, shop and map themes. An original game (own names, art and music). */
+/* Biệt Đội Bùm: the 12 zodiac mounts, shots, items, shop and map themes. An original game (own names, art and music). */
 var PD = (function () {
   "use strict";
   // Mount stats: hp, atk (100 = normal damage), def (% less damage taken), move (fuel to drive).

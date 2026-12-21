@@ -1,4 +1,4 @@
-/* Pháo Mây: turn-based artillery (1 vs 1, 2 vs 2) against the computer or online.
+/* Biệt Đội Bùm (folder phaothu): turn-based artillery (1 vs 1, 2 vs 2) against the computer or online.
  * Plain ES5 for old TV WebViews. The host (or the lone player) resolves every shot into a "replay"
  * that all screens play back, so online games never drift apart. */
 (function () {
@@ -262,6 +262,15 @@
     var px = u.x + p.x * u.face, py = u.y + p.y;
     return { x: px + Math.cos(a) * p.len * u.face, y: py - Math.sin(a) * p.len };
   }
+  // effect pictures (Gemini, black background turned see-through)
+  var FXN = ["boom", "bigboom", "magic", "elec", "puff", "leaf", "heal", "pow", "tele", "calm", "dizzy", "crown", "bolt", "beam", "fire", "tor", "hearts", "shield", "smoke", "dust", "ring", "rocks", "spark", "confetti"];
+  // a picture effect: grows from s0 to s1 (world units) over d seconds and fades; u = follow that rider
+  function fxPic(n, x, y, s0, s1, d, o) {
+    if (!M || !PA.img("fx_" + n) || M.fx.length > 150) return false;
+    o = o || {};
+    M.fx.push({ k: "pic", n: n, x: x, y: y, s0: s0, s1: s1, t: -(o.delay || 0), d: d, rot: o.rot || 0, spin: o.spin || 0, vy: o.vy || 0, u: o.u, oy: o.oy || 0, add: !!o.add, hold: o.hold || 0.45, pop: !!o.pop });
+    return true;
+  }
   // Pictures: the zodiac riders in their carts (made with Gemini by the game's owner), cannon, shells, items.
   var PIC = (function () {
     var n = ["cannon_gold", "cannon_bronze", "z_sun", "z_bolt", "z_tor", "m_bomb", "m_spore", "m_envelope", "m_coin", "m_star", "m_drop", "bs_meteor"];
@@ -270,6 +279,7 @@
     ITEMS.forEach(function (it) { n.push("i_" + it.id); });
     PD.GEAR.forEach(function (g) { if (!g.ic || PD.HAVE[g.id]) n.push(g.id); });
     THEMES.forEach(function (t) { if (t.bg) n.push(t.bg); });
+    FXN.forEach(function (k) { n.push("fx_" + k); });
     return n;
   })();
   PA.load(PIC);
@@ -566,13 +576,17 @@
     var k = e[1];
     if (k === "c") { if (role === "guest") { carveMask(e[2], e[3], e[4]); M.craters.push([e[2], e[3], e[4], e[5]]); } carveView(e[2], e[3], e[4], e[5]); }
     else if (k === "x") { boomFx(e[2], e[3], e[4], e[5]); }
-    else if (k === "b") { M.fx.push({ k: "bolt", x: e[2], y: e[3], t: 0, d: 0.4 }); sfx("bolt"); }
-    else if (k === "m") { M.fx.push({ k: "beam", x: e[2], y: e[3], x2: e[4], y2: e[5], t: 0, d: 0.8 }); sfx("beam"); }
-    else if (k === "d") { var u = M.units[e[2]]; if (u) { u.hp = e[4]; u.hit = 0.4; u.sad = 1.2; reactHit(e[2], e[3]); M.texts.push({ x: u.x, y: u.y - 60, s: "-" + e[3], t: 0, c: "#ffe14d" }); } }
-    else if (k === "k") { var u2 = M.units[e[2]]; if (u2) { u2.alive = false; M.texts.push({ x: u2.x, y: Math.min(u2.y, H - 40) - 70, s: e[3] ? "Rơi xuống vực!" : "Hạ gục!", t: 0, c: "#ff6b6b" }); sfx("ko"); } }
+    else if (k === "b") { M.fx.push({ k: "bolt", x: e[2], y: e[3], t: 0, d: 0.45 }); fxPic("elec", e[2], e[3], 60, 150, 0.45, { rot: Math.random() * 6.3, add: true, hold: 0.2 }); sfx("bolt"); }
+    else if (k === "m") { M.fx.push({ k: "beam", x: e[2], y: e[3], x2: e[4], y2: e[5], t: 0, d: 0.8 }); fxPic("magic", e[4], e[5], 60, 150, 0.7, { add: true, spin: 2 }); sfx("beam"); }
+    else if (k === "d") { var u = M.units[e[2]]; if (u) { u.hp = e[4]; u.hit = 0.4; u.sad = 1.2; reactHit(e[2], e[3]);
+      if ((u.def || 0) >= 12) fxPic("shield", 0, -RH * 0.5, RH * 0.9, RH * 1.25, 0.5, { u: u, add: true, hold: 0.2 });
+      if (e[3] >= 200 && e[4] > 0) fxPic("dizzy", 0, -RH * 1.02, RH * 0.6, RH * 0.75, 1.6, { u: u, spin: 0, hold: 0.7 }); M.texts.push({ x: u.x, y: u.y - 60, s: "-" + e[3], t: 0, c: "#ffe14d" }); } }
+    else if (k === "k") { var u2 = M.units[e[2]]; if (u2) { u2.alive = false; fxPic("puff", u2.x, Math.min(u2.y, H - 30) - RH * 0.45, RH * 0.6, RH * 1.6, 0.9, { hold: 0.25 }); M.texts.push({ x: u2.x, y: Math.min(u2.y, H - 40) - 70, s: e[3] ? "Rơi xuống vực!" : "Hạ gục!", t: 0, c: "#ff6b6b" }); sfx("ko"); } }
     else if (k === "f") { var u3 = M.units[e[2]]; if (u3) { u3.fallFrom = u3.y; u3.fallTo = e[4]; u3.fallT = 0; u3.x = e[3]; } }
     else if (k === "t") { var u4 = M.units[e[2]]; if (u4) { u4.x = e[3]; u4.y = e[4]; sfx("tele"); } }
-    else if (k === "h") { var Z = M.haz[e[2]]; if (Z) { Z.flash = 0.6; M.texts.push({ x: e[3], y: e[4] - 20, s: Z.k === "sun" ? "🔥 Đạn lửa!" : Z.k === "bolt" ? "⚡ Tích điện!" : "🌪 Bị cuốn!", t: 0, c: "#fff" }); sfx(Z.k === "bolt" ? "bolt" : "item"); } }
+    else if (k === "h") { var Z = M.haz[e[2]]; if (Z) { Z.flash = 0.6;
+      if (Z.k === "sun" && M.playing) M.playing.fire = 1;
+      fxPic(Z.k === "sun" ? "spark" : Z.k === "bolt" ? "elec" : "tor", e[3], e[4], 50, 120, 0.6, { add: Z.k !== "tor", spin: Z.k === "tor" ? 4 : 0 }); M.texts.push({ x: e[3], y: e[4] - 20, s: Z.k === "sun" ? "🔥 Đạn lửa!" : Z.k === "bolt" ? "⚡ Tích điện!" : "🌪 Bị cuốn!", t: 0, c: "#fff" }); sfx(Z.k === "bolt" ? "bolt" : "item"); } }
   }
   var BOT_HAPPY = ["Trúng rồi! 😆", "Ngon lành! 😎", "Hehe, đỡ nè!", "Bắn chuẩn chưa? 😝", "Yeah! 🎉"];
   var BOT_OUCH = ["Ui da! 😵", "Đau quá trời!", "Hừm… nhớ đó! 😤", "Sao trúng hoài vậy 😭"];
@@ -604,7 +618,13 @@
     }).concat([["Huỷ", null]]));
   }
   function boomFx(x, y, r, big) {
-    M.fx.push({ k: "boom", x: x, y: y, r: r, t: 0, d: 0.55 });
+    var sz = (r + 20) * 2.1;
+    if (big === 2) fxPic("tele", x, y, sz * 0.4, sz * 1.1, 0.8, { spin: 5, add: true });
+    else if (fxPic(big === 1 ? "bigboom" : "boom", x, y, sz * 0.45, sz * (big === 1 ? 1.25 : 1.05), 0.55, { rot: Math.random() * 6.3, hold: 0.3 })) {
+      fxPic("rocks", x, y, sz * 0.4, sz * 0.95, 0.45, { rot: Math.random() * 6.3, hold: 0.2 });
+      if (r >= 36 || big === 1) fxPic("smoke", x + (Math.random() - 0.5) * 20, y - 10, sz * 0.5, sz * 0.95, 1.3, { vy: -45, delay: 0.15, hold: 0.2 });
+      if (big === 1) fxPic("ring", x, y, sz * 0.3, sz * 1.8, 0.5, { add: true, hold: 0.1 });
+    } else M.fx.push({ k: "boom", x: x, y: y, r: r, t: 0, d: 0.55 });
     var n = Math.min(14, 6 + (r >> 3));
     for (var i = 0; i < n && M.fx.length < 140; i++) {
       var a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 220;
@@ -709,6 +729,9 @@
     u.items[id] = 0; u.itemUsed = true;
     if (id === "heal") { u.hp = hp != null ? hp : Math.min(u.max, u.hp + 300); M.texts.push({ x: u.x, y: u.y - 70, s: "+300", t: 0, c: "#7dff9a" }); }
     else u.flags[id] = 1;
+    var IFX = { heal: "hearts", dual: "magic", pow: "pow", tele: "tele", calm: "calm" };
+    fxPic(IFX[id] || "spark", 0, -RH * 0.55, RH * 0.7, RH * 1.35, 1.2, { u: u, add: id === "tele" || id === "dual", spin: id === "tele" ? 3 : 0, hold: 0.5 });
+    if (id === "heal") fxPic("heal", 0, -RH * 1.1, RH * 0.3, RH * 0.5, 1.1, { u: u, vy: -30 });
     var it = ITEMS.filter(function (x) { return x.id === id; })[0];
     if (it) MP.toast(it.icon + " " + u.name + ": " + it.name, 1800);
     sfx("item");
@@ -723,6 +746,11 @@
     var me = M.units.filter(function (u) { return mine(u); })[0];
     var iWon = me && me.team === win;
     if (iWon && PA.fileOk("win")) PA.music("win", "menu"); else sfx(iWon ? "win" : "lose");
+    M.units.forEach(function (u) {
+      if (u.team !== win || !u.alive) return;
+      fxPic("crown", 0, -RH * 1.7, RH * 0.6, RH * 0.95, 9, { u: u, hold: 0.9, pop: true });
+      for (var q = 0; q < 3; q++) fxPic("confetti", u.x + (q - 1) * 110, u.y - RH * 1.4 - q * 20, RH * 0.8, RH * 2.2, 1.8, { delay: q * 0.35, vy: 25, hold: 0.5 });
+    });
     var st = stats();
     if (me) {
       if (iWon) { st.w[M.lv]++; MP.coins.add(MP.net.room && role !== "solo" && M.online ? 250 : PD.REWARD[M.lv], "Thắng trận"); }
@@ -1105,6 +1133,11 @@
         var kind = pth[1], col = kind === "ss" ? "#ff4dd2" : kind === "s2" ? "#6ef0ff" : "#ffd54a";
         for (var k = 1; k <= 5; k++) { var tr = pathAt(pth, pl.t - k * 0.03); if (!tr) break; c.fillStyle = "rgba(255,255,255," + (0.35 - k * 0.06) + ")"; c.beginPath(); c.arc(wx(tr.x), wy(tr.y), (6 - k * 0.8) * K, 0, 7); c.fill(); }
         var shooter = M.units[pl.rec.s], vid = shooter ? VEH[shooter.v].id : "ty", pic = null, sz = 30;
+        var fpic = pl.fire && PA.img("fx_fire");
+        if (fpic) {
+          var pv = pathAt(pth, pl.t - 0.03) || at, fa = Math.atan2(at.y - pv.y, at.x - pv.x), fw = 74 * K, fh = fw * fpic.height / fpic.width;
+          c.save(); c.globalCompositeOperation = "lighter"; c.translate(wx(at.x), wy(at.y)); c.rotate(fa); c.drawImage(fpic, -fw * 0.82, -fh * 0.5, fw, fh); c.restore();
+        }
         if (kind === "ss") { pic = PA.img("bs_" + vid) || PA.img("bs_meteor"); sz = 46; }
         else if (kind === "s1" || kind === "s2") pic = PA.img("b_" + vid);
         else if (kind === "sp") { pic = PA.img(vid === "mui" ? "b_mui" : "m_spore"); sz = 22; }
@@ -1119,6 +1152,32 @@
     // effects
     M.fx.forEach(function (f) {
       var k = f.t / f.d;
+      if (k < 0) return;
+      if (f.k === "pic") {
+        var im = PA.img("fx_" + f.n); if (!im) return;
+        var e2 = 1 - (1 - k) * (1 - k), sz = (f.s0 + (f.s1 - f.s0) * (f.pop ? Math.min(1, k * 4) : e2)) * K;
+        var al = k < 0.08 ? k / 0.08 : k < f.hold ? 1 : Math.max(0, 1 - (k - f.hold) / (1 - f.hold));
+        var fx0 = f.u ? f.u.x + f.x : f.x, fy0 = f.u ? f.u.y + f.y : f.y;
+        if (f.u && f.u.fallFrom != null) fy0 = f.u.y + f.y;
+        var dw = sz, dh = sz * im.height / im.width;
+        if (dh > sz) { dh = sz; dw = sz * im.width / im.height; }
+        c.save(); c.globalAlpha = al; if (f.add) c.globalCompositeOperation = "lighter";
+        c.translate(wx(fx0), wy(fy0 + f.vy * f.t)); c.rotate(f.rot + f.spin * f.t);
+        c.drawImage(im, -dw / 2, -dh / 2, dw, dh); c.restore();
+        return;
+      }
+      if (f.k === "bolt" && PA.img("fx_bolt")) {
+        var bi = PA.img("fx_bolt"), bh2 = (f.y + 10) * K, bw2 = Math.min(bh2 * bi.width / bi.height, 160 * K);
+        c.save(); c.globalAlpha = k < 0.5 ? 1 : 2 - k * 2; c.globalCompositeOperation = "lighter";
+        c.drawImage(bi, wx(f.x) - bw2 / 2, wy(-10), bw2, bh2); c.restore();
+        return;
+      }
+      if (f.k === "beam" && PA.img("fx_beam")) {
+        var mi = PA.img("fx_beam"), dx2 = wx(f.x2) - wx(f.x), dy2 = wy(f.y2) - wy(f.y), L2 = Math.sqrt(dx2 * dx2 + dy2 * dy2), mh = 70 * K * (1 - k * 0.4);
+        c.save(); c.globalAlpha = 1 - k * k; c.globalCompositeOperation = "lighter"; c.translate(wx(f.x), wy(f.y)); c.rotate(Math.atan2(dy2, dx2));
+        c.drawImage(mi, -mh * 0.3, -mh / 2, L2 + mh * 0.3, mh); c.restore();
+        return;
+      }
       if (f.k === "boom") {
         c.globalAlpha = 1 - k;
         var gr = c.createRadialGradient(wx(f.x), wy(f.y), 0, wx(f.x), wy(f.y), (f.r + 20) * K * (0.6 + k));
@@ -1451,7 +1510,7 @@
     MP.dialog(role === "solo" ? "Tạm nghỉ (trận vẫn chạy giờ)" : "Menu", "Máy: " + LEVELS[M.lv].name + " · Bản đồ: " + THEMES[M.theme].name, btns);
   }
   function help() {
-    MP.dialog("📖 Cách chơi Pháo Mây",
+    MP.dialog("📖 Cách chơi Biệt Đội Bùm",
       "Hai đội Xanh và Đỏ thay phiên bắn nhau. Hạ hết thú cưỡi đội kia (hoặc làm chúng rơi xuống nước) là thắng.\n\n" +
       "Điều khiển (remote, tay cầm, bàn phím):\n" +
       "• ◀ ▶: chạy (thanh xanh dưới thanh lực là xăng)\n" +
@@ -1908,6 +1967,6 @@
   });
   PA.music("menu");
   homeHero();
-  if (MP.param("test")) window.PM = { M: function () { return M; }, drawRider: drawRider, setup: setup, soloStart: soloStart, fire: fire, resolve: resolve, botPlan: botPlan, quickSim: quickSim, muzzle: muzzle, solid: solid, mask: mask, render: render, tick: tick, nextTurn: nextTurn, role: function () { return role; }, L: function () { return L; } };
+  if (MP.param("test")) window.PM = { M: function () { return M; }, drawRider: drawRider, applyEv: applyEv, boomFx: boomFx, applyItem: applyItem, showEnd: showEnd, setup: setup, soloStart: soloStart, fire: fire, resolve: resolve, botPlan: botPlan, quickSim: quickSim, muzzle: muzzle, solid: solid, mask: mask, render: render, tick: tick, nextTurn: nextTurn, role: function () { return role; }, L: function () { return L; } };
   raf(frame);
 })();

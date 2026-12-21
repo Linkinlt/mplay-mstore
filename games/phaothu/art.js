@@ -1,4 +1,4 @@
-/* Pháo Mây: hand-drawn chibi "clay 3D" mounts (12 zodiac animals), riders and gear — all original designs.
+/* Biệt Đội Bùm: hand-drawn chibi "clay 3D" mounts (12 zodiac animals), riders and gear — all original designs.
  * Everything is painted once into small cached canvases and stamped every frame.
  * Music: the game's own tunes, rendered once into a looping sound buffer (smooth even on weak TVs). */
 var PA = (function () {
