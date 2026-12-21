@@ -173,17 +173,17 @@
     return s;
   })();
   function saveInv() { store.set("pm_inv", JSON.stringify(INV)); }
-  function myEq() { var e = INV.eq; return { rider: e.rider || "boy", hat: e.hat || "", shirt: e.shirt || "", armor: e.armor || "", acc: e.acc || "" }; }
+  function myEq() { var e = INV.eq; return { rider: e.rider || "boy", hat: e.hat || "", shirt: e.shirt || "", armor: e.armor || "", acc: e.acc || "", back: e.back || "", pet: e.pet || "" }; }
   function cleanEq(e) {
     e = e || {};
     function ok(list, id) { return PD.find(list, id) ? id : ""; }
-    return { rider: ok(PD.RIDERS, e.rider) || "boy", hat: ok(PD.GEAR, e.hat), shirt: ok(PD.GEAR, e.shirt), armor: ok(PD.GEAR, e.armor), acc: ok(PD.GEAR, e.acc) };
+    return { rider: ok(PD.RIDERS, e.rider) || "boy", hat: ok(PD.GEAR, e.hat), shirt: ok(PD.GEAR, e.shirt), armor: ok(PD.GEAR, e.armor), acc: ok(PD.GEAR, e.acc), back: ok(PD.GEAR, e.back), pet: ok(PD.GEAR, e.pet) };
   }
   // Computer players dress up more the harder they are.
   function botEq(lv) {
-    var e = { rider: PD.RIDERS[Math.floor(Math.random() * PD.RIDERS.length)].id, hat: "", shirt: "", armor: "", acc: "" };
-    var n = [0, 1, 3, 4][lv];
-    ["hat", "shirt", "armor", "acc"].sort(function () { return Math.random() - 0.5; }).slice(0, n).forEach(function (slot) {
+    var e = { rider: PD.RIDERS[Math.floor(Math.random() * PD.RIDERS.length)].id, hat: "", shirt: "", armor: "", acc: "", back: "", pet: "" };
+    var n = [0, 1, 3, 5][lv];
+    ["hat", "shirt", "armor", "acc", "back", "pet"].sort(function () { return Math.random() - 0.5; }).slice(0, n).forEach(function (slot) {
       var opts = PD.GEAR.filter(function (g) { return g.slot === slot && g.price <= [0, 5000, 13000, 60000][lv]; });
       if (opts.length) e[slot] = opts[Math.floor(Math.random() * opts.length)].id;
     });
@@ -213,7 +213,7 @@
   function startMatch(seed, theme, lv, units, opts) {
     M = { seed: seed, theme: theme, lv: lv, units: units, turn: -1, wind: [0, 0], windShow: [0, 0], windLeft: 0, state: "wait", t: 0, craters: [], haz: makeHazards(seed),
       timer: TURN_T, shot: "s1", pw: 0, charging: false, chargeT: 0, playing: null, queue: [], fx: [], texts: [], over: false,
-      aimT: 0, moved: 0, bot: null, cam: { x: W / 2, y: H / 2 } };
+      aimT: 0, moved: 0, bot: null, cam: { x: W / 2, y: H / 2 }, intro: opts && opts.placed ? 0 : 2.8, bubbles: [] };
     genMap(seed, theme);
     BG = null;
     if (!opts || !opts.placed) {
@@ -268,7 +268,7 @@
     VEH.forEach(function (v) { n.push("c_" + v.id, "b_" + v.id); });
     ["ty", "suu", "dan", "mao", "thin"].forEach(function (k) { n.push("bs_" + k); });
     ITEMS.forEach(function (it) { n.push("i_" + it.id); });
-    PD.GEAR.forEach(function (g) { if (g.id !== "c_kinh" && g.id !== "c_halo") n.push(g.id); });
+    PD.GEAR.forEach(function (g) { if (!g.ic || PD.HAVE[g.id]) n.push(g.id); });
     THEMES.forEach(function (t) { if (t.bg) n.push(t.bg); });
     return n;
   })();
@@ -279,14 +279,23 @@
   // cannon pivot on a rider picture (world units, facing right, feet at 0,0)
   function picPivot(v) { var im = charPic(v); var w = RH * im.width / im.height; return { x: -w * 0.3, y: -RH * 0.36, len: RH * 0.62, w: RH * 0.15 }; }
   // draw rider + cart (+ cannon behind, + hat on the head) at canvas point x,y with height hpx
-  function drawRider(c, u, x, y, hpx, face, ang, alpha) {
+  // anim: { sx, sy, rot, dx, dy, t } = breathing, hops, recoil… (feet stay on the ground)
+  function drawRider(c, u, x, y, hpx, face, ang, alpha, anim) {
     var im = charPic(u.v), w = hpx * im.width / im.height, m = PD.META["c_" + VEH[u.v].id] || { hx: 0.5, hw: 0.6, ht: 0 };
+    var A = anim || { sx: 1, sy: 1, rot: 0, dx: 0, dy: 0, t: Date.now() / 1000 };
     c.save(); c.translate(x, y); c.scale(face, 1);
     if (alpha != null) c.globalAlpha = alpha;
+    // a little pet floats behind, bobbing on its own
+    var pet = u.eq && u.eq.pet && PA.img(u.eq.pet);
+    if (pet) { var pw = w * 0.34, ph = pw * pet.height / pet.width; c.drawImage(pet, -w * 0.78 - pw / 2, -hpx * 0.95 - ph / 2 + Math.sin(A.t * 2.6) * hpx * 0.05, pw, ph); }
+    c.translate(A.dx, A.dy); c.rotate(A.rot); c.scale(A.sx, A.sy);
+    // things worn on the back (wings, cape, rocket pack) sit behind the body
+    var bk = u.eq && u.eq.back && PA.img(u.eq.back);
+    if (bk) { var bw = w * 0.72, bh = bw * bk.height / bk.width; c.save(); c.translate(-w * 0.18, -hpx * 0.6); c.rotate(Math.sin(A.t * 3) * 0.06); c.drawImage(bk, -bw / 2, -bh / 2, bw, bh); c.restore(); }
     var cn = PA.img(VEH[u.v].g > 1.1 || VEH[u.v].def >= 10 ? "cannon_bronze" : "cannon_gold");
     if (cn && ang != null) {
       var px = -w * 0.3, py = -hpx * 0.36, L = hpx * 0.62, T = L * cn.height / cn.width;
-      c.save(); c.translate(px, py); c.rotate(-ang); c.drawImage(cn, -L * 0.12, -T / 2, L, T); c.restore();
+      c.save(); c.translate(px, py); c.rotate(-ang); c.drawImage(cn, -L * 0.12 - (A.kick || 0) * L * 0.15, -T / 2, L, T); c.restore();
     }
     c.drawImage(im, -w / 2, -hpx, w, hpx);
     var hat = u.eq && u.eq.hat && PA.img(u.eq.hat);
@@ -295,6 +304,19 @@
       c.drawImage(hat, hx - hw / 2, hy - hh, hw, hh);
     }
     c.restore();
+  }
+  // How a rider moves this frame: breathing, a bob on its turn, hops while driving, recoil, shake when hit, cheering.
+  function riderAnim(u, i, now, K2) {
+    var t = now + i * 1.37, b = Math.sin(t * 3.1) * 0.028, A = { sx: 1 - b * 0.6, sy: 1 + b, rot: Math.sin(t * 1.5) * 0.025, dx: 0, dy: 0, t: t };
+    if (!u.alive) return A;
+    if (M && M.turn === i && M.state === "aim") { A.dy -= Math.abs(Math.sin(t * 4.2)) * 3 * K2; A.rot += Math.sin(t * 2.1) * 0.02; }
+    if (u.moving > 0) { A.dy -= Math.abs(Math.sin(t * 15)) * 6 * K2; A.rot += Math.sin(t * 15) * 0.07; }
+    if (u.recoil > 0) { var r = u.recoil / 0.45; A.sx *= 1 + 0.14 * r; A.sy *= 1 - 0.12 * r; A.dx -= 7 * r * K2; A.kick = r; }
+    if (u.hit > 0) { A.dx += Math.sin(t * 70) * 5 * K2; A.rot += Math.sin(t * 50) * 0.06; }
+    if (u.cheer > 0) { A.dy -= Math.abs(Math.sin(u.cheer * 9)) * 14 * K2; A.rot += Math.sin(u.cheer * 9) * 0.05; }
+    if (u.sad > 0) { A.rot += 0.12 * Math.min(1, u.sad); A.sy *= 0.97; }
+    if (u.hop > 0) { A.dy -= Math.sin(u.hop / 0.5 * Math.PI) * 9 * K2; }
+    return A;
   }
   function seat(u) { var p = PIV[u.v]; return { x: u.x + p.seat.x * u.face, y: u.y + p.seat.y }; }
   function enemiesOf(u) { return M.units.filter(function (o) { return o.alive && o.team !== u.team; }); }
@@ -509,7 +531,7 @@
   // ------------------------------------------------------------------ replay (same on every screen)
   function playRec(rec, then) {
     var sh = M.units[rec.s];
-    if (sh) { sh.lastPw = rec.pw; sh.charging = false; }
+    if (sh) { sh.lastPw = rec.pw; sh.charging = false; sh.recoil = 0.45; }
     M.playing = { rec: rec, t: 0, ei: 0, then: then };
     M.state = "fly";
     sfx(rec.sh === "ss" ? "ss" : "fire");
@@ -531,11 +553,40 @@
     else if (k === "x") { boomFx(e[2], e[3], e[4], e[5]); }
     else if (k === "b") { M.fx.push({ k: "bolt", x: e[2], y: e[3], t: 0, d: 0.4 }); sfx("bolt"); }
     else if (k === "m") { M.fx.push({ k: "beam", x: e[2], y: e[3], x2: e[4], y2: e[5], t: 0, d: 0.8 }); sfx("beam"); }
-    else if (k === "d") { var u = M.units[e[2]]; if (u) { u.hp = e[4]; u.hit = 0.4; M.texts.push({ x: u.x, y: u.y - 60, s: "-" + e[3], t: 0, c: "#ffe14d" }); } }
+    else if (k === "d") { var u = M.units[e[2]]; if (u) { u.hp = e[4]; u.hit = 0.4; u.sad = 1.2; reactHit(e[2], e[3]); M.texts.push({ x: u.x, y: u.y - 60, s: "-" + e[3], t: 0, c: "#ffe14d" }); } }
     else if (k === "k") { var u2 = M.units[e[2]]; if (u2) { u2.alive = false; M.texts.push({ x: u2.x, y: Math.min(u2.y, H - 40) - 70, s: e[3] ? "Rơi xuống vực!" : "Hạ gục!", t: 0, c: "#ff6b6b" }); sfx("ko"); } }
     else if (k === "f") { var u3 = M.units[e[2]]; if (u3) { u3.fallFrom = u3.y; u3.fallTo = e[4]; u3.fallT = 0; u3.x = e[3]; } }
     else if (k === "t") { var u4 = M.units[e[2]]; if (u4) { u4.x = e[3]; u4.y = e[4]; sfx("tele"); } }
     else if (k === "h") { var Z = M.haz[e[2]]; if (Z) { Z.flash = 0.6; M.texts.push({ x: e[3], y: e[4] - 20, s: Z.k === "sun" ? "🔥 Đạn lửa!" : Z.k === "bolt" ? "⚡ Tích điện!" : "🌪 Bị cuốn!", t: 0, c: "#fff" }); sfx(Z.k === "bolt" ? "bolt" : "item"); } }
+  }
+  var BOT_HAPPY = ["Trúng rồi! 😆", "Ngon lành! 😎", "Hehe, đỡ nè!", "Bắn chuẩn chưa? 😝", "Yeah! 🎉"];
+  var BOT_OUCH = ["Ui da! 😵", "Đau quá trời!", "Hừm… nhớ đó! 😤", "Sao trúng hoài vậy 😭"];
+  var BOT_REPLY = ["😄", "Chơi tới bến luôn!", "Ván này mình thắng nha 😎", "Haha 😂", "Cố lên nào!"];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function reactHit(ti, dmg) {
+    var pl = M.playing, sh = pl && M.units[pl.rec.s], tg = M.units[ti];
+    if (!sh || !tg) return;
+    if (sh.team !== tg.team) { sh.cheer = 1.1; if (isHost() && sh.ctl === "bot" && dmg > 140 && Math.random() < 0.35) bubble(sh, pick(BOT_HAPPY)); }
+    if (isHost() && tg.ctl === "bot" && dmg > 180 && Math.random() < 0.25) setTimeout(function () { if (M) bubble(tg, pick(BOT_OUCH)); }, 600);
+  }
+  // Chat bubbles over a rider's head.
+  function bubble(u, text) { if (!M || !u) return; M.bubbles = (M.bubbles || []).filter(function (b) { return b.u !== u; }); M.bubbles.push({ u: u, text: String(text).slice(0, 60), t: 0, d: 4.5 }); }
+  var origShowChat = MP.showChat;
+  MP.showChat = function (who, text, mine) {
+    if (M && MP.current === "game") {
+      var u = mine ? M.units.filter(function (x) { return mine && (x.ctl === "me" || (role === "guest" && x.ctl === MP.net.slot)); })[0]
+        : M.units.filter(function (x) { return x.name === String(who).slice(0, 12) || x.name === who; })[0];
+      if (u) { bubble(u, text); if (!mine) MP.play("chat"); return; }
+    }
+    origShowChat(who, text, mine);
+  };
+  var QUICK = ["Chào cả nhà! 👋", "Bắn hay quá! 👍", "Để mình ngắm chút…", "Nhanh lên nào 😄", "Ui, trượt rồi 😅", "Coi chừng nha! 😏", "Ván nữa không?", "GG, ván hay!"];
+  function chatMenu() {
+    if (role !== "solo" && MP.net.room) { MP.chatDialog(); return; }
+    var me = M && M.units.filter(function (x) { return x.ctl === "me"; })[0];
+    MP.dialog("💬 Nói gì đó", "Câu nói hiện trên đầu nhân vật của bạn.", QUICK.map(function (q) {
+      return [q, function () { bubble(me, q); if (Math.random() < 0.6) setTimeout(function () { var b = M && M.units.filter(function (x) { return x.ctl === "bot" && x.alive; }); if (b && b.length) bubble(pick(b), pick(BOT_REPLY)); }, 1200); }];
+    }).concat([["Huỷ", null]]));
   }
   function boomFx(x, y, r, big) {
     M.fx.push({ k: "boom", x: x, y: y, r: r, t: 0, d: 0.55 });
@@ -993,7 +1044,7 @@
       c.fillStyle = "rgba(0,0,0,.25)"; PA.ell(c, x, y + 1, 30 * K, 6 * K); c.fill();
       if (charPic(u.v)) {
         c.save(); if (!u.alive) { c.translate(x, y); c.rotate(0.5 * u.face); c.translate(-x, -y); }
-        drawRider(c, u, x, y + bob, RH * K, u.face, u.alive ? u.ang * Math.PI / 180 : null, !u.alive ? 0.45 : u.hit > 0 ? 0.6 + 0.4 * Math.sin(u.hit * 60) : null);
+        drawRider(c, u, x, y, RH * K, u.face, u.alive ? u.ang * Math.PI / 180 : null, !u.alive ? 0.45 : null, riderAnim(u, i, now, K));
         c.restore();
       } else {
       var spr = PA.mount(u.v, s, u.eq.armor), rd = PA.rider(u.eq, s);
@@ -1080,7 +1131,88 @@
       c.fillStyle = tx.c; c.fillText(tx.s, wx(tx.x), wy(tx.y - tx.t * 30));
       c.globalAlpha = 1;
     });
+    // chat bubbles
+    (M.bubbles || []).forEach(function (b) {
+      var u = b.u; if (!u || (!u.alive && u.y > H)) return;
+      var a = Math.min(1, (b.d - b.t) * 2, b.t * 6), fs = Math.round(13 * Math.max(1, K));
+      c.font = "bold " + fs + "px sans-serif";
+      var tw = Math.min(260, c.measureText(b.text).width) + 18, th = fs + 14, bx = wx(u.x) - tw / 2, byy = wy(u.y) - (RH + 52) * K - th - b.t * 2;
+      c.globalAlpha = a;
+      c.fillStyle = "rgba(255,255,255,.96)"; PA.rrect(c, bx, byy, tw, th, 10); c.fill();
+      c.beginPath(); c.moveTo(wx(u.x) - 6, byy + th - 1); c.lineTo(wx(u.x), byy + th + 9); c.lineTo(wx(u.x) + 6, byy + th - 1); c.fill();
+      c.fillStyle = "#2a1f45"; c.textAlign = "center"; c.fillText(b.text, wx(u.x), byy + th - 9, 250);
+      c.globalAlpha = 1;
+    });
     hud(c);
+    if (M.intro > 0) vsIntro(c);
+  }
+  // The "VS" card when a match begins: both teams slide in and show what they wear.
+  function vsIntro(c) {
+    var T = 2.8, t = T - M.intro, k = Math.min(1, t / 0.5), out = Math.max(0, 1 - M.intro / 0.4), now = Date.now() / 1000;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.globalAlpha = 1 - out;
+    var g = c.createLinearGradient(0, 0, CW, 0);
+    g.addColorStop(0, "rgba(20,70,190,.92)"); g.addColorStop(0.5, "rgba(20,10,40,.9)"); g.addColorStop(1, "rgba(200,30,60,.92)");
+    c.fillStyle = g; c.fillRect(0, 0, CW, CH);
+    for (var r = 0; r < 14; r++) { c.fillStyle = "rgba(255,255,255," + (0.04 + 0.03 * Math.sin(now * 3 + r)) + ")"; c.fillRect(((r * 137 + now * 260) % (CW + 200)) - 100, 0, 18, CH); }
+    [0, 1].forEach(function (team) {
+      var list = M.units.filter(function (u) { return u.team === team; }), hh = Math.min(CH * 0.42, 260);
+      list.forEach(function (u, j) {
+        var ease = 1 - Math.pow(1 - k, 3), base = team === 0 ? CW * 0.25 : CW * 0.75, off = (team === 0 ? -1 : 1) * (1 - ease) * CW * 0.6;
+        var x = base + off + (list.length > 1 ? (j - 0.5) * hh * 0.85 : 0), y = CH * 0.68;
+        if (charPic(u.v)) drawRider(c, u, x, y, hh, team === 0 ? 1 : -1, 0.6, null, riderAnim(u, j + team * 2, now, hh / 110));
+        c.font = "bold " + Math.round(hh * 0.11) + "px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff";
+        c.fillText(u.name, x, y + hh * 0.16);
+        c.font = Math.round(hh * 0.075) + "px sans-serif"; c.fillStyle = "#ffe9a8"; c.fillText(VEH[u.v].name, x, y + hh * 0.27);
+        gearRow(c, u.eq, x, y + hh * 0.34, hh * 0.13);
+      });
+    });
+    var vs = 1 + Math.sin(now * 8) * 0.06;
+    c.save(); c.translate(CW / 2, CH * 0.45); c.scale(vs * k, vs * k);
+    c.font = "900 " + Math.round(CH * 0.2) + "px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = 10; c.strokeStyle = "#2a0a3a"; c.strokeText("VS", 0, 0);
+    var vg = c.createLinearGradient(0, -CH * 0.1, 0, CH * 0.1); vg.addColorStop(0, "#fff6b0"); vg.addColorStop(1, "#ff9f1a");
+    c.fillStyle = vg; c.fillText("VS", 0, 0); c.restore(); c.textBaseline = "alphabetic";
+    c.font = "bold " + Math.round(CH * 0.045) + "px sans-serif"; c.fillStyle = "#fff"; c.textAlign = "center";
+    c.fillText(THEMES[M.theme].name + " · Máy " + LEVELS[M.lv].name, CW / 2, CH * 0.12);
+    c.globalAlpha = 1;
+  }
+  // Little picture row of what someone wears (hat, shirt, armor, accessory, back, pet).
+  function gearRow(c, eq, x, y, s) {
+    var ids = ["hat", "shirt", "armor", "acc", "back", "pet"].map(function (k) { return eq && eq[k]; }).filter(Boolean);
+    var x0 = x - (ids.length * (s + 4)) / 2;
+    ids.forEach(function (id, i) {
+      var cx = x0 + i * (s + 4) + s / 2, pic = PA.img(id), g = PD.find(PD.GEAR, id);
+      c.fillStyle = "rgba(255,255,255,.16)"; PA.rrect(c, cx - s / 2, y, s, s, s * 0.25); c.fill();
+      if (pic) { var w = s * 0.82, h = w * pic.height / pic.width; if (h > s * 0.82) { h = s * 0.82; w = h * pic.width / pic.height; } c.drawImage(pic, cx - w / 2, y + s / 2 - h / 2, w, h); }
+      else if (g && g.ic) { c.font = Math.round(s * 0.62) + "px sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(g.ic, cx, y + s * 0.74); }
+    });
+    var sets = PD.setsOn(eq);
+    if (sets.length) { c.font = "bold " + Math.round(s * 0.5) + "px sans-serif"; c.textAlign = "center"; c.fillStyle = "#7dff9a"; c.fillText("✨ " + sets.map(function (st) { return st.name; }).join(", "), x, y + s * 1.6); }
+  }
+  // ---- the lobby / setup stage: everyone on a glowing stand, breathing and hopping, with their gear
+  function drawStage(id, slots) {
+    var el = $(id); if (!el || !el.offsetParent) return;
+    var w = Math.min(1100, Math.round(window.innerWidth / (MP.zoom || 1) - 40)), h = 300, d = Math.min(2, window.devicePixelRatio || 1) * (MP.zoom || 1);
+    if (el.width !== Math.round(w * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); el.style.width = w + "px"; el.style.height = h + "px"; }
+    var c = el.getContext("2d"), now = Date.now() / 1000;
+    c.setTransform(d, 0, 0, d, 0, 0);
+    var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#2a1f6e"); g.addColorStop(1, "#120c33");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (var r = 0; r < 5; r++) { var a = Math.sin(now * 0.6 + r * 1.3) * 0.5; c.save(); c.translate(w * (0.1 + r * 0.2), 0); c.rotate(a * 0.3); var lg = c.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, "rgba(255,240,200,.18)"); lg.addColorStop(1, "rgba(255,240,200,0)"); c.fillStyle = lg; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(60, h); c.lineTo(-60, h); c.fill(); c.restore(); }
+    for (var p = 0; p < 26; p++) { var px = (p * 97 + now * (10 + p % 7) * 6) % w, py = h - ((p * 53 + now * (14 + p % 5) * 5) % h); c.fillStyle = "rgba(255,230,160," + (0.3 + 0.3 * Math.sin(now * 3 + p)) + ")"; c.beginPath(); c.arc(px, py, 1.5 + (p % 3), 0, 7); c.fill(); }
+    var n = slots.length, cell = w / Math.max(1, n);
+    slots.forEach(function (sl, i) {
+      var x = cell * (i + 0.5), y = h - 78, col = sl.team === 0 ? "63,169,255" : "255,90,90";
+      var pg = c.createRadialGradient(x, y + 4, 4, x, y + 4, cell * 0.42); pg.addColorStop(0, "rgba(" + col + ",.65)"); pg.addColorStop(1, "rgba(" + col + ",0)");
+      c.fillStyle = pg; PA.ell(c, x, y + 4, cell * 0.42, 22); c.fill();
+      c.strokeStyle = "rgba(" + col + ",.9)"; c.lineWidth = 3; PA.ell(c, x, y + 4, cell * 0.3, 12); c.stroke();
+      var u = { v: sl.v, eq: sl.eq || {}, alive: true, hop: ((now + i * 1.7) % 4) < 0.5 ? 0.5 - ((now + i * 1.7) % 4) : 0 };
+      if (charPic(sl.v)) drawRider(c, u, x, y, Math.min(170, cell * 0.8), 1, 0.65, sl.bot ? 0.8 : null, riderAnim(u, i, now, 1));
+      c.textAlign = "center"; c.font = "bold 16px sans-serif"; c.fillStyle = "#fff"; c.fillText(sl.name, x, h - 42);
+      c.font = "13px sans-serif"; c.fillStyle = "#ffe9a8"; c.fillText(VEH[sl.v].name + (sl.bot ? " · máy" : ""), x, h - 26);
+      gearRow(c, sl.eq, x, h - 20, 16);
+    });
   }
   function hud(c) {
     var u = M.units[M.turn], z = Math.max(1, Math.min(CW / 1000, CH / 560, 2.2)), touch = document.body.classList.contains("touch");
@@ -1176,6 +1308,11 @@
     if (M && MP.current === "game") {
       tick(dt);
       render();
+    } else if (MP.current === "lobby" && L) {
+      var sl = L.slots.slice(0, L.mode).map(function (s, i) { return { v: s.v, eq: s.c === "host" && role === "host" ? myEq() : s.eq, name: s.c === "bot" ? "Máy " + LEVELS[L.lv].name : s.n, team: L.mode === 2 ? i : i % 2, bot: s.c === "bot" }; });
+      drawStage("lobStage", sl);
+    } else if (MP.current === "setup") {
+      drawStage("setStage", [{ v: setup.veh, eq: myEq(), name: MP.name.slice(0, 12), team: 0 }]);
     }
     raf(frame);
   }
@@ -1186,6 +1323,15 @@
     M.windShow[0] += (M.wind[0] - M.windShow[0]) * Math.min(1, dt * 2); M.windShow[1] += (M.wind[1] - M.windShow[1]) * Math.min(1, dt * 2);
     M.fx = M.fx.filter(function (f) { f.t += dt; if (f.k === "bit") { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; } return f.t < f.d; });
     M.texts = M.texts.filter(function (t) { t.t += dt; return t.t < 1.4; });
+    M.units.forEach(function (u, ui) {
+      if (u.lastX != null && Math.abs(u.x - u.lastX) > 0.2 && !M.playing) u.moving = 0.18;
+      u.lastX = u.x;
+      ["moving", "recoil", "cheer", "sad", "hop"].forEach(function (k) { if (u[k] > 0) u[k] -= dt; });
+      u.idle = (u.idle == null ? 2 + Math.random() * 5 : u.idle) - dt;
+      if (u.idle <= 0) { u.idle = 4 + Math.random() * 6; if (u.alive && !(M.turn === ui && M.state === "aim")) u.hop = 0.5; }
+    });
+    M.bubbles = (M.bubbles || []).filter(function (b) { b.t += dt; return b.t < b.d; });
+    if (M.intro > 0) M.intro -= dt;
     M.units.forEach(function (u) { if (u.hit > 0) u.hit -= dt; if (u.fallFrom != null) { u.fallT += dt; if (u.fallT > 0.5) { u.y = u.fallTo; u.fallFrom = null; } } });
     if (M.playing) stepPlay(dt);
     else if (M.state === "wait" && M.queue.length) handleNet(M.queue.shift());
@@ -1256,6 +1402,7 @@
       else if (k === "shot") cycleShot();
       else if (k === "item") itemMenu();
       else if (k === "menu") pauseMenu();
+      else if (k === "chat") chatMenu();
     }
     function off(e) {
       var k = key(e.target); if (!k) return;
@@ -1282,6 +1429,7 @@
   function pauseMenu() {
     var btns = [["▶ Chơi tiếp", null]];
     if (myTurn()) { btns.push(["🎒 Vật phẩm", itemMenu]); btns.push(["🔁 Đổi đạn", cycleShot]); }
+    btns.push(["💬 Nhắn tin", chatMenu]);
     btns.push(["📖 Cách chơi", help]);
     btns.push(["🔊 Âm thanh", function () { MP.soundDialog(); }]);
     btns.push([role === "solo" ? "🏳 Bỏ trận, về menu" : "🚪 Rời phòng", quit]);
@@ -1327,7 +1475,7 @@
     var theme = setup.theme >= 0 ? setup.theme : Math.floor(Math.random() * THEMES.length);
     MP.closeDialog();
     startMatch(Math.floor(Math.random() * 1e9), theme, setup.lv, units);
-    setTimeout(nextTurn, 900);
+    setTimeout(nextTurn, 2900);
   }
   function refreshSetup() {
     $("sMode").textContent = "⚔ Chế độ: " + (setup.mode === 2 ? "1 đấu 1" : "2 đấu 2 (bạn + máy đồng đội)");
@@ -1415,6 +1563,7 @@
       tabs.appendChild(b);
     });
     var grid = $("shopGrid"); grid.innerHTML = "";
+    if (shopTab === "set") { shopSets(grid); $("shopCoins").textContent = "💰 " + MP.fmt(MP.coins.get()) + " xu"; if (MP.current !== "shop") MP.show("shop"); return; }
     var list = shopTab === "rider" ? PD.RIDERS : PD.GEAR.filter(function (g) { return g.slot === shopTab; });
     list.forEach(function (it) {
       var el = document.createElement("div"), slot = shopTab;
@@ -1430,6 +1579,10 @@
         gi.fillStyle = glo; gi.fillRect(0, 0, 150, 100);
         gi.drawImage(ipic, 75 - iw / 2, 52 - ih / 2, iw, ih);
         el.appendChild(hi.c);
+      } else if (it.ic) {
+        var he = hiCanvas(150, 100), ge = he.g;
+        ge.font = "60px sans-serif"; ge.textAlign = "center"; ge.textBaseline = "middle"; ge.fillText(it.ic, 75, 54);
+        el.appendChild(he.c);
       } else if (slot === "armor") portraitInto(el, setup.veh, e2, 150, 100, 82);
       else {
         var hc = hiCanvas(150, 100), g = hc.g, rd = PA.rider(e2, Math.round(120 * hc.d));
@@ -1439,13 +1592,48 @@
       var bonus = [];
       if (it.hp) bonus.push("+" + it.hp + " máu"); if (it.atk) bonus.push("+" + it.atk + "% công"); if (it.def) bonus.push("+" + it.def + "% thủ"); if (it.move) bonus.push("+" + it.move + " xăng");
       var t = document.createElement("div");
-      t.innerHTML = "<b>" + MP.esc(it.name) + "</b><small>" + MP.esc(bonus.join(" · ") || it.desc || "Trang trí") + "</small>" +
+      var setName = it.set && (PD.SETS.filter(function (st) { return st.id === it.set; })[0] || {}).name;
+      t.innerHTML = "<b>" + MP.esc(it.name) + "</b><small>" + MP.esc(bonus.join(" · ") || it.desc || "Trang trí") + (setName ? "<br>🧩 " + MP.esc(setName) : "") + "</small>" +
         '<div class="price">' + (on ? "✔ Đang dùng" : have ? "Dùng" : "💰 " + MP.fmt(it.price)) + "</div>";
       el.appendChild(t);
       grid.appendChild(el);
     });
     $("shopCoins").textContent = "💰 " + MP.fmt(MP.coins.get()) + " xu";
     if (MP.current !== "shop") MP.show("shop");
+  }
+  function setPrice(st) { return Math.round(PD.setPieces(st.id).reduce(function (a, g) { return a + (INV.own[g.id] ? 0 : g.price); }, 0) * 0.9 / 100) * 100; }
+  function shopSets(grid) {
+    PD.SETS.forEach(function (st) {
+      var el = document.createElement("div"), pieces = PD.setPieces(st.id), on = PD.setsOn(INV.eq).some(function (x) { return x.id === st.id; });
+      var allOwned = pieces.every(function (g) { return INV.own[g.id]; });
+      el.className = "btn icard setcard" + (on ? " worn" : "");
+      el.setAttribute("data-act", "shopSet"); el.setAttribute("data-id", st.id);
+      var hc = hiCanvas(170, 70), g = hc.g;
+      pieces.forEach(function (p, i) {
+        var cx = 30 + i * 55, pic = PA.img(p.id);
+        g.fillStyle = "rgba(255,255,255,.14)"; PA.rrect(g, cx - 24, 10, 48, 48, 10); g.fill();
+        if (pic) { var w = 40, h = w * pic.height / pic.width; if (h > 40) { h = 40; w = h * pic.width / pic.height; } g.drawImage(pic, cx - w / 2, 34 - h / 2, w, h); }
+        else { g.font = "30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(p.ic || "?", cx, 35); }
+      });
+      el.appendChild(hc.c);
+      var b = st.bonus, bon = [];
+      if (b.hp) bon.push("+" + b.hp + " máu"); if (b.atk) bon.push("+" + b.atk + "% công"); if (b.def) bon.push("+" + b.def + "% thủ"); if (b.move) bon.push("+" + b.move + " xăng");
+      var t = document.createElement("div");
+      t.innerHTML = "<b>" + MP.esc(st.name) + "</b><small>" + pieces.map(function (p) { return MP.esc(p.name); }).join(" · ") + "<br>Mặc đủ bộ thưởng thêm: " + bon.join(" · ") + "</small>" +
+        '<div class="price">' + (on ? "✔ Đang mặc cả bộ" : allOwned ? "Mặc cả bộ" : "💰 " + MP.fmt(setPrice(st)) + " (giảm 10%)") + "</div>";
+      el.appendChild(t);
+      grid.appendChild(el);
+    });
+  }
+  function shopSet(id) {
+    var st = PD.SETS.filter(function (x) { return x.id === id; })[0]; if (!st) return;
+    var pieces = PD.setPieces(id);
+    function wearAll() { pieces.forEach(function (g) { INV.own[g.id] = 1; INV.eq[g.slot] = g.id; }); saveInv(); MP.play("coin"); shopShow(); var f = document.querySelector('#shopGrid [data-id="' + id + '"]'); if (f) MP.setFocus(f); }
+    var price = setPrice(st);
+    if (!price) { wearAll(); return; }
+    if (MP.coins.get() < price) { MP.dialog("Chưa đủ xu", "Cả bộ giá " + MP.fmt(price) + " xu, bạn đang có " + MP.fmt(MP.coins.get()) + " xu.", [["OK", null]]); return; }
+    MP.dialog("Mua " + st.name + "?", "Giá cả bộ " + MP.fmt(price) + " xu (đã giảm 10%). Mua xong mặc luôn cả bộ.", [
+      ["💰 Mua cả bộ", function () { MP.coins.add(-price, "Mua " + st.name); wearAll(); }], ["Thôi", null]]);
   }
   function shopItem(id) {
     var slot = shopTab, it = slot === "rider" ? PD.find(PD.RIDERS, id) : PD.find(PD.GEAR, id);
@@ -1511,7 +1699,7 @@
     MP.net.send({ op: "go", seed: seed, th: theme, lv: L.lv, u: wire });
     startMatch(seed, theme, L.lv, units);
     M.online = true;
-    setTimeout(nextTurn, 1200);
+    setTimeout(nextTurn, 3000);
   }
   function unitsFromWire(w) {
     return w.map(function (a) { var ctl = a[3] === "bot" ? "bot" : a[3] === 1 ? 1 : a[3]; return newUnit(a[0], a[1], a[2], ctl, a[a.length - 1] && typeof a[a.length - 1] === "object" ? a[a.length - 1] : null); });
@@ -1689,6 +1877,7 @@
       shop: function () { shopShow(); },
       shopTab: function (el) { shopShow(el.getAttribute("data-t")); var f = document.querySelector('#shopTabs [data-t="' + shopTab + '"]'); if (f) MP.setFocus(f); },
       shopItem: function (el) { shopItem(el.getAttribute("data-id")); },
+      shopSet: function (el) { shopSet(el.getAttribute("data-id")); },
       create: function () { MP.net.send({ op: "create", name: MP.name }); },
       lobMode: function () { L.mode = L.mode === 2 ? 4 : 2; lobbySend(); lobbyShow(); },
       lobLv: function () { L.lv = (L.lv + 1) % 4; lobbySend(); lobbyShow(); },

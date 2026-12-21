@@ -119,13 +119,62 @@ var PD = (function () {
     { id: "a_sat", slot: "armor", name: "Giáp sắt", price: 12000, def: 9, col: "#9aa7b5" },
     { id: "a_vang", slot: "armor", name: "Giáp vàng", price: 30000, def: 13, hp: 60, col: "#ffcf3a" },
     { id: "a_kc", slot: "armor", name: "Giáp kim cương", price: 50000, def: 17, hp: 120, col: "#7fe3ff" },
-    { id: "c_kinh", slot: "acc", name: "Kính râm", price: 2500, atk: 2, col: "#222831" },
+    { id: "c_kinh", slot: "acc", name: "Kính râm", price: 2500, atk: 2, col: "#222831", ic: "🕶" },
     { id: "c_khan", slot: "acc", name: "Khăn quàng", price: 4000, hp: 40, def: 2, col: "#ff5252" },
     { id: "c_bua", slot: "acc", name: "Bùa may mắn", price: 9000, atk: 4, col: "#ff3b3b" },
     { id: "c_canh", slot: "acc", name: "Đôi cánh", price: 16000, atk: 3, move: 25, col: "#ffffff" },
-    { id: "c_halo", slot: "acc", name: "Vầng hào quang", price: 28000, atk: 7, hp: 50, col: "#ffe066" },
+    { id: "c_halo", slot: "acc", name: "Vầng hào quang", price: 28000, atk: 7, hp: 50, col: "#ffe066", ic: "😇" },
+    // --- new pieces (pictures come later from Gemini; until then the shop shows the emoji)
+    { id: "h_lan", slot: "hat", name: "Mũ lân đỏ", price: 9000, hp: 60, atk: 2, ic: "🦁", set: "tet" },
+    { id: "s_tet", slot: "shirt", name: "Áo Tết đỏ thêu vàng", price: 9000, hp: 80, def: 2, ic: "🧧", set: "tet" },
+    { id: "c_lixi", slot: "acc", name: "Túi lì xì may mắn", price: 7000, atk: 3, ic: "💰", set: "tet" },
+    { id: "h_hiep", slot: "hat", name: "Mũ hiệp sĩ lông vũ", price: 14000, def: 4, ic: "⛑", set: "hiep" },
+    { id: "s_hiep", slot: "shirt", name: "Giáp áo hiệp sĩ", price: 16000, def: 6, hp: 60, ic: "🛡", set: "hiep" },
+    { id: "k_choang", slot: "back", name: "Áo choàng đỏ", price: 12000, hp: 60, atk: 2, ic: "🧣", set: "hiep" },
+    { id: "h_vutru", slot: "hat", name: "Mũ phi hành gia", price: 15000, def: 3, hp: 50, ic: "👩‍🚀", set: "vutru" },
+    { id: "s_vutru", slot: "shirt", name: "Bộ đồ vũ trụ", price: 17000, def: 5, hp: 80, ic: "🚀", set: "vutru" },
+    { id: "k_tenlua", slot: "back", name: "Ba lô tên lửa", price: 18000, move: 30, atk: 2, ic: "🎒", set: "vutru" },
+    { id: "h_cuop", slot: "hat", name: "Mũ cướp biển", price: 11000, atk: 4, ic: "🏴‍☠️", set: "cuop" },
+    { id: "s_cuop", slot: "shirt", name: "Áo cướp biển", price: 11000, atk: 3, hp: 50, ic: "🦜", set: "cuop" },
+    { id: "c_kiemgo", slot: "acc", name: "Kiếm gỗ", price: 9000, atk: 4, ic: "🗡", set: "cuop" },
+    { id: "h_ninja", slot: "hat", name: "Băng đô ninja", price: 10000, atk: 3, move: 10, ic: "🥷", set: "ninja" },
+    { id: "s_ninja", slot: "shirt", name: "Đồ ninja", price: 12000, def: 3, move: 15, ic: "🥋", set: "ninja" },
+    { id: "c_phitieu", slot: "acc", name: "Phi tiêu", price: 8000, atk: 4, ic: "✴", set: "ninja" },
+    { id: "h_bep", slot: "hat", name: "Mũ đầu bếp", price: 6000, hp: 70, ic: "👨‍🍳", set: "bep" },
+    { id: "s_bep", slot: "shirt", name: "Tạp dề đầu bếp", price: 6000, hp: 80, ic: "🍳", set: "bep" },
+    { id: "c_chao", slot: "acc", name: "Chảo vàng", price: 7000, def: 3, ic: "🥘", set: "bep" },
+    { id: "h_caobo", slot: "hat", name: "Mũ cao bồi", price: 9000, atk: 3, ic: "🤠", set: "caobo" },
+    { id: "s_caobo", slot: "shirt", name: "Áo cao bồi", price: 9000, hp: 60, def: 2, ic: "🐎", set: "caobo" },
+    { id: "c_daythung", slot: "acc", name: "Dây thừng", price: 6000, atk: 2, move: 10, ic: "🪢", set: "caobo" },
+    { id: "h_noel", slot: "hat", name: "Mũ Giáng sinh", price: 8000, hp: 60, ic: "🎅", set: "noel" },
+    { id: "s_noel", slot: "shirt", name: "Áo Giáng sinh", price: 9000, hp: 80, ic: "🧥", set: "noel" },
+    { id: "k_tuiqua", slot: "back", name: "Túi quà sau lưng", price: 8000, hp: 50, atk: 2, ic: "🎁", set: "noel" },
+    // extra accessories, things on the back, and little pets that float along
+    { id: "c_kinhtron", slot: "acc", name: "Kính tròn học giả", price: 5000, atk: 2, def: 1, ic: "👓" },
+    { id: "c_ngoctrai", slot: "acc", name: "Vòng ngọc trai", price: 12000, hp: 90, ic: "📿" },
+    { id: "k_canhvang", slot: "back", name: "Cánh thiên thần vàng", price: 26000, atk: 5, hp: 60, ic: "🪽" },
+    { id: "k_canhrong", slot: "back", name: "Cánh rồng", price: 30000, atk: 7, ic: "🐉" },
+    { id: "k_hoaquang", slot: "back", name: "Vòng hào quang sau lưng", price: 22000, def: 4, hp: 60, ic: "🌟" },
+    { id: "k_dentroi", slot: "back", name: "Đèn trời lấp lánh", price: 15000, hp: 70, ic: "🏮" },
+    { id: "p_sao", slot: "pet", name: "Tinh linh ngôi sao", price: 15000, atk: 3, ic: "⭐" },
+    { id: "p_may", slot: "pet", name: "Mây con", price: 12000, def: 3, ic: "☁" },
+    { id: "p_ca", slot: "pet", name: "Cá chép ngọc", price: 18000, hp: 100, ic: "🐟" },
+    { id: "p_phuong", slot: "pet", name: "Phượng hoàng con", price: 28000, atk: 6, ic: "🐦" },
+    { id: "p_dom", slot: "pet", name: "Đom đóm", price: 8000, move: 15, ic: "✨" },
+    { id: "p_long", slot: "pet", name: "Đèn lồng biết bay", price: 14000, hp: 60, def: 2, ic: "🏮" },
   ];
-  var SLOTS = [["rider", "Nhân vật"], ["hat", "Mũ"], ["shirt", "Áo"], ["armor", "Giáp xe"], ["acc", "Phụ kiện"]];
+  // Outfit sets: wear every piece for the bonus.
+  var SETS = [
+    { id: "tet", name: "Bộ Tết Rộn Ràng", bonus: { atk: 3, hp: 80 } },
+    { id: "hiep", name: "Bộ Hiệp Sĩ", bonus: { def: 4, hp: 80 } },
+    { id: "vutru", name: "Bộ Phi Hành Gia", bonus: { move: 20, def: 3 } },
+    { id: "cuop", name: "Bộ Cướp Biển", bonus: { atk: 5 } },
+    { id: "ninja", name: "Bộ Ninja", bonus: { atk: 3, move: 20 } },
+    { id: "bep", name: "Bộ Đầu Bếp", bonus: { hp: 150 } },
+    { id: "caobo", name: "Bộ Cao Bồi", bonus: { atk: 3, def: 2 } },
+    { id: "noel", name: "Bộ Giáng Sinh", bonus: { hp: 100, def: 2 } },
+  ];
+  var SLOTS = [["rider", "Nhân vật"], ["set", "Bộ đồ"], ["hat", "Mũ"], ["shirt", "Áo"], ["armor", "Giáp xe"], ["acc", "Phụ kiện"], ["back", "Sau lưng"], ["pet", "Thú cưng"]];
   // Map themes: sky, far hills, ground layers (top, soil, deep), crater rim, decorations.
   var THEMES = [
     { name: "Đồng Cỏ Mây", bg: "bg_0", sky: ["#6cc0ff", "#e4f6ff"], hill: "#8fd0a0", hill2: "#5fae7c", top: [104, 198, 64], soil: [158, 110, 64], deep: [104, 70, 44], rim: "rgba(60,35,15,.55)", kind: "hills", deco: "meadow", sun: "#fff3b0", water: "#4aa8e8" },
@@ -149,10 +198,18 @@ var PD = (function () {
     var V = VEH[vi], s = { hp: V.hp, atk: V.atk, def: V.def, move: V.move };
     eq = eq || {};
     var parts = [find(RIDERS, eq.rider)];
-    ["hat", "shirt", "armor", "acc"].forEach(function (k) { parts.push(find(GEAR, eq[k])); });
+    ["hat", "shirt", "armor", "acc", "back", "pet"].forEach(function (k) { parts.push(find(GEAR, eq[k])); });
+    setsOn(eq).forEach(function (st) { parts.push(st.bonus); });
     parts.forEach(function (p) { if (!p) return; s.hp += p.hp || 0; s.atk += p.atk || 0; s.def += p.def || 0; s.move += p.move || 0; });
     s.def = Math.min(40, s.def);
     return s;
   }
-  return { META: META, VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
+  // pieces whose Gemini picture is already in img/ (the rest show an emoji until it arrives)
+  var HAVE = {};
+  function setPieces(id) { return GEAR.filter(function (g) { return g.set === id; }); }
+  function setsOn(eq) {
+    eq = eq || {};
+    return SETS.filter(function (st) { return setPieces(st.id).every(function (g) { return eq[g.slot] === g.id; }); });
+  }
+  return { HAVE: HAVE, SETS: SETS, setPieces: setPieces, setsOn: setsOn, META: META, VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
 })();

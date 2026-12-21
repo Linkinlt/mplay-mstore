@@ -44,10 +44,12 @@
   #shopGrid .icard small { display: block; font-size: 12px; color: #c9f7d0; min-height: 16px; }
   #shopGrid .icard .price { margin-top: 4px; font-weight: 800; color: #ffd23f; }
   #shopGrid .icard.worn { border-color: #7dff9a; }
+  #shopGrid .setcard { width: 250px; }
   #shopCoins { font-weight: 800; color: #ffd23f; margin: 2px 0 8px; }
   #lobSlots .pl { padding: 7px 12px; margin: 4px auto; border-radius: 10px; background: rgba(255,255,255,.08); max-width: 560px; font-size: 16px; }
   #lobSlots .tA { border-left: 5px solid #3fa9ff; } #lobSlots .tB { border-left: 5px solid #ff5a5a; }
   #roomList .btn { margin: 4px; }
+  canvas.stage { display: block; margin: 4px auto 8px; border-radius: 18px; }
   body.ingame .coins { display: none; }
   @media (max-width: 760px) { #shop .wrap { flex-direction: column; align-items: center; } #vehGrid .vcard { width: 240px; } }
   /* touch pad */
@@ -77,6 +79,7 @@
 <div class="screen menu" id="setup">
   <h1>Đấu với <span>máy</span></h1>
   <p class="sub" id="sInfo"></p>
+  <canvas id="setStage" class="stage"></canvas>
   <div class="btn" data-act="mode" id="sMode"></div>
   <div class="btn" data-act="veh" id="sVeh"></div>
   <div class="btn" data-act="lv" id="sLv"></div>
@@ -104,6 +107,7 @@
 <div class="screen menu" id="lobby">
   <h1>Phòng <span>chờ</span></h1>
   <p class="sub" id="lobInfo"></p>
+  <canvas id="lobStage" class="stage"></canvas>
   <div id="lobSlots"></div>
   <div class="btn" data-act="lobVeh">🐾 Chọn thú cưỡi</div>
   <div class="btn" data-act="lobMode" id="lobMode">⚔ Đổi 1–1 / 2–2</div>
@@ -122,6 +126,7 @@
     <div class="k sm" data-k="shot" id="padShot" style="right:118px;bottom:58px">1</div>
     <div class="k sm" data-k="item" style="right:118px;bottom:6px">🎒</div>
     <div class="k sm" data-k="menu" style="right:20px;bottom:112px">☰</div>
+    <div class="k sm" data-k="chat" style="right:72px;bottom:112px">💬</div>
   </div>
 </div></div>
 <script src="../common/mplay.js"></script>
