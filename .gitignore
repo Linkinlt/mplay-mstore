@@ -18,3 +18,4 @@ project.properties
 local.properties
 release.jks
 mstore/*.apk
+server/rank_*.json

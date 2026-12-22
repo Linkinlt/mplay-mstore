@@ -1,0 +1,142 @@
+LỆNH TẠO HÌNH 10 BỘ ĐỒ VIP CHO "BIỆT ĐỘI BÙM" (dán vào Gemini)
+====================================================================
+
+GIÁ VÀ CHỈ SỐ EM ĐÃ CÀI SẴN TRONG GAME (để anh nắm, không cần dán vào Gemini)
+---------------------------------------------------------------------------
+Mỗi bộ có đủ 6 món: Mũ, Áo, Giáp xe, Phụ kiện (cầm tay), Sau lưng, Thú cưng.
+Mua lẻ từng món, hoặc mua cả bộ giảm 10%. Mặc đủ 6 món được thêm thưởng bộ.
+Các bộ VIP đang ẨN trong cửa hàng, anh gửi hình bộ nào thì em mở bán bộ đó.
+
+  Bộ                              Giá cả bộ     Thưởng khi mặc đủ bộ
+  1. Thiên Sứ Thuần Khiết        1.000.000     +300 máu, +7% công, +4 thủ
+  2. Thiên Thần Sa Ngã           1.500.000     +350 máu, +8% công, +4 thủ
+  3. Ác Quỷ Quyến Rũ             2.000.000     +400 máu, +9% công, +5 thủ
+  4. Ma Vương Bóng Tối           2.500.000     +450 máu, +10% công, +6 thủ
+  5. Nữ Chiến Binh Thần Thánh    2.500.000     +450 máu, +10% công, +6 thủ
+  6. Đại Thiên Sứ                3.000.000     +500 máu, +11% công, +6 thủ
+  7. Huyết Nguyệt Ma Mị          3.500.000     +550 máu, +12% công, +6 thủ
+  8. Thiên Thần Sáu Cánh         4.000.000     +600 máu, +13% công, +7 thủ
+  9. Lucifer Chúa Tể Địa Ngục    5.000.000     +700 máu, +15% công, +8 thủ
+ 10. Nữ Thần Tối Thượng          5.000.000     +700 máu, +15% công, +8 thủ
+
+Từng món cũng tăng mạnh, bộ càng đắt chỉ số càng cao. Tổng cộng khi mặc đủ bộ (đã tính thưởng bộ):
+  - Bộ 1 triệu: khoảng +980 máu, +25% công, +16 thủ.
+  - Bộ 2,5 triệu: khoảng +1.450 máu, +36% công, +23 thủ.
+  - Bộ 5 triệu: khoảng +2.220 máu, +57% công, +34 thủ.
+Thủ tối đa vẫn là 40, để không ai bất tử.
+
+
+CÁCH LÀM
+--------
+1. Mỗi bộ là 1 ảnh bảng 3 cột x 2 hàng. Mở Gemini, gõ "Tạo ảnh:" rồi dán nguyên khối tiếng Anh của bộ đó.
+2. Thứ tự 6 ô LUÔN LÀ: Mũ, Áo, Giáp xe (hàng trên) rồi Phụ kiện cầm tay, Sau lưng, Thú cưng (hàng dưới).
+   Gemini xếp sai thì bảo "xếp lại đúng thứ tự".
+3. Món nào không đẹp thì bảo Gemini sửa riêng món đó, ví dụ: "làm cánh to và sáng hơn".
+4. Không cần đặt tên file. Gom vào 1 file zip gửi em, ghi tên bộ hoặc số bộ là được.
+5. Để em cắt hình được, các món không được dính nhau, nền phải xám trơn, không có chữ.
+
+BỘ 1 - Thiên Sứ Thuần Khiết (Celestial Angel) - giá 1.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Celestial Angel. Color palette: pure white and soft gold, pearl and light blue accents, holy glow. In order, left to right, top row then bottom row:
+1) HAT: a radiant golden halo crown with small white feathers and pearls, on its own with no head;
+2) TOP: a flowing white silk angel robe top with gold trim and a pearl clasp, on its own with no body;
+3) CART ARMOR: an ornate pearl-white and gold shield-like armor plate for the side of a small cart, with a feather emblem;
+4) HAND ITEM: a crystal feather wand glowing with soft light, held diagonally;
+5) BACK ITEM: a pair of large pure white feathered angel wings, fully spread, seen from the front, on its own with no body;
+6) PET: a tiny white baby dove with a little golden halo, cute chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 2 - Thiên Thần Sa Ngã (Fallen Angel) - giá 1.500.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Fallen Angel. Color palette: black, gunmetal silver and deep violet, smoky aura. In order, left to right, top row then bottom row:
+1) HAT: a cracked dark silver halo with thin black thorns floating above a small black hood, on its own with no head;
+2) TOP: a torn black feathered robe top with silver buckles, on its own with no body;
+3) CART ARMOR: an obsidian black shield-like armor plate for the side of a small cart, with a broken wing emblem and violet cracks;
+4) HAND ITEM: a cracked silver longsword with a dark violet glow, held diagonally;
+5) BACK ITEM: a pair of large tattered black feathered wings with silver tips, seen from the front, on its own with no body;
+6) PET: a tiny cute black raven with glowing red eyes and a tiny broken halo, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 3 - Ác Quỷ Quyến Rũ (Dark Succubus) - giá 2.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Dark Succubus. Color palette: magenta pink, black lace and rose gold, heart motifs, elegant and cute (family friendly, not revealing). In order, left to right, top row then bottom row:
+1) HAT: a pair of small curved black horns with a rose-gold tiara and a pink rose, on its own with no head;
+2) TOP: an elegant black and magenta gothic jacket top with a lace collar and a heart brooch, on its own with no body;
+3) CART ARMOR: a rose-gold and black shield-like armor plate for the side of a small cart with a glowing pink crystal heart;
+4) HAND ITEM: a rose-gold scepter topped with a glowing pink heart gem, held diagonally;
+5) BACK ITEM: a pair of medium black and pink bat-like wings with a soft pink glow, seen from the front, on its own with no body;
+6) PET: a tiny cute pink bat with a little heart on its belly, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 4 - Ma Vương Bóng Tối (Demon Lord) - giá 2.500.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Demon Lord. Color palette: black iron, royal purple and glowing violet flames. In order, left to right, top row then bottom row:
+1) HAT: a dark iron crown with big curved demon horns and glowing purple gems, on its own with no head;
+2) TOP: a royal purple and black lord coat top with a high spiked collar and gold embroidery, on its own with no body;
+3) CART ARMOR: a spiked black iron shield-like armor plate for the side of a small cart with glowing purple runes and a demon skull emblem (cute, not gory);
+4) HAND ITEM: a dark scepter with a burning violet flame orb on top, held diagonally;
+5) BACK ITEM: a pair of large leathery demon wings edged with violet fire, seen from the front, on its own with no body;
+6) PET: a tiny cute baby demon dragon, dark purple with little horns, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 5 - Nữ Chiến Binh Thần Thánh (Valkyrie) - giá 2.500.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Valkyrie. Color palette: polished silver, ice blue, white and gold, Nordic runes. In order, left to right, top row then bottom row:
+1) HAT: a polished silver winged battle helmet with small white wings on both sides, on its own with no head;
+2) TOP: a blue and white Nordic battle tunic top with gold rune trim and a fur collar, on its own with no body;
+3) CART ARMOR: a gold and silver scale shield-like armor plate for the side of a small cart with glowing blue runes;
+4) HAND ITEM: a rune-engraved spear crossed with a small round decorated shield, held diagonally;
+5) BACK ITEM: a pair of large white swan wings with silver-tipped feathers, seen from the front, on its own with no body;
+6) PET: a tiny cute white pegasus foal with small feathered wings, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 6 - Đại Thiên Sứ (Archangel) - giá 3.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Archangel. Color palette: bright silver, royal blue and gold, heavenly light rays. In order, left to right, top row then bottom row:
+1) HAT: a shining silver knight helm with golden wing crests and a small halo above, on its own with no head;
+2) TOP: a royal blue tabard top with a golden sun cross emblem and silver trim, on its own with no body;
+3) CART ARMOR: a bright silver holy shield-like armor plate for the side of a small cart with gold filigree and a glowing blue gem;
+4) HAND ITEM: a long holy silver spear with a golden winged tip glowing with light, held diagonally;
+5) BACK ITEM: a pair of very large silver and blue feathered wings, majestic and fully spread, seen from the front, on its own with no body;
+6) PET: a tiny cute celestial lion cub with a golden glowing mane and little wings, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 7 - Huyết Nguyệt Ma Mị (Blood Moon) - giá 3.500.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Blood Moon. Color palette: deep crimson, black and silver, a glowing red moon, mysterious night mist. In order, left to right, top row then bottom row:
+1) HAT: a silver tiara with a glowing blood-red crescent moon and small red gems, on its own with no head;
+2) TOP: a deep crimson vampire cloak top with a tall black collar and silver chains, on its own with no body;
+3) CART ARMOR: a black and crimson shield-like armor plate for the side of a small cart with a glowing red moon gem;
+4) HAND ITEM: a crescent-moon scythe with a silver blade and a red glow (stylized, not scary), held diagonally;
+5) BACK ITEM: a large glowing blood-red full moon disc with small cute bats flying around it, worn behind the back, seen from the front, on its own with no body;
+6) PET: a tiny cute vampire bat with a little cape and a crescent moon mark, chibi, flying, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 8 - Thiên Thần Sáu Cánh (Holy Seraphim) - giá 4.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Holy Seraphim. Color palette: radiant gold, white and warm sunlight, holy flames. In order, left to right, top row then bottom row:
+1) HAT: a radiant golden sun crown with glowing rays and a white gem, on its own with no head;
+2) TOP: a white and gold ceremonial robe top with sun embroidery and golden shoulder pieces, on its own with no body;
+3) CART ARMOR: a gleaming gold shield-like armor plate for the side of a small cart with a sun emblem and white wings;
+4) HAND ITEM: a sword made of golden light with holy white flames, held diagonally;
+5) BACK ITEM: six golden feathered wings (three pairs) spread wide in a glowing circle, seen from the front, on its own with no body;
+6) PET: a tiny cute holy flame spirit, a round golden fireball with big kind eyes and two tiny wings, chibi, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 9 - Lucifer Chúa Tể Địa Ngục (Lucifer) - giá 5.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Lucifer. Color palette: black, crimson red and gold, glowing lava cracks, the most powerful and luxurious look. In order, left to right, top row then bottom row:
+1) HAT: a black and gold royal crown with big curved horns and a huge glowing ruby, on its own with no head;
+2) TOP: a crimson imperial cloak top with gold embroidery, black fur collar and ruby clasps, on its own with no body;
+3) CART ARMOR: a black and gold shield-like armor plate for the side of a small cart with glowing orange lava cracks and a ruby in the center;
+4) HAND ITEM: a black and gold trident burning with red hellfire, held diagonally;
+5) BACK ITEM: a pair of huge dark red wings made of flames and black feathers, seen from the front, on its own with no body;
+6) PET: a tiny cute baby three-headed puppy guardian, black fur with little red flame collars, chibi, all three heads smiling, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+BỘ 10 - Nữ Thần Tối Thượng (Divine Goddess) - giá 5.000.000 xu
+A 3x2 grid sheet of six separate matching items from one legendary costume set for a cute 3D game, theme: Divine Goddess. Color palette: starry galaxy purple-blue, rainbow pastel shimmer and bright gold, sparkling stardust, the most divine and luxurious look. In order, left to right, top row then bottom row:
+1) HAT: a golden diadem crown with a glowing star and tiny floating constellation stars, on its own with no head;
+2) TOP: a flowing galaxy-pattern gown top in purple and blue with gold stars and pearl trim, on its own with no body;
+3) CART ARMOR: a golden celestial shield-like armor plate for the side of a small cart with glowing constellation lines and a star gem;
+4) HAND ITEM: a glowing starlight orb scepter with rainbow sparkles, held diagonally;
+5) BACK ITEM: a giant golden galaxy halo ring with wings of soft rainbow light spreading behind it, seen from the front, on its own with no body;
+6) PET: a tiny cute nine-tailed fox spirit with tails made of stars and galaxy fur, chibi, floating, facing RIGHT, full body.
+Style: premium luxurious fantasy game item art that still fits an adorable 3D chibi plush toy game, rich materials (polished metal, glowing gems, silk, feathers), intricate ornate details, strong rim light and magical glow, very high quality render, epic and expensive looking but cute, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), each item alone and centered in its own cell with clear space around it, items not touching, no characters wearing them, no floor shadow, no text, no logo, no watermark.
+
+GỬI EM
+------
+Làm xong bộ nào gửi bộ đó cũng được, hoặc chép vào:
+D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-phaomay
+rồi bật máy báo em. Em cắt hình, ghép vào game và mở bán luôn.

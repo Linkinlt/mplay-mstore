@@ -36,6 +36,18 @@
   #homeR > * { margin: 5px 0; }
   #homeR .btn { min-width: 320px; padding-top: 1.5vh; padding-bottom: 1.5vh; }
   #logo { display: block; height: 30vh; max-width: 90%; margin: 0 0 2px; }
+  /* leaderboard */
+  #rankList { width: 92%; max-width: 820px; background: rgba(50,20,120,.82); border: 3px solid rgba(255,255,255,.75); border-radius: 18px; padding: 6px 10px; color: #fff; }
+  #rankList .rk { display: flex; align-items: center; padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 16px; }
+  #rankList .rk:last-child { border-bottom: 0; }
+  #rankList .rk b { width: 44px; text-align: center; font-size: 18px; } #rankList .rk span { flex: 1; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #rankList .rk i { width: 70px; text-align: center; font-style: normal; } #rankList .rk em { width: 80px; text-align: right; font-style: normal; font-weight: 900; color: #ffe14d; }
+  #rankList .rk.head { font-size: 13px; color: #cdbdff; font-weight: 800; } #rankList .rk.head b { font-size: 13px; } #rankList .rk.head em { color: #cdbdff; }
+  #rankList .rk.top1 { background: linear-gradient(90deg, rgba(255,215,64,.35), rgba(255,215,64,0)); border-radius: 10px; }
+  #rankList .rk.top2 { background: linear-gradient(90deg, rgba(220,220,240,.28), rgba(220,220,240,0)); border-radius: 10px; }
+  #rankList .rk.top3 { background: linear-gradient(90deg, rgba(222,140,70,.3), rgba(222,140,70,0)); border-radius: 10px; }
+  #rankList .rk.wait { justify-content: center; padding: 18px; }
+  html.rot #rankList .rk { font-size: 13px; padding: 3px 4px; } html.rot #rankList .rk i { width: 52px; }
   /* setup: the rider and the gear on the left, the choices on the right */
   #setup.screen.menu { flex-direction: row; justify-content: center; align-items: center; }
   #setup.screen.menu > :first-child, #setup.screen.menu > :last-child { margin: 0; }
@@ -95,6 +107,8 @@
   #shopGrid .icard .price { margin-top: 4px; font-weight: 800; color: #ffd23f; }
   .screen.menu #shopGrid .icard.worn { border-color: #7dff9a; box-shadow: 0 0 0 3px #7dff9a, 0 5px 0 #3b1a94; }
   .screen.menu #shopGrid .setcard { width: 250px; }
+  .screen.menu #shopGrid .setcard.big { width: 360px; }
+  .screen.menu #shopGrid .icard.lux { background: linear-gradient(160deg, #2a0f3f, #5a1a6e 55%, #b8860b); border-color: #ffd86b; box-shadow: 0 0 0 2px #ffd86b, 0 5px 0 #3b1a54; }
   #shopCoins { font-weight: 800; color: #ffe14d; margin: 2px 0 6px; background: rgba(60,20,130,.75); border-radius: 14px; padding: 4px 14px; }
   #lobSlots .pl, #roomList { color: #fff; }
   #lobSlots .pl { padding: 7px 12px; margin: 4px auto; border-radius: 10px; background: rgba(60,20,130,.75); max-width: 560px; font-size: 16px; }
@@ -125,6 +139,7 @@
   <div class="btn" data-act="solo">🤖 Đấu với máy</div>
   <div class="btn" data-act="online">🌐 Chơi online (1–1 tới 4–4)</div>
   <div class="btn" data-act="shop">🛍 Cửa hàng &amp; trang phục</div>
+  <div class="btn" data-act="rank">🏆 Bảng xếp hạng</div>
   <div class="btn" data-act="help">📖 Cách chơi</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
   </div>
@@ -142,6 +157,13 @@
   <div class="btn" data-act="go">▶ Vào trận</div>
   <div class="btn small" data-act="home">◀ Quay lại</div>
   </div>
+</div>
+<div class="screen menu" id="rank">
+  <h1>Bảng <span>xếp hạng</span></h1>
+  <p class="sub">Top 20 người có tỷ lệ thắng cao nhất · tính trận online và trận với máy từ mức Trung bình · cần ít nhất 10 trận</p>
+  <div id="rankList"></div>
+  <p class="sub" id="rankMe"></p>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
 </div>
 <div class="screen menu" id="pick">
   <h1>Chọn <span>thú cưỡi</span></h1>

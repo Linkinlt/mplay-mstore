@@ -180,11 +180,34 @@
     return { rider: ok(PD.RIDERS, e.rider) || "boy", hat: ok(PD.GEAR, e.hat), shirt: ok(PD.GEAR, e.shirt), armor: ok(PD.GEAR, e.armor), acc: ok(PD.GEAR, e.acc), back: ok(PD.GEAR, e.back), pet: ok(PD.GEAR, e.pet) };
   }
   // Computer players dress up more the harder they are.
+  function playerId() {
+    var id = store.get("pm_pid", "");
+    if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store.set("pm_pid", id); }
+    return id;
+  }
+  // ---- top 20 by win rate (kept on the Mplay server)
+  function rankShow() {
+    $("rankList").innerHTML = '<div class="rk wait">Đang tải bảng xếp hạng…</div>';
+    $("rankMe").textContent = "";
+    MP.show("rank");
+    MP.net.connect(function () { MP.net.send({ op: "rank_top", id: playerId() }); });
+    setTimeout(function () { if ($("rankList").querySelector(".wait")) $("rankList").innerHTML = '<div class="rk wait">Chưa kết nối được máy chủ, thử lại sau nhé.</div>'; }, 6000);
+  }
+  function rankFill(d) {
+    var medal = ["🥇", "🥈", "🥉"], h = '<div class="rk head"><b>#</b><span>Người chơi</span><i>Trận</i><i>Thắng</i><i>Online</i><em>Tỷ lệ</em></div>';
+    (d.top || []).forEach(function (r, i) {
+      h += '<div class="rk' + (i < 3 ? " top" + (i + 1) : "") + '"><b>' + (medal[i] || (i + 1)) + "</b><span>" + MP.esc(r.n) + "</span><i>" + r.m + "</i><i>" + r.w + "</i><i>" + r.ow + "/" + r.om + "</i><em>" + r.rate + "%</em></div>";
+    });
+    if (!(d.top || []).length) h += '<div class="rk wait">Chưa ai đủ ' + (d.min || 10) + " trận. Đánh thêm để lên bảng nhé!</div>";
+    $("rankList").innerHTML = h;
+    var me = d.me;
+    $("rankMe").textContent = me ? (me.pos ? "Bạn đứng thứ " + me.pos + " · " : "Bạn chưa lên bảng (cần " + (d.min || 10) + " trận) · ") + "đã đánh " + me.m + " trận, thắng " + me.w + " (" + me.rate + "%)" : "Bạn chưa có trận nào được tính. Tính trận online và trận với máy từ mức Trung bình.";
+  }
   function botEq(lv) {
     var e = { rider: PD.RIDERS[Math.floor(Math.random() * PD.RIDERS.length)].id, hat: "", shirt: "", armor: "", acc: "", back: "", pet: "" };
     var n = [0, 1, 3, 5][lv];
     ["hat", "shirt", "armor", "acc", "back", "pet"].sort(function () { return Math.random() - 0.5; }).slice(0, n).forEach(function (slot) {
-      var opts = PD.GEAR.filter(function (g) { return g.slot === slot && g.price <= [0, 5000, 13000, 60000][lv]; });
+      var opts = PD.GEAR.filter(function (g) { return g.slot === slot && !g.lux && g.price <= [0, 5000, 13000, 60000][lv]; });
       if (opts.length) e[slot] = opts[Math.floor(Math.random() * opts.length)].id;
     });
     return e;
@@ -762,6 +785,8 @@
       if (iWon) { st.w[M.lv]++; MP.coins.add(MP.net.room && role !== "solo" && M.online ? 250 : PD.REWARD[M.lv], "Thắng trận"); }
       else st.l[M.lv]++;
       store.set("pm_stats", JSON.stringify(st));
+      // the shared leaderboard: online matches, and matches against Medium or harder computers
+      if (M.online || M.lv >= 1) { MP.net.connect(); MP.net.send({ op: "rank_add", id: playerId(), name: MP.name, win: !!iWon, online: !!M.online }); }
     }
     var names = function (t) { return M.units.filter(function (u) { return u.team === t; }).map(function (u) { return u.name; }).join(", "); };
     setTimeout(function () {
@@ -1723,11 +1748,11 @@
     });
     var grid = $("shopGrid"); grid.innerHTML = "";
     if (shopTab === "set") { shopSets(grid); $("shopCoins").textContent = "💰 " + MP.fmt(MP.coins.get()) + " xu"; if (MP.current !== "shop") MP.show("shop"); return; }
-    var list = shopTab === "rider" ? PD.RIDERS : PD.GEAR.filter(function (g) { return g.slot === shopTab; });
+    var list = shopTab === "rider" ? PD.RIDERS : PD.GEAR.filter(function (g) { return g.slot === shopTab && (!g.lux || PD.HAVE[g.id]); });
     list.forEach(function (it) {
       var el = document.createElement("div"), slot = shopTab;
       var on = worn(it, slot), have = owned(it.id) || it.price === 0;
-      el.className = "btn icard" + (on ? " worn" : "");
+      el.className = "btn icard" + (it.lux ? " lux" : "") + (on ? " worn" : "");
       el.setAttribute("data-act", "shopItem"); el.setAttribute("data-id", it.id);
       var e2 = myEq(); e2[slot] = it.id;
       var ipic = slot !== "rider" && PA.img(it.id);
@@ -1763,13 +1788,15 @@
   function setPrice(st) { return Math.round(PD.setPieces(st.id).reduce(function (a, g) { return a + (INV.own[g.id] ? 0 : g.price); }, 0) * 0.9 / 100) * 100; }
   function shopSets(grid) {
     PD.SETS.forEach(function (st) {
-      var el = document.createElement("div"), pieces = PD.setPieces(st.id), on = PD.setsOn(INV.eq).some(function (x) { return x.id === st.id; });
+      var pieces0 = PD.setPieces(st.id);
+      if (st.lux && !pieces0.every(function (g) { return PD.HAVE[g.id]; })) return; // VIP set waits for its pictures
+      var el = document.createElement("div"), pieces = pieces0, on = PD.setsOn(INV.eq).some(function (x) { return x.id === st.id; });
       var allOwned = pieces.every(function (g) { return INV.own[g.id]; });
-      el.className = "btn icard setcard" + (on ? " worn" : "");
+      el.className = "btn icard setcard" + (pieces.length > 3 ? " big" : "") + (st.lux ? " lux" : "") + (on ? " worn" : "");
       el.setAttribute("data-act", "shopSet"); el.setAttribute("data-id", st.id);
-      var hc = hiCanvas(170, 70), g = hc.g;
+      var hc = hiCanvas(10 + pieces.length * 55, 70), g = hc.g;
       pieces.forEach(function (p, i) {
-        var cx = 30 + i * 55, pic = PA.img(p.id);
+        var cx = 32 + i * 55, pic = PA.img(p.id);
         g.fillStyle = "rgba(255,255,255,.14)"; PA.rrect(g, cx - 24, 10, 48, 48, 10); g.fill();
         if (pic) { var w = 40, h = w * pic.height / pic.width; if (h > 40) { h = 40; w = h * pic.width / pic.height; } g.drawImage(pic, cx - w / 2, 34 - h / 2, w, h); }
         else { g.font = "30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(p.ic || "?", cx, 35); }
@@ -1891,6 +1918,7 @@
   }
   function setupNet() {
     var net = MP.net;
+    net.on("rank", rankFill);
     net.on("created", function (d) {
       if (net.quietCreate) { net.quietCreate = false; if (role === "solo") { MP.toast("🚪 Phòng " + d.room + " đang mở · bạn bè xin vào được", 3000); return; } }
       MP.closeDialog();
@@ -2049,6 +2077,7 @@
       shopItem: function (el) { shopItem(el.getAttribute("data-id")); },
       shopSet: function (el) { shopSet(el.getAttribute("data-id")); },
       create: function () { MP.net.send({ op: "create", name: MP.name }); },
+      rank: rankShow,
       lobMode: function () { L.mode = nextMode(L.mode); lobbySend(); lobbyShow(); },
       lobLv: function () { L.lv = (L.lv + 1) % 4; lobbySend(); lobbyShow(); },
       lobMap: function () { L.theme = L.theme + 1 >= THEMES.length ? -1 : L.theme + 1; lobbySend(); lobbyShow(); },

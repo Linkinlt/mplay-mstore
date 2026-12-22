@@ -1,0 +1,135 @@
+LỆNH TẠO HÌNH VÀ NHẠC CHO GAME "XE TĂNG" (dán vào Gemini)
+=========================================================
+
+PHẦN A. EM ĐỊNH NÂNG CẤP NHỮNG GÌ (để anh nắm, không cần dán vào Gemini)
+------------------------------------------------------------------------
+1. Đổi toàn bộ hình vẽ bằng code sang hình 3D bóng bẩy, hiện đại, nhìn từ trên xuống:
+   - 4 xe tăng người chơi: vàng, xanh lá, xanh dương, tím.
+   - 4 loại xe địch: Thường, Nhanh, Đạn mạnh, Bọc thép.
+   - Ô bản đồ: gạch, thép, nước, bụi cây, nền đất.
+   - Sở chỉ huy: ngôi sao vàng cần bảo vệ.
+   - 7 vật phẩm, đạn và các hiệu ứng nổ.
+2. Thêm 4 kiểu nền sân đấu theo màn: đồng cỏ, sa mạc, tuyết, thành phố đêm.
+3. Màn hình chính có ảnh lớn và banner mới.
+4. Nhạc thật: menu, đánh trận, trận trùm, thắng, thua.
+5. Cách chơi giữ nguyên: 100 màn, chơi online 4 người. Em chỉ làm cho đẹp và hiện đại hơn.
+
+
+PHẦN B. CÁCH LÀM VỚI GEMINI
+---------------------------
+1. Mở Gemini, gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Không cần đặt tên file. Làm xong nén hết vào 1 file zip gửi em, em tự nhận ra.
+3. Ảnh dạng bảng 3 cột x 2 hàng: mỗi món một ô riêng, không dính nhau, đúng thứ tự
+   (trái sang phải, hàng trên rồi hàng dưới). Sai thì bảo Gemini "xếp lại đúng thứ tự".
+4. QUAN TRỌNG: xe tăng phải nhìn THẲNG TỪ TRÊN XUỐNG (như nhìn từ máy bay), nòng súng chĩa LÊN TRÊN.
+   Gemini vẽ nghiêng thì bảo nó "top-down view, straight from above, barrel pointing up".
+5. Ô bản đồ (gạch, thép, nước...) phải là hình VUÔNG, ghép liền nhau không lộ đường nối.
+
+
+PHẦN C. LỆNH TẠO ẢNH
+-------------------
+
+ẢNH 1 - XE TĂNG NGƯỜI CHƠI
+A 3x2 grid sheet of six separate modern toy battle tanks for an arcade game, each alone and centered in its own cell, seen in a strict TOP-DOWN view straight from above, barrel pointing straight UP, full tank visible, all the same size and shape. Sleek futuristic compact tank design with rounded armor panels, glossy painted metal, glowing light strips, detailed tracks on both sides and a round turret in the middle. In order, left to right, top row then bottom row:
+1) the tank painted bright yellow-gold with black accents and amber glowing lights;
+2) the same tank painted emerald green with white accents and green glowing lights;
+3) the same tank painted sky blue with silver accents and cyan glowing lights;
+4) the same tank painted purple-magenta with gold accents and pink glowing lights;
+5) the yellow tank upgraded: a bigger double-barrel turret and extra armor plates, golden trim;
+6) the yellow tank at max level: heavy armor, a large glowing cannon and small side rockets, golden trim.
+Style: premium modern 3D game art, stylized and clean like a high-end mobile game, soft studio lighting, crisp edges, high quality render, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), no shadow on the floor, no text, no logo, no watermark.
+
+
+ẢNH 2 - XE TĂNG ĐỊCH
+A 3x2 grid sheet of six separate modern enemy battle tanks for an arcade game, each alone and centered in its own cell, seen in a strict TOP-DOWN view straight from above, barrel pointing straight UP, full tank visible. Dark menacing but stylized design, gunmetal grey armor with red glowing lights and red markings. In order, left to right, top row then bottom row:
+1) a basic light enemy tank, simple and small;
+2) a fast scout enemy tank, slim and pointed with speed fins and red speed stripes;
+3) a power enemy tank with a long heavy cannon and an orange glowing muzzle;
+4) a heavily armored enemy tank, wide and bulky with thick layered steel plates and rivets;
+5) the same armored enemy tank, damaged: cracked plates, sparks and smoke;
+6) a huge boss tank: twice as wide, two cannons, glowing red core, spikes and heavy black armor.
+Style: premium modern 3D game art, stylized and clean like a high-end mobile game, soft studio lighting, crisp edges, high quality render, original design not copied from any existing game. Plain flat solid light grey background (#d9d9d9), no shadow on the floor, no text, no logo, no watermark.
+
+
+ẢNH 3 - Ô BẢN ĐỒ (GẠCH, THÉP, NƯỚC, CÂY, NỀN)
+A 3x2 grid sheet of six separate SQUARE seamless top-down game map tiles, each tile filling its whole square cell exactly, seen straight from above, edges designed to repeat seamlessly when tiled side by side. In order, left to right, top row then bottom row:
+1) a red-brown brick wall block seen from above, neat modern bricks with light mortar lines;
+2) a reinforced steel armor block seen from above, brushed metal plate with rivets and a subtle hazard edge;
+3) clear blue water seen from above, gentle ripples and light reflections;
+4) a dense green bush canopy seen from above, leafy and lush, slightly fluffy;
+5) a plain ground tile of light dry dirt with small pebbles, very subtle;
+6) a plain ground tile of short green grass, very subtle.
+Style: premium modern stylized game tiles, clean and bright, high quality render. No text, no logo, no watermark, no borders around the tiles.
+
+
+ẢNH 4 - SỞ CHỈ HUY, ĐẠN, HIỆU ỨNG NHỎ
+A 3x2 grid sheet of six separate game objects, each alone and centered in its own cell, seen from straight above (top-down). In order, left to right, top row then bottom row:
+1) a square command headquarters base seen from above: a sturdy small bunker with a big glowing golden star emblem on the roof;
+2) the same headquarters destroyed: broken, smoking, the star cracked and dark;
+3) a single glowing tank shell projectile pointing UP, bright orange-yellow with a short light trail;
+4) a single special rocket shell pointing UP, white and red with a blue flame trail;
+5) a round glowing blue energy shield bubble, see-through with hexagon patterns;
+6) a sparkling white and cyan spawn portal ring on the ground, where a tank appears.
+Style: premium modern 3D game art, stylized and clean, soft studio lighting, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no text, no logo, no watermark.
+
+
+ẢNH 5 - VẬT PHẨM (7 món: bảng 3x3, ô cuối để trống)
+A 3x3 grid sheet of separate glossy power-up icons for a modern arcade tank game, each alone and centered in its own cell, front view, shiny 3D badge style with a soft glow. In order, left to right, row by row:
+1) a golden star (upgrade);
+2) a blue knight shield (protection);
+3) an icy blue alarm clock with frost (freeze enemies);
+4) a steel brick wall with a small trowel (steel fortress);
+5) a round black bomb with a lit fuse (destroy all enemies);
+6) a red glossy heart with a small plus sign (extra life);
+7) a red and white rocket (special shells);
+8) and 9) leave these two cells completely empty.
+Style: premium modern 3D game icon art, bright and clean, high quality render. Plain flat solid light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark.
+
+
+ẢNH 6 - HIỆU ỨNG (NỀN ĐEN)
+A 3x2 grid sheet of six separate game visual effects seen from above, each alone and centered in its own cell, on a plain pure black background. In order, left to right, top row then bottom row:
+1) a small explosion when a shell hits a wall: orange sparks and brick dust;
+2) a big tank explosion: fireball, smoke ring and flying metal pieces;
+3) a huge bomb blast shockwave ring with fire, wide and round;
+4) a frost blast of ice crystals, icy blue and white;
+5) a bright muzzle flash pointing UP;
+6) a burst of golden sparkles and stars for picking up a power-up.
+Style: high quality modern game effect art, vivid glow, crisp. Pure black background (#000000), no text, no logo, no watermark.
+
+
+ẢNH 7 - NỀN SÂN ĐẤU (4 ảnh vuông, làm riêng từng ảnh)
+Làm 4 lần, mỗi lần đổi phần trong ngoặc vuông:
+A square seamless top-down ground texture for a modern tank battle arena, seen straight from above, very subtle so game objects stay easy to see, soft lighting, high quality, no objects, no text: [lush green grass field with faint tire tracks].
+Lần 2 thay bằng: [warm desert sand with faint dunes and tire tracks]
+Lần 3 thay bằng: [snowy ground with light ice patches and tire tracks]
+Lần 4 thay bằng: [dark city asphalt at night with faint painted road lines and soft neon reflections]
+
+
+ẢNH 8 - ẢNH MÀN HÌNH CHÍNH (16:9, để làm menu và banner)
+A wide 16:9 cinematic key art WITHOUT any text for a modern arcade tank battle game: four sleek glossy futuristic toy tanks (yellow, green, blue, purple) charging forward side by side across a battlefield, cannons firing, enemy dark tanks with red lights in the distance, explosions, sparks and dust, dramatic sunset sky with light rays, dynamic low camera angle, exciting and heroic but family friendly. Leave clear empty space in the upper middle for a title. Premium modern 3D game art, high quality render, original designs. No text, no letters, no logo, no watermark.
+
+
+PHẦN D. LỆNH TẠO NHẠC (Gemini, công cụ tạo nhạc, chọn KHÔNG LỜI - instrumental)
+-------------------------------------------------------------------------------
+NHẠC 1 - menu
+Instrumental only, no vocals. A modern heroic game menu theme for an arcade tank game, tempo around 100 BPM, punchy electronic drums, warm synth pads, a confident brass-like synth melody, cool and stylish, loops smoothly.
+
+NHẠC 2 - đánh trận
+Instrumental only, no vocals. An energetic modern arcade battle theme, tempo around 140 BPM, driving electronic drums, gritty synth bass, catchy chiptune-inspired lead melody mixed with orchestral hits, exciting and fun, loops smoothly.
+
+NHẠC 3 - trận trùm
+Instrumental only, no vocals. An intense epic boss battle theme for a tank game, tempo around 155 BPM, heavy drums, distorted synth bass, dramatic orchestral strings and brass, tense and powerful, loops smoothly.
+
+NHẠC 4 - thắng
+Instrumental only, no vocals. A short triumphant victory fanfare with bright brass and electronic drums, heroic and happy, as short as possible.
+
+NHẠC 5 - thua
+Instrumental only, no vocals. A short "game over" jingle, descending synth notes with a soft drum hit, a little sad but playful, as short as possible.
+
+
+PHẦN E. GỬI EM
+--------------
+- Gom tất cả ảnh và nhạc vào 1 file zip gửi thẳng trong chat, hoặc chép vào:
+  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-xetang
+  rồi bật máy báo em.
+- Nên làm ẢNH 1 đến ẢNH 4 trước (xe tăng, ô bản đồ, sở chỉ huy) để em ghép thử, ưng rồi làm tiếp.

@@ -109,7 +109,7 @@ class MiniGameActivity : Activity() {
         val WEB_GAMES =
             listOf(
                 WebGame("Biệt Đội Bùm", "/games/phaothu/", mplay.mstore.R.drawable.game_phaothu),
-                WebGame("Zome Cute", "/games/vuon/", mplay.mstore.R.drawable.game_vuon),
+                WebGame("Cây và Ma", "/games/vuon/", mplay.mstore.R.drawable.game_vuon),
                 WebGame("Cờ tướng", CO_TUONG_PATH, mplay.mstore.R.drawable.game_cotuong),
                 WebGame("Cờ vua", "/games/covua/", mplay.mstore.R.drawable.game_covua),
                 WebGame("Cờ caro", "/games/caro/", mplay.mstore.R.drawable.game_caro),

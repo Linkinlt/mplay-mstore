@@ -1,9 +1,9 @@
-LỆNH TẠO HÌNH, NHẠC, HIỆU ỨNG CHO GAME "ZOME CUTE" (dán vào Gemini)
+LỆNH TẠO HÌNH, NHẠC, HIỆU ỨNG CHO GAME "CÂY VÀ MA" (dán vào Gemini)
 =====================================================================
 
 PHẦN A. EM ĐỊNH NÂNG CẤP NHỮNG GÌ (để anh nắm, không cần dán vào Gemini)
 ------------------------------------------------------------------------
-1. Tên mới "Zome Cute", đứng thứ 2 ở hàng game (đã làm xong).
+1. Tên mới "Cây và Ma", đứng thứ 2 ở hàng game (đã làm xong).
 2. Làm lại toàn bộ hình theo kiểu 3D bông mềm, đáng yêu giống Biệt Đội Bùm.
    Thiết kế RIÊNG của mình, mang chất Việt Nam (sen, bắp, bí, dừa, thanh long, nón lá,
    mũ bảo hiểm, nhà ngói...), không giống game nào khác.
@@ -11,30 +11,30 @@ PHẦN A. EM ĐỊNH NÂNG CẤP NHỮNG GÌ (để anh nắm, không cần dán
    - Hoa Sen Nắng: làm ra Nắng để mua cây.
    - Bé Bắp: bắn hạt bắp.
    - Bắp Đôi: bắn 2 hạt.
-   - Bạc Hà Băng: bắn hạt băng làm Zome đi chậm.
+   - Bạc Hà Băng: bắn hạt băng làm Ma đi chậm.
    - Bí Đỏ Chắn: tường trâu, nứt dần khi bị cắn.
-   - Lạc Nổ: chôn dưới đất, Zome chạm vào là nổ.
+   - Lạc Nổ: chôn dưới đất, Ma chạm vào là nổ.
    - Dừa Bom: nổ ngay cả vùng 3x3.
    - Ớt Hiểm Lửa: đốt cháy cả hàng.
-   - Thanh Long Há Miệng: nuốt chửng 1 Zome rồi nhai.
-   - Chông Tre (MỚI): nằm dưới đất, Zome đi qua bị đâm.
-   - Bưởi Ném (MỚI): ném quả bưởi vồng qua đầu, trúng được cả Zome có khiên.
-   - Sầu Riêng Gai (MỚI): tường có gai, Zome cắn vào bị đau.
-   - Hoa Súng Gió (MỚI): thổi bay cả hàng Zome lùi về sau.
-4. Zome (Zome là xác sống bé xíu, đáng yêu, tinh nghịch, không đáng sợ):
-   - Zome thường.
-   - Zome nón lá (thay cho nón).
-   - Zome mũ bảo hiểm (trâu hơn).
-   - Zome đội nồi (trâu nhất).
-   - Zome trượt patin (chạy nhanh).
-   - Zome lò xo (nhảy qua cây đầu tiên).
-   - Zome cầm vung nồi làm khiên (chặn đạn thẳng).
-   - Zome gánh thúng (chết thì thả ra 3 Zome con).
-   - Zome Khổng Lồ (vác cối đá).
-   - Vua Zome: trùm cuối, cứ 10 màn gặp 1 lần.
+   - Thanh Long Há Miệng: nuốt chửng 1 Ma rồi nhai.
+   - Chông Tre (MỚI): nằm dưới đất, Ma đi qua bị đâm.
+   - Bưởi Ném (MỚI): ném quả bưởi vồng qua đầu, trúng được cả Ma có khiên.
+   - Sầu Riêng Gai (MỚI): tường có gai, Ma lại gần bị đau.
+   - Hoa Súng Gió (MỚI): thổi bay cả hàng Ma lùi về sau.
+4. Ma (Ma là những con ma nhí tròn trịa, đáng yêu, tinh nghịch, không đáng sợ):
+   - Ma thường.
+   - Ma đội nón lá.
+   - Ma đội mũ bảo hiểm (trâu hơn).
+   - Ma đội nồi (trâu nhất).
+   - Ma cưỡi lá chuối bay nhanh.
+   - Ma bóng nảy (nhảy qua cây đầu tiên).
+   - Ma cầm vung nồi làm khiên (chặn đạn thẳng).
+   - Ma gánh thúng (bị hạ thì thả ra 3 Ma con).
+   - Ma Khổng Lồ (vác cối đá).
+   - Vua Ma: trùm cuối, cứ 10 màn gặp 1 lần.
    - Mũ và khiên là hình rời, khi bị bắn vỡ sẽ bay ra khỏi đầu.
-   - Zome bị hạ sẽ "bụp" thành mây và bướm bay lên, không có máu me.
-5. Vịt Con Bảo Vệ thay máy cắt cỏ: mỗi hàng có 1 chú vịt, Zome tới sát nhà thì vịt lao ra quét cả hàng.
+   - Ma bị hạ sẽ "bụp" thành mây và bướm bay lên, không có gì đáng sợ.
+5. Vịt Con Bảo Vệ thay máy cắt cỏ: mỗi hàng có 1 chú vịt, Ma tới sát nhà thì vịt lao ra quét cả hàng.
 6. 4 sân chơi:
    - Vườn nhà ban ngày.
    - Vườn lúc hoàng hôn.
@@ -100,26 +100,26 @@ A 3x2 grid sheet of six separate items for a garden defense game, each alone and
 Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
 
 
-ẢNH 4 - ZOME (bảng 1)
-A 3x2 grid sheet of six separate cute little zombie characters called "Zome" for a family-friendly game, each alone and centered in its own cell, all walking toward the LEFT, full body visible. Zomes are tiny, chubby and mischievous, NOT scary: soft pastel mint-green skin, big round sleepy-silly eyes, a tiny stitched patch on the cheek, messy little hair tuft, small tattered but colorful clothes, no blood, no gore. They wear NO hats. In order, left to right, top row then bottom row:
-1) a basic Zome in a faded blue t-shirt with arms stretched forward, walking slowly and goofily;
-2) a Zome on bright roller skates leaning forward, going fast, scarf flying behind;
-3) a Zome bouncing on a pogo spring stick, mid-jump, very happy;
-4) a Zome holding a big round aluminum pot lid in front of him like a shield, peeking over it;
-5) a Zome carrying a bamboo shoulder pole with two woven baskets, each basket with tiny baby Zomes peeking out;
-6) a big chubby giant Zome, much taller and wider, carrying a heavy stone mortar on his shoulder, friendly-dumb face.
-Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+ẢNH 4 - MA (bảng 1)
+A 3x2 grid sheet of six separate cute little ghost characters called "Ma" for a family-friendly garden game, each alone and centered in its own cell, all moving toward the LEFT, full body visible. The Ma are tiny, chubby and mischievous, NOT scary: a soft rounded body made of glowing pastel lavender-white mist with a little curly wavy tail instead of legs, two tiny stubby arms, big round shiny eyes, rosy cheeks, a small cheeky grin, floating just above the ground with a soft glow underneath. They wear NO hats. In order, left to right, top row then bottom row:
+1) a basic Ma floating slowly with both little arms stretched forward, sleepy-silly face;
+2) a Ma riding a big green banana leaf like a flying surfboard, going fast, wind lines behind;
+3) a round bouncy Ma squished like a rubber ball in mid-bounce, very happy;
+4) a Ma holding a big round aluminum pot lid in front of him like a shield, peeking over it;
+5) a Ma carrying a bamboo shoulder pole with two woven baskets, each basket with tiny baby Ma peeking out;
+6) a big chubby giant Ma, much taller and wider, carrying a heavy stone mortar on his shoulder, friendly-dumb face.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
 
 
-ẢNH 5 - MŨ, KHIÊN, TRÙM (bảng 2 của Zome)
+ẢNH 5 - MŨ, KHIÊN, TRÙM (bảng 2 của Ma)
 A 3x2 grid sheet of six separate items, each alone and centered in its own cell, objects shown from the side facing LEFT. In order, left to right, top row then bottom row:
 1) a Vietnamese conical palm-leaf hat (non la), slightly worn, with a little ribbon strap, on its own with no head;
 2) a small shiny red motorbike helmet with a sticker of a star, on its own with no head;
 3) a dented aluminum cooking pot worn upside down like a helmet, with two little handles, on its own with no head;
 4) a round aluminum pot lid with a knob, slightly dented, on its own;
-5) the Zome King boss: an extra chubby pastel mint-green Zome wearing a golden crown made of a cooking pot, a red royal cape and riding a small wooden ox cart, mischievous grin, walking toward the LEFT, full body;
-6) a tiny baby Zome, very small and round, pastel mint-green, wearing a diaper-like cloth, waddling toward the LEFT.
-Style: adorable 3D animated movie style, soft plush toy look with fine felt and fur texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
+5) the Ghost King boss: an extra big chubby glowing lavender ghost with a curly tail, wearing a golden crown made of a cooking pot and a red royal cape, riding a small wooden ox cart, mischievous grin, moving toward the LEFT, full body;
+6) a tiny baby ghost, very small and round, glowing pastel lavender-white with a tiny curly tail and a little pacifier, floating toward the LEFT.
+Style: adorable 3D animated movie style, soft plush toy look with fine felt texture, big glossy expressive eyes with sparkle highlights, rosy cheeks, chibi proportions, soft warm cinematic lighting with gentle rim light, high quality render, original character design that does not resemble any existing video game. Plain flat solid light grey background (#d9d9d9), no scenery, no floor shadow, no text, no logo, no watermark.
 
 
 ẢNH 6 - ĐẠN, NẮNG, XU, VỊT BẢO VỆ
@@ -172,7 +172,7 @@ Same layout and camera angle as a cute garden defense game background: on the fa
 
 
 ẢNH 13 - ẢNH MÀN HÌNH CHÍNH (16:9, để làm menu và banner)
-A wide 16:9 cute game title illustration WITHOUT any text: on the left, a team of cute plush plant characters (a pink lotus with a sunny face, a corn cob, a chubby orange pumpkin, a green coconut with a fuse) standing proudly in a sunny Vietnamese countryside garden in front of a house with a red tiled roof; on the right, a funny crowd of tiny pastel mint-green mischievous zombies called Zomes (one in a conical hat, one in a red motorbike helmet, one with a pot on his head) tiptoeing in, comedic not scary. Leave clear empty sky space in the upper middle for a title. Adorable 3D animated movie style, soft warm lighting, high quality render, original designs. No text, no letters, no logo, no watermark.
+A wide 16:9 cute game title illustration WITHOUT any text: on the left, a team of cute plush plant characters (a pink lotus with a sunny face, a corn cob, a chubby orange pumpkin, a green coconut with a fuse) standing proudly in a sunny Vietnamese countryside garden in front of a house with a red tiled roof; on the right, a funny crowd of tiny chubby glowing lavender-white cute ghosts with curly tails (one in a conical hat, one in a red motorbike helmet, one with a pot on his head) floating in, comedic not scary. Leave clear empty sky space in the upper middle for a title. Adorable 3D animated movie style, soft warm lighting, high quality render, original designs. No text, no letters, no logo, no watermark.
 
 
 PHẦN D. LỆNH TẠO NHẠC (Gemini, công cụ "Nhạc" / Create music, chọn KHÔNG LỜI - instrumental)
@@ -184,9 +184,9 @@ NHẠC 2 - đánh ban ngày
 Instrumental only, no vocals. A bouncy, playful and slightly mischievous garden battle theme, tempo around 120 BPM, pizzicato strings, bamboo flute, marimba and a light funky bass, a catchy Vietnamese pentatonic melody, fun and lively, loops smoothly.
 
 NHẠC 3 - đánh ban đêm
-Instrumental only, no vocals. A cute spooky-but-funny night garden theme, tempo around 105 BPM, tiptoeing pizzicato, celesta, soft bamboo flute and a little bass clarinet, gentle mysterious mood with fireflies, never scary, loops smoothly.
+Instrumental only, no vocals. A cute spooky-but-funny night garden theme with playful little ghosts, tempo around 105 BPM, tiptoeing pizzicato, celesta, soft bamboo flute and a little bass clarinet, gentle mysterious mood with fireflies, never scary, loops smoothly.
 
-NHẠC 4 - đợt cuối (Zome kéo tới đông)
+NHẠC 4 - đợt cuối (Ma kéo tới đông)
 Instrumental only, no vocals. An exciting and urgent cartoon battle theme for the final wave, tempo around 145 BPM, driving drums, brass stabs, fast strings and a heroic Vietnamese pentatonic hook on bamboo flute, tense but still fun and cute, loops smoothly.
 
 NHẠC 5 - thắng
@@ -204,15 +204,15 @@ em vẫn dùng tiếng do code tạo ra. Nếu anh muốn thử, dán từng câ
 - A short cheerful "pew" sound of a small corn kernel being shot, under one second.
 - A short sparkly chime when collecting a sunshine coin, under one second.
 - A short cartoon explosion "boom" with a soft comedic ending, about one second.
-- A short goofy cute zombie groan "uuuh", funny not scary, about one second.
+- A short goofy cute ghost "booo" giggle, funny not scary, about one second.
 - A short cartoon chomping and munching sound, about one second.
 
 
 PHẦN F. GỬI EM
 --------------
 - Làm xong gom tất cả ảnh và nhạc vào 1 file zip rồi gửi thẳng trong chat. Hoặc chép vào:
-  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-zome
+  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-cayvama
   rồi bật máy báo em.
-- Không cần làm hết một lúc: làm ẢNH 1 đến ẢNH 6 trước (cây, Zome, đạn) gửi em ghép thử,
+- Không cần làm hết một lúc: làm ẢNH 1 đến ẢNH 6 trước (cây, Ma, đạn) gửi em ghép thử,
   ưng rồi làm tiếp sân vườn, hiệu ứng và nhạc.
 - Ảnh nào bị dính chữ, logo, hoặc các món dính vào nhau thì bảo Gemini làm lại.

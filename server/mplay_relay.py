@@ -423,7 +423,7 @@ WS_MAX = 64 * 1024
 xq_rooms = {}  # code -> {"game", "max", "players": {slot: writer}, "names": {slot: str}, "conns": {slot: conn}}
 # Players per room for each web game (card games seat 4; the host's device plays the empty seats).
 ROOM_SIZE = {"tienlen": 4, "tala": 4, "sam": 4, "chan": 4, "tank": 4, "phaothu": 8}
-WEB_GAME_NAMES = {"cotuong": "Cờ tướng", "covua": "Cờ vua", "caro": "Cờ caro", "tienlen": "Tiến lên", "tala": "Tá lả", "sam": "Sâm lốc", "chan": "Chắn", "tank": "Xe tăng", "rubik": "Rubik", "vuon": "Zome Cute", "thuvuong": "Thú Vương Ký", "phaothu": "Biệt Đội Bùm"}
+WEB_GAME_NAMES = {"cotuong": "Cờ tướng", "covua": "Cờ vua", "caro": "Cờ caro", "tienlen": "Tiến lên", "tala": "Tá lả", "sam": "Sâm lốc", "chan": "Chắn", "tank": "Xe tăng", "rubik": "Rubik", "vuon": "Cây và Ma", "thuvuong": "Thú Vương Ký", "phaothu": "Biệt Đội Bùm"}
 # Messages the server handles itself; every other message is passed on between the players.
 SERVER_OPS = {"list", "create", "join", "knock_reply", "leave", "kick"}
 
@@ -574,6 +574,15 @@ async def ws_handle(reader, writer):
             if not isinstance(msg, dict):
                 continue
             op = msg.get("op")
+            if op == "rank_add":
+                now = time.time()
+                if now - conn.get("rank_t", 0) >= 10:  # one result per 10 s per connection
+                    conn["rank_t"] = now
+                    rank_add(game, msg)
+                continue
+            if op == "rank_top":
+                ws_send(writer, rank_top(game, str(msg.get("id") or "")[:40]))
+                continue
             if op == "list":
                 rooms = [
                     {"room": c, "host": r["names"][1], "count": len(r["players"]), "max": r["max"]}
@@ -647,6 +656,71 @@ async def ws_handle(reader, writer):
 
 WEB_ROOT = os.environ.get("MPLAY_LIVE_DIR", "/var/www/mplay/live")
 
+# ---- win-rate leaderboard for the web games (players report their own results after each match)
+RANK_DIR = os.environ.get("MPLAY_DATA_DIR", os.path.dirname(os.path.abspath(__file__)))
+RANK_MIN = 10  # matches needed before a player shows in the top list
+ranks = {}  # game -> {player id: {"n": name, "w": wins, "l": losses, "ow": online wins, "ol": online losses, "t": last time}}
+ranks_dirty = set()
+
+
+def rank_table(game):
+    if game not in ranks:
+        try:
+            with open(os.path.join(RANK_DIR, f"rank_{game}.json"), encoding="utf-8") as f:
+                ranks[game] = json.load(f)
+        except Exception:
+            ranks[game] = {}
+    return ranks[game]
+
+
+def rank_add(game, msg):
+    pid = str(msg.get("id") or "")[:40]
+    if not pid:
+        return
+    t = rank_table(game)
+    r = t.setdefault(pid, {"n": "", "w": 0, "l": 0, "ow": 0, "ol": 0, "t": 0})
+    r["n"] = str(msg.get("name") or "Người chơi")[:20]
+    win, online = bool(msg.get("win")), bool(msg.get("online"))
+    r["w" if win else "l"] += 1
+    if online:
+        r["ow" if win else "ol"] += 1
+    r["t"] = int(time.time())
+    ranks_dirty.add(game)
+
+
+def rank_top(game, pid=None, n=20):
+    t = rank_table(game)
+    rows = []
+    for k, r in t.items():
+        m = r["w"] + r["l"]
+        rows.append({"id": k, "n": r["n"], "w": r["w"], "m": m, "ow": r["ow"], "om": r["ow"] + r["ol"], "rate": round(100.0 * r["w"] / m, 1) if m else 0})
+    ok = sorted([x for x in rows if x["m"] >= RANK_MIN], key=lambda x: (-x["rate"], -x["w"], x["n"]))
+    me = None
+    for i, x in enumerate(ok):
+        if x["id"] == pid:
+            me = dict(x, pos=i + 1)
+    if me is None and pid:
+        me = next((x for x in rows if x["id"] == pid), None)
+    for x in ok[:n]:
+        x.pop("id", None)
+    if me:
+        me = {k: v for k, v in me.items() if k != "id"}
+    return {"op": "rank", "top": ok[:n], "me": me, "min": RANK_MIN, "players": len(rows)}
+
+
+async def save_ranks():
+    while True:
+        await asyncio.sleep(20)
+        for game in list(ranks_dirty):
+            ranks_dirty.discard(game)
+            try:
+                tmp = os.path.join(RANK_DIR, f"rank_{game}.json.tmp")
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(ranks[game], f, ensure_ascii=False)
+                os.replace(tmp, os.path.join(RANK_DIR, f"rank_{game}.json"))
+            except Exception:
+                log.exception("rank save")
+
 
 async def publish_rooms():
     """Every few seconds write live/rooms.json (open rooms of the web games) for apps such as
@@ -695,6 +769,7 @@ async def main():
     log.info("Mini-game WebSocket on 127.0.0.1:%d", args.port + 1)
     asyncio.create_task(ws_server.serve_forever())
     asyncio.create_task(publish_rooms())
+    asyncio.create_task(save_ranks())
     async with server:
         await server.serve_forever()
 
