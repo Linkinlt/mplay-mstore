@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="../common/mplay.css">
 <style>
   #boardWrap { background: #0b0b12; }
+  #home.screen.menu, #levels.screen.menu, #online.screen.menu { background: #10131f url(img/menu_bg.webp) center / cover no-repeat; }
+  #home.screen.menu:before, #levels.screen.menu:before, #online.screen.menu:before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,10,25,.35), rgba(8,10,25,.72)); }
+  .screen.menu > * { position: relative; }
+  .menu h1 { text-shadow: 0 3px 0 #000, 0 0 18px rgba(255,170,40,.6); }
   #panel { font-size: 15px; }
   #panel .lv { font-size: 22px; font-weight: 800; color: #ffd54a; }
   #panel .pl { line-height: 1.4; padding: 4px 8px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: 14px; }

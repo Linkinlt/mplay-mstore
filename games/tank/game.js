@@ -700,6 +700,52 @@
     e: [["#c9c9d1", "#77778a"], ["#9fd3ff", "#4c7aa3"], ["#ffb0c8", "#a5566e"], ["#d8d8d8", "#6b6b6b"]],
     armor: ["#ffffff", "#e6c35c", "#7fd38b", "#b8b8c8"],
   };
+  // ---- pictures (Gemini art). Every draw falls back to the old shapes until its picture is loaded.
+  var IMG = {}, PICS = ["p1", "p2", "p3", "p4", "p1b", "p1c", "e0", "e1", "e2", "e3", "e3d", "base", "base_x", "shell", "rocket", "shield", "portal",
+    "i0", "i1", "i2", "i3", "i4", "i5", "i6", "t_brick", "t_steel", "t_water", "t_bush", "g_grass", "g_sand", "g_snow", "g_night",
+    "fx_hit", "fx_boom", "fx_blast", "fx_frost", "fx_flash", "fx_spark"];
+  PICS.forEach(function (n) { var im = new Image(); im.onload = function () { mapKey = ""; }; im.src = "img/" + n + ".webp"; IMG[n] = im; });
+  function pic(n) { var im = IMG[n]; return im && im.complete && im.naturalWidth ? im : null; }
+  var GROUNDS = ["g_grass", "g_sand", "g_snow", "g_night"];
+  // The still part of the field (ground, bricks, steel, water) is drawn once into its own canvas and redrawn only when it changes.
+  var mapCv = document.createElement("canvas"), treeCv = document.createElement("canvas"), mapKey = "";
+  function tileQuarter(c, im, cx, cy, x, y) {
+    var hw = im.width / 2, hh = im.height / 2;
+    c.drawImage(im, (cx & 1) * hw, (cy & 1) * hh, hw, hh, x, y, U, U);
+  }
+  function buildMap(v) {
+    var key = U + "|" + dpr + "|" + v.lv + "|" + v.map.join("");
+    if (key === mapKey) return;
+    mapKey = key;
+    var S2 = Math.round(U * W * dpr);
+    [mapCv, treeCv].forEach(function (cv2) { cv2.width = S2; cv2.height = S2; });
+    var c = mapCv.getContext("2d"), tc = treeCv.getContext("2d"), x, y, k, g = pic(GROUNDS[(v.lv - 1) % 4]);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var ox = OX, oy = OY; OX = 0; OY = 0; // the shape helpers draw at OX/OY offsets
+    var ctxSave = ctx; ctx = c;
+    if (g) {
+      var gs = U * 13;
+      for (y = 0; y < 2; y++) for (x = 0; x < 2; x++) c.drawImage(g, x * gs, y * gs, gs, gs);
+      c.fillStyle = GROUNDS[(v.lv - 1) % 4] === "g_night" ? "rgba(90,110,160,.12)" : "rgba(10,10,30,.22)"; c.fillRect(0, 0, U * W, U * W);
+    } else { c.fillStyle = "#151520"; c.fillRect(0, 0, U * W, U * W); }
+    var pb = pic("t_brick"), ps = pic("t_steel"), pw = pic("t_water"), pt = pic("t_bush");
+    c.fillStyle = "rgba(0,0,0,.32)"; // drop shadows so the walls stand up from the ground
+    for (y = 0; y < W; y++) for (x = 0; x < W; x++) { k = v.map[y * W + x]; if (k === BRICK || k === STEEL) c.fillRect(x * U + U * 0.18, y * U + U * 0.22, U, U); }
+    for (y = 0; y < W; y++) for (x = 0; x < W; x++) {
+      k = v.map[y * W + x];
+      if (k === BRICK) { if (pb) tileQuarter(c, pb, x, y, x * U, y * U); else drawBrick(x * U, y * U); }
+      else if (k === STEEL) { if (ps) tileQuarter(c, ps, x, y, x * U, y * U); else drawSteel(x * U, y * U); }
+      else if (k === WATER) { if (pw) tileQuarter(c, pw, x, y, x * U, y * U); else drawWater(x * U, y * U, 0); }
+      else if (k === TREE) { if (pt) { ctx = tc; tc.drawImage(pt, x * U - U * 0.12, y * U - U * 0.12, U * 1.24, U * 1.24); ctx = c; } else { ctx = tc; drawTree(x * U, y * U); ctx = c; } }
+    }
+    // a soft shadow under bricks and steel so the walls look raised
+    ctx = ctxSave; OX = ox; OY = oy;
+  }
+  function spr(im, cx, cy, size, rot, alpha) {
+    var r = Math.min(size / im.width, size / im.height), w = im.width * r, h = im.height * r;
+    ctx.save(); if (alpha != null) ctx.globalAlpha = alpha; ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+    ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  }
   function drawBrick(x, y) {
     ctx.fillStyle = "#a4461f";
     ctx.fillRect(x, y, U, U);
@@ -728,7 +774,8 @@
     ctx.beginPath(); ctx.arc(x + U * 0.38, y + U * 0.4, U * 0.28, 0, 6.3); ctx.fill();
   }
   function drawBase(alive) {
-    var x = OX + BASE_X * U, y = OY + BASE_Y * U, s = U * 2;
+    var x = OX + BASE_X * U, y = OY + BASE_Y * U, s = U * 2, bp = pic(alive ? "base" : "base_x");
+    if (bp) { spr(bp, x + U, y + U, s * 1.04); return; }
     ctx.fillStyle = alive ? "#2a2238" : "#333";
     ctx.fillRect(x, y, s, s);
     var cx = x + s / 2, cy = y + s / 2 + U * 0.05, R = s * 0.44, r = R * 0.42;
@@ -744,8 +791,31 @@
     ctx.strokeStyle = alive ? "#b8860b" : "#444"; ctx.lineWidth = Math.max(1, U * 0.12); ctx.stroke();
     if (!alive) { ctx.strokeStyle = "#e33"; ctx.lineWidth = U * 0.25; ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + s - 4, y + s - 4); ctx.moveTo(x + s - 4, y + 4); ctx.lineTo(x + 4, y + s - 4); ctx.stroke(); }
   }
-  function drawTank(t, now) {
+  function drawTank(t, now, v) {
     var x = OX + t.x * U, y = OY + t.y * U, s = 2 * U;
+    if (t.spawn && pic("portal")) { spr(pic("portal"), x + U, y + U, s * (0.8 + 0.25 * Math.sin(now / 120)), now / 300, 0.95); return; }
+    var tp = null;
+    if (t.pl) {
+      var st = v && v.players && v.players[t.pl - 1] ? v.players[t.pl - 1].star : 0;
+      tp = pic(t.pl === 1 && st >= 3 ? "p1c" : t.pl === 1 && st >= 2 ? "p1b" : "p" + t.pl) || pic("p" + t.pl);
+    } else tp = pic(t.kind === 3 && t.hp <= 2 ? "e3d" : "e" + t.kind);
+    if (tp && !t.spawn) {
+      if (t.bonus) { // bonus tank: pulsing red glow
+        var gl = ctx.createRadialGradient(x + U, y + U, U * 0.3, x + U, y + U, U * 1.4), a = (now / 160 | 0) % 2 ? 0.75 : 0.35;
+        gl.addColorStop(0, "rgba(255,60,60," + a + ")"); gl.addColorStop(1, "rgba(255,60,60,0)"); ctx.fillStyle = gl; ctx.fillRect(x - U * 0.4, y - U * 0.4, U * 2.8, U * 2.8);
+      }
+      if (t.pl && st > 0 && t.pl !== 1) { ctx.fillStyle = "rgba(255,215,64,.35)"; ctx.beginPath(); ctx.arc(x + U, y + U, U * 1.1, 0, 6.3); ctx.fill(); }
+      var bob = t.mov ? Math.sin(t.mov * 18) * U * 0.03 : 0;
+      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.arc(x + U + U * 0.12, y + U + U * 0.16, U * 0.95, 0, 6.3); ctx.fill();
+      spr(tp, x + U, y + U + bob, s * 1.08, t.dir * Math.PI / 2);
+      if (t.pl) {
+        ctx.fillStyle = COL["p" + t.pl][0]; ctx.strokeStyle = "#1b1433"; ctx.lineWidth = Math.max(1, U * 0.08);
+        ctx.font = "900 " + Math.round(U * 0.62) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeText("P" + t.pl, x + U, y - U * 0.25); ctx.fillText("P" + t.pl, x + U, y - U * 0.25);
+      }
+      if (t.shield) spr(pic("shield") || tp, x + U, y + U, s * 1.35, now / 900, 0.6 + 0.3 * Math.sin(now / 90));
+      return;
+    }
     if (t.spawn) {
       // Sparkle while appearing.
       var k = (now / 80) % 4 | 0, rr = U * (0.4 + 0.2 * k);
@@ -797,7 +867,8 @@
     }
   }
   function drawBullet(b) {
-    var x = OX + b.x * U, y = OY + b.y * U;
+    var x = OX + b.x * U, y = OY + b.y * U, bi = pic(b.sp ? "rocket" : "shell");
+    if (bi) { spr(bi, x, y, U * (b.sp ? 1.5 : 1.05), b.dir * Math.PI / 2); return; }
     if (b.sp) {
       ctx.fillStyle = "#ff7a00"; ctx.beginPath(); ctx.arc(x, y, U * 0.42, 0, 6.3); ctx.fill();
       ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(x, y, U * 0.2, 0, 6.3); ctx.fill();
@@ -816,6 +887,13 @@
       return;
     }
     if (f.k === "spawn") return;
+    var fp = pic(f.k === "big" ? (f.r && f.r > 2 ? "fx_blast" : "fx_boom") : "fx_hit");
+    if (fp) {
+      var lf = f.k === "big" ? 0.7 : f.k === "spark" ? 0.2 : 0.35, kk = Math.min(1, f.t / lf);
+      var sz = (f.k === "big" ? (f.r ? f.r * 2.2 : 4) : f.k === "spark" ? 1.2 : 2.4) * U * (0.55 + kk * 0.6);
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; spr(fp, x, y, sz, (f.x * 7 + f.y * 3) % 6, kk < 0.6 ? 1 : (1 - kk) / 0.4); ctx.restore();
+      return;
+    }
     var big = f.k === "big", life = big ? 0.7 : f.k === "spark" ? 0.2 : 0.35, k = Math.min(1, f.t / life);
     var R = (big ? (f.r ? f.r * 1.1 : 2) : f.k === "spark" ? 0.6 : 1.3) * U * (0.4 + k * 0.8);
     ctx.globalAlpha = 1 - k * 0.8;
@@ -833,27 +911,36 @@
       return;
     }
     var now = Date.now(), t = now / 1000, x, y, c;
-    ctx.fillStyle = "#151520"; ctx.fillRect(OX, OY, U * W, U * W);
-    for (y = 0; y < W; y++) for (x = 0; x < W; x++) {
-      c = v.map[y * W + x];
-      if (c === BRICK) drawBrick(OX + x * U, OY + y * U);
-      else if (c === STEEL) drawSteel(OX + x * U, OY + y * U);
-      else if (c === WATER) drawWater(OX + x * U, OY + y * U, t);
+    buildMap(v);
+    ctx.drawImage(mapCv, OX, OY, U * W, U * W);
+    if (pic("t_water")) { // a moving glint over the water
+      ctx.fillStyle = "rgba(255,255,255," + (0.06 + 0.05 * Math.sin(t * 2)) + ")";
+      for (y = 0; y < W; y++) for (x = 0; x < W; x++) if (v.map[y * W + x] === WATER && ((x + y + Math.floor(t * 2)) % 4 === 0)) ctx.fillRect(OX + x * U, OY + y * U, U, U);
     }
     drawBase(v.baseAlive);
     if (v.item && (v.item.t > 4 || (now / 150 | 0) % 2)) {
       var ix = OX + v.item.x * U, iy = OY + v.item.y * U;
+      var ip = pic("i" + v.item.k);
+      if (ip) {
+        var gl2 = ctx.createRadialGradient(ix + U, iy + U, U * 0.2, ix + U, iy + U, U * 1.3);
+        gl2.addColorStop(0, "rgba(255,240,150,.85)"); gl2.addColorStop(1, "rgba(255,240,150,0)"); ctx.fillStyle = gl2; ctx.fillRect(ix - U * 0.3, iy - U * 0.3, U * 2.6, U * 2.6);
+        spr(ip, ix + U, iy + U + Math.sin(now / 200) * U * 0.1, U * 1.9);
+      } else {
       ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(ix, iy, 2 * U, 2 * U);
       ctx.strokeStyle = "#ffd54a"; ctx.lineWidth = 2; ctx.strokeRect(ix + 1, iy + 1, 2 * U - 2, 2 * U - 2);
       ctx.font = Math.round(U * 1.3) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
       ctx.fillText(ITEM_ICON[v.item.k], ix + U, iy + U * 1.05);
+      }
     }
-    v.tanks.forEach(function (tk) { drawTank(tk, now); });
+    v.tanks.forEach(function (tk) { drawTank(tk, now, v); });
     v.bullets.forEach(drawBullet);
-    for (y = 0; y < W; y++) for (x = 0; x < W; x++) if (v.map[y * W + x] === TREE) drawTree(OX + x * U, OY + y * U);
+    ctx.drawImage(treeCv, OX, OY, U * W, U * W);
     v.fx.forEach(drawFx);
     ctx.strokeStyle = "#3a3450"; ctx.lineWidth = 2; ctx.strokeRect(OX - 1, OY - 1, U * W + 2, U * W + 2);
-    if (v.freeze) { ctx.fillStyle = "rgba(120,200,255,.08)"; ctx.fillRect(OX, OY, U * W, U * W); }
+    if (v.freeze) {
+      ctx.fillStyle = "rgba(120,200,255,.1)"; ctx.fillRect(OX, OY, U * W, U * W);
+      if (pic("fx_frost")) v.tanks.forEach(function (tk) { if (!tk.pl && !tk.spawn) spr(pic("fx_frost"), OX + tk.x * U + U, OY + tk.y * U + U, U * 1.6, 0, 0.55); });
+    }
     // Banners.
     var msg = "", sub = "";
     if (v.phase === "intro") { msg = "BÀN " + v.lv; sub = "Bảo vệ ngôi sao vàng!"; }
@@ -1117,6 +1204,7 @@
     return false;
   };
   MP.onShow = function (id) { if (id === "game") resize(); if (id === "home") refreshHome(); };
+  MP.songs({ game: "snd/tran.mp3" }); MP.song("game");
   window.addEventListener("resize", function () { if (MP.current === "game") resize(); });
 
   setupNet();

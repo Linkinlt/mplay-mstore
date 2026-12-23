@@ -10,7 +10,29 @@
   #play canvas { position: absolute; left: 0; top: 0; touch-action: none; }
   #levelGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 640px; }
   #levelGrid .btn { min-width: 0; width: 54px; padding: 8px 0; margin: 3px; font-size: 16px; }
-  #levelGrid .btn.locked { opacity: .35; }
+  #levelGrid .btn.locked { opacity: .45; }
+  #levelGrid .btn.boss:after { content: "👑"; font-size: 11px; vertical-align: top; }
+  /* bright garden menus */
+  .screen.menu { background: #6fb34a url(img/title.webp) center / cover no-repeat; }
+  #levels.screen.menu, #up.screen.menu { background-image: url(img/bg_day.webp); }
+  .screen.menu:before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(40,60,20,.25) 55%, rgba(30,40,10,.55) 100%); }
+  .screen.menu > * { position: relative; }
+  .screen.menu { justify-content: flex-start; } .screen.menu > :first-child { margin-top: auto; } .screen.menu > :last-child { margin-bottom: auto; }
+  .menu h1 { color: #fff; font-size: 44px; text-shadow: 0 3px 0 #2f6b14, 0 0 3px #2f6b14, 2px 2px 0 #2f6b14, -2px 2px 0 #2f6b14, 0 6px 14px rgba(0,0,0,.4); }
+  .menu h1 span { color: #ffe14d; }
+  .menu .sub { color: #fff; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.8); background: rgba(40,70,20,.55); border-radius: 14px; padding: 6px 14px; }
+  .screen.menu .btn { background: linear-gradient(180deg, #7ccf4a, #3f9a24); border: 3px solid rgba(255,255,255,.9); color: #fff;
+    box-shadow: 0 5px 0 #2a6a14, 0 8px 18px rgba(0,0,0,.3); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .screen.menu .btn.focus { background: linear-gradient(180deg, #fff27a, #ffc21a); color: #5a3200; text-shadow: none; box-shadow: 0 5px 0 #c77d00, 0 0 0 4px rgba(255,255,255,.7); }
+  .coins { background: rgba(40,70,20,.8); }
+  #upGrid { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1100px; }
+  .screen.menu #upGrid .ucard { width: 150px; min-width: 0; margin: 6px; padding: 6px 6px 8px; white-space: normal; font-size: 14px; line-height: 1.25; display: flex; flex-direction: column; align-items: center; }
+  #upGrid .ucard img { height: 64px; margin-bottom: 2px; }
+  #upGrid .ucard .st { color: #ffe14d; letter-spacing: 1px; } #upGrid .ucard .st i { color: rgba(255,255,255,.35); font-style: normal; }
+  #upGrid .ucard small { font-weight: 800; }
+  #upGrid .ucard.locked { opacity: .55; }
+  body.ingame .coins { display: none; }
   /* Phone held upright: turn the whole game sideways (this game is landscape only) */
   html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
     -webkit-transform: rotate(90deg); transform: rotate(90deg); }
@@ -19,9 +41,11 @@
 <body>
 <div class="screen menu" id="home">
   <h1>Cây và <span>Ma</span></h1>
-  <p class="sub">Trồng cây chặn đàn xác sống kéo vào nhà. Hoa nắng làm ra ⚡ nắng để mua cây. 50 màn, cây mới mở dần.</p>
+  <p class="sub">Trồng cây giữ vườn trước đàn Ma tinh nghịch. Hoa Sen làm ra ☀ nắng để mua cây. 50 màn, Vua Ma mỗi 10 màn.</p>
   <div class="btn" data-act="cont" id="contBtn">▶ Chơi tiếp</div>
+  <div class="btn" data-act="endless" id="endBtn">♾ Vô tận</div>
   <div class="btn" data-act="levels">🔢 Chọn màn</div>
+  <div class="btn" data-act="upgrades">🌱 Nâng cấp cây</div>
   <div class="btn" data-act="help">📖 Cách chơi</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
@@ -29,6 +53,12 @@
   <h1>Chọn <span>màn</span></h1>
   <p class="sub" id="levelsInfo"></p>
   <div id="levelGrid"></div>
+  <div class="btn small" data-act="home">◀ Quay lại</div>
+</div>
+<div class="screen menu" id="up">
+  <h1>Nâng cấp <span>cây</span></h1>
+  <p class="sub" id="upInfo"></p>
+  <div id="upGrid"></div>
   <div class="btn small" data-act="home">◀ Quay lại</div>
 </div>
 <div class="screen" id="game"><div id="play"><canvas id="cv"></canvas></div></div>

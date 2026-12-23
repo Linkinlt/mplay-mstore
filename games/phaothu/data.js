@@ -281,6 +281,7 @@ var PD = (function () {
   }
   // pieces whose Gemini picture is already in img/ (the rest show an emoji until it arrives)
   var HAVE = {};
+  "h_thsu s_thsu a_thsu c_thsu k_thsu p_thsu h_sanga s_sanga a_sanga c_sanga k_sanga p_sanga h_quyen s_quyen a_quyen c_quyen k_quyen p_quyen h_mavuong s_mavuong a_mavuong c_mavuong k_mavuong p_mavuong h_valky s_valky a_valky c_valky k_valky p_valky h_daisu s_daisu a_daisu c_daisu k_daisu p_daisu h_huyet s_huyet a_huyet c_huyet k_huyet p_huyet h_6canh s_6canh a_6canh c_6canh k_6canh p_6canh h_lucifer s_lucifer a_lucifer c_lucifer k_lucifer p_lucifer h_nuthan s_nuthan a_nuthan c_nuthan k_nuthan p_nuthan".split(" ").forEach(function (k) { HAVE[k] = 1; });
   "h_lan s_tet c_lixi h_hiep s_hiep k_choang h_vutru s_vutru k_tenlua h_cuop s_cuop c_kiemgo h_ninja s_ninja c_phitieu h_bep s_bep c_chao h_caobo s_caobo c_daythung h_noel s_noel k_tuiqua c_kinhtron c_kinh c_ngoctrai k_canhvang k_canhrong c_halo k_dentroi k_hoaquang c_no p_may p_sao p_long p_ca p_phuong p_dom p_gau p_sua p_rong".split(" ").forEach(function (k) { HAVE[k] = 1; });
   function setPieces(id) { return GEAR.filter(function (g) { return g.set === id; }); }
   function setsOn(eq) {

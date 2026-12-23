@@ -225,6 +225,29 @@ var MP = (function () {
     } catch (e) { /* sound is never essential */ }
   };
   MP.snd = snd;
+  // Real songs (mp3 files) for a game: MP.songs({ menu: "snd/menu.mp3", game: "snd/tran.mp3" }), then MP.song("game").
+  // Streamed with an <audio> tag (light on weak TVs), volume follows the music setting; if a file can't play,
+  // the built-in calm music below takes over again.
+  var songs = { urls: {}, el: {}, bad: {}, want: null, timer: 0 };
+  MP.songs = function (urls) {
+    songs.urls = urls; MP.ownMusic = true;
+    if (!songs.timer) songs.timer = setInterval(songTick, 500);
+  };
+  MP.song = function (name) { songs.want = name; songTick(); };
+  function songTick() {
+    var w = songs.want, lv = snd.musicLevel, el, k;
+    for (k in songs.el) if (k !== w && !songs.el[k].paused) songs.el[k].pause();
+    if (!w || !songs.urls[w] || songs.bad[w] || !window.Audio) { MP.ownMusic = !!(w && songs.urls[w] && !songs.bad[w]); return; }
+    el = songs.el[w];
+    if (!el) {
+      el = songs.el[w] = new Audio(); el.loop = true; el.preload = "auto"; el.src = songs.urls[w];
+      el.onerror = function () { songs.bad[w] = 1; MP.ownMusic = false; };
+    }
+    MP.ownMusic = true;
+    el.volume = Math.min(1, LV[lv] * 0.5);
+    if (lv === 0 || document.hidden) { if (!el.paused) el.pause(); return; }
+    if (el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () { /* waits for a key press */ }); }
+  }
   // Calm background music during a game: slow pentatonic notes over a soft pad.
   var music = { next: 0, pad: 0, last: 4 };
   var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
