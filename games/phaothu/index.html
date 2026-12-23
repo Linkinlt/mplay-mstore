@@ -54,6 +54,14 @@
   #setL { width: 44%; max-width: 540px; height: 94%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #setL canvas { display: block; }
   #setR { width: 50%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+  /* the big "start the match" button */
+  #setR .btn.go { font-size: 26px; font-weight: 900; letter-spacing: 1px; min-width: 380px; padding-top: 2.2vh; padding-bottom: 2.2vh; margin: 8px 0;
+    background: linear-gradient(180deg, #ff9a3c, #ff3d6e); border: 4px solid #ffe066; color: #fff; text-shadow: 0 2px 0 rgba(120,0,40,.55);
+    -webkit-animation: goPulse 1.2s ease-in-out infinite; animation: goPulse 1.2s ease-in-out infinite; }
+  #setR .btn.go.focus { background: linear-gradient(180deg, #fff27a, #ffb21a); color: #8a1030; text-shadow: none; border-color: #fff; -webkit-transform: scale(1.08); transform: scale(1.08); }
+  @-webkit-keyframes goPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,224,102,.7), 0 6px 0 #a3123f; } 50% { box-shadow: 0 0 0 10px rgba(255,224,102,0), 0 6px 0 #a3123f; } }
+  @keyframes goPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,224,102,.7), 0 6px 0 #a3123f; } 50% { box-shadow: 0 0 0 10px rgba(255,224,102,0), 0 6px 0 #a3123f; } }
+  html.rot #setR .btn.go { font-size: 20px; min-width: 300px; padding-top: 1.8vw; padding-bottom: 1.8vw; }
   #setR > * { margin: 4px 0; } #setR .btn { min-width: 340px; padding-top: 1.3vh; padding-bottom: 1.3vh; } #setR h1 { margin: 0; }
   #setGear { text-align: center; margin-top: 4px; }
   #setGear .gt { display: inline-block; width: 62px; height: 62px; margin: 4px; border-radius: 16px; vertical-align: middle;
@@ -150,11 +158,11 @@
   <h1>Đấu với <span>máy</span></h1>
   <p class="sub" id="sInfo"></p>
   <div class="btn" data-act="mode" id="sMode"></div>
+  <div class="btn go" data-act="go" id="sGo">▶ VÀO TRẬN</div>
   <div class="btn" data-act="veh" id="sVeh"></div>
   <div class="btn" data-act="lv" id="sLv"></div>
   <div class="btn" data-act="map" id="sMap"></div>
   <div class="btn" data-act="shop">🛍 Cửa hàng &amp; trang phục</div>
-  <div class="btn" data-act="go">▶ Vào trận</div>
   <div class="btn small" data-act="home">◀ Quay lại</div>
   </div>
 </div>

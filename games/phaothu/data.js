@@ -266,6 +266,12 @@ var PD = (function () {
   ];
   var REWARD = [600, 1200, 2200, 4000];
   // Pictures made with Gemini by the game's owner (img/*.webp). hx/hw/ht = head centre, width and top (0..1 of the picture).
+  // Where a hat sits on each rider picture: [x of the head centre, y of the hat band, skull width] as parts of the picture.
+  var HEAD = { ty: [0.56, 0.20, 0.42], suu: [0.57, 0.15, 0.40], dan: [0.55, 0.13, 0.48], mao: [0.60, 0.14, 0.48], thin: [0.58, 0.17, 0.42], ti: [0.66, 0.10, 0.48],
+    ngo: [0.66, 0.14, 0.40], mui: [0.52, 0.14, 0.50], than: [0.52, 0.12, 0.46], dau: [0.58, 0.17, 0.44], tuat: [0.52, 0.12, 0.48], hoi: [0.60, 0.12, 0.46] };
+  // VIP hats: [x of the band centre, band width, band bottom] as parts of the hat picture (horns and wings stick out past the band).
+  // A 4th value 1 = helmet or hood: the third value is where the face opening starts; the part below it is drawn behind the head.
+  var HATB = {"h_6canh":[0.491,0.687,0.983],"h_daisu":[0.5,0.56,0.66,1],"h_huyet":[0.498,0.9,0.981],"h_lucifer":[0.498,0.761,0.984],"h_mavuong":[0.5,0.6,0.65,1],"h_nuthan":[0.496,0.939,0.98],"h_quyen":[0.498,0.891,0.985],"h_sanga":[0.5,0.62,0.44,1],"h_thsu":[0.496,0.739,0.979],"h_valky":[0.45,0.56,0.57,1],"h_ninja":[0.36,0.62,0.38],"h_lan":[0.5,0.62,0.56,1],"h_hiep":[0.5,0.8,0.9],"h_non":[0.5,0.9,0.82]};
   var META = {"c_dan": {"w": 252, "h": 300, "hx": 0.51, "hw": 0.583, "ht": 0.003}, "c_dau": {"w": 192, "h": 300, "hx": 0.594, "hw": 0.625, "ht": 0.003}, "c_hoi": {"w": 228, "h": 300, "hx": 0.507, "hw": 0.636, "ht": 0.003}, "c_mao": {"w": 193, "h": 300, "hx": 0.575, "hw": 0.746, "ht": 0.003}, "c_mui": {"w": 214, "h": 300, "hx": 0.488, "hw": 0.762, "ht": 0.003}, "c_ngo": {"w": 232, "h": 300, "hx": 0.677, "hw": 0.543, "ht": 0.003}, "c_suu": {"w": 237, "h": 300, "hx": 0.458, "hw": 0.738, "ht": 0.003}, "c_than": {"w": 262, "h": 300, "hx": 0.559, "hw": 0.561, "ht": 0.003}, "c_thin": {"w": 215, "h": 300, "hx": 0.519, "hw": 0.674, "ht": 0.003}, "c_ti": {"w": 214, "h": 300, "hx": 0.57, "hw": 0.682, "ht": 0.003}, "c_tuat": {"w": 219, "h": 300, "hx": 0.532, "hw": 0.909, "ht": 0.003}, "c_ty": {"w": 229, "h": 300, "hx": 0.476, "hw": 0.803, "ht": 0.003}};
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   // A mount's numbers with the rider and the worn gear added. eq = { rider, hat, shirt, armor, acc }.
@@ -288,5 +294,5 @@ var PD = (function () {
     eq = eq || {};
     return SETS.filter(function (st) { return setPieces(st.id).every(function (g) { return eq[g.slot] === g.id; }); });
   }
-  return { HAVE: HAVE, SETS: SETS, setPieces: setPieces, setsOn: setsOn, META: META, VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
+  return { HEAD: HEAD, HATB: HATB, HAVE: HAVE, SETS: SETS, setPieces: setPieces, setsOn: setsOn, META: META, VEH: VEH, ITEMS: ITEMS, RIDERS: RIDERS, GEAR: GEAR, SLOTS: SLOTS, THEMES: THEMES, LEVELS: LEVELS, REWARD: REWARD, find: find, stats: stats };
 })();

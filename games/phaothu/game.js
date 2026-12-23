@@ -326,7 +326,7 @@
     if (alpha != null) c.globalAlpha = alpha;
     // a little pet floats behind, bobbing on its own
     var pet = u.eq && u.eq.pet && PA.img(u.eq.pet);
-    if (pet) { var pw = w * 0.34, ph = pw * pet.height / pet.width; c.drawImage(pet, -w * 0.78 - pw / 2, -hpx * 0.95 - ph / 2 + Math.sin(A.t * 2.6) * hpx * 0.05, pw, ph); }
+    if (pet) { var pw = w * 0.56, ph = pw * pet.height / pet.width; if (ph > hpx * 0.62) { pw *= hpx * 0.62 / ph; ph = hpx * 0.62; } c.drawImage(pet, -w * 0.64 - pw / 2, -hpx * 0.8 - ph / 2 + Math.sin(A.t * 2.6) * hpx * 0.05, pw, ph); }
     c.translate(A.dx, A.dy); c.rotate(A.rot); c.scale(A.sx, A.sy);
     // things worn on the back (wings, cape, rocket pack) sit behind the body
     var bk = u.eq && u.eq.back && PA.img(u.eq.back);
@@ -339,19 +339,44 @@
     var acc = u.eq && u.eq.acc && PA.img(u.eq.acc), ak = acc && (ACC_AT[u.eq.acc] || "hand");
     var HX = -w / 2 + w * m.hx, HW = w * m.hw, HT = -hpx + hpx * m.ht;
     if (acc && ak === "wing") accPic(c, acc, -w * 0.2, -hpx * 0.6, w * 0.7, Math.sin(A.t * 3) * 0.06);
+    // helmets and hoods: the sides go behind the head so the face shows through the opening
+    var hat = u.eq && u.eq.hat && PA.img(u.eq.hat), hd = PD.HEAD[VEH[u.v].id], hb = u.eq && PD.HATB[u.eq.hat] || [0.5, 0.86, 0.98], hbox = null;
+    if (hat && hd) {
+      var hw = w * hd[2] * 1.02 / hb[1], hh = hw * hat.height / hat.width;
+      if (hb[3]) hw *= 1.1, hh *= 1.1;
+      hbox = { x: -w / 2 + w * hd[0] - hw * hb[0], y: -hpx + hpx * hd[1] - hh * hb[2] + (hb[3] ? hpx * 0.05 : 0), w: hw, h: hh };
+      if (hb[3]) c.drawImage(hat, hbox.x, hbox.y, hbox.w, hbox.h);
+    }
     c.drawImage(im, -w / 2, -hpx, w, hpx);
     // held things sit at the front of the cart; glasses on the eyes; necklace/scarf under the chin
     if (acc && ak === "hand") accPic(c, acc, w * 0.36, -hpx * 0.3, w * 0.34, -0.25 + Math.sin(A.t * 2.4) * 0.08);
     if (acc && ak === "face") accPic(c, acc, HX + HW * 0.16, HT + HW * 0.52, HW * 0.62, 0);
     if (acc && ak === "neck") accPic(c, acc, HX + HW * 0.04, HT + HW * 0.98, HW * 0.66, 0);
-    var hat = u.eq && u.eq.hat && PA.img(u.eq.hat);
-    if (hat) {
-      var hw = w * m.hw * 0.78, hh = hw * hat.height / hat.width, hx = -w / 2 + w * m.hx, hy = -hpx + hpx * m.ht + hpx * 0.16;
-      c.drawImage(hat, hx - hw / 2, hy - hh, hw, hh);
+    if (hat && hbox) {
+      if (hb[3]) { var fr = hatFront(u.eq.hat, hat, hb[2]); c.drawImage(fr, hbox.x, hbox.y, hbox.w, hbox.h * hb[2]); }
+      else c.drawImage(hat, hbox.x, hbox.y, hbox.w, hbox.h);
+    } else if (hat) {
+      var hw2 = w * m.hw * 0.78, hh2 = hw2 * hat.height / hat.width, hx = -w / 2 + w * m.hx, hy = -hpx + hpx * m.ht + hpx * 0.16;
+      c.drawImage(hat, hx - hw2 / 2, hy - hh2, hw2, hh2);
     }
     if (acc && ak === "bow") accPic(c, acc, HX + HW * 0.34, HT + HW * 0.1, HW * 0.42, 0.35);
     if (acc && ak === "top") accPic(c, acc, HX, HT - HW * 0.1 - (hat ? HW * 0.2 : 0) + Math.sin(A.t * 2.2) * HW * 0.05, HW * 0.8, 0);
     c.restore();
+  }
+  // The top part of a helmet or hood (above the face opening), fading out at its lower edge so no hard line shows.
+  var FRONTS = {};
+  function hatFront(id, im, cut) {
+    if (FRONTS[id]) return FRONTS[id];
+    var cv = document.createElement("canvas"), h = Math.max(1, Math.round(im.height * cut));
+    cv.width = im.width; cv.height = h;
+    var g = cv.getContext("2d");
+    g.drawImage(im, 0, 0, im.width, h, 0, 0, im.width, h);
+    g.globalCompositeOperation = "destination-out";
+    var gr = g.createLinearGradient(0, h * 0.86, 0, h);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)");
+    g.fillStyle = gr; g.fillRect(0, h * 0.86, im.width, h * 0.14 + 1);
+    if (im.complete && im.naturalWidth) FRONTS[id] = cv;
+    return cv;
   }
   // where each accessory goes on the body (anything not listed is held at the front of the cart)
   var ACC_AT = { c_kinh: "face", c_kinhtron: "face", c_halo: "top", c_ngoctrai: "neck", c_khan: "neck", c_no: "bow", c_canh: "wing" };
@@ -2037,7 +2062,7 @@
   MP.onShow = function (id) {
     setRotation(); // phone held upright: the whole game (menus too) is turned sideways
     if (id === "game") resize();
-    if (id === "setup") refreshSetup();
+    if (id === "setup") { refreshSetup(); setTimeout(function () { if (MP.current === "setup" && !MP.dialogOpen()) MP.setFocus($("sGo")); }, 0); }
     if (id === "home") homeHero();
     if (id !== "game") PA.music("menu");
     document.body.classList.toggle("ingame", id === "game");

@@ -255,64 +255,102 @@
     if (t.side === "p" && t.cls === "phong") B.heroDown = true;
   }
   // Execute a basic attack or a skill from u onto the chosen tile (cx, cy). Calls done() when finished.
+  // The result is rolled first; then the close-up fight scene shows it (if turned on), then the board applies it.
   function perform(u, skId, cx, cy, done) {
     var sk = skId ? SK[skId] : null;
     if (sk) { sk.id = skId; u.mp -= sk.mp; }
     B.busy++;
     var tx = cx - u.x, ty = cy - u.y;
     u.face = tx < 0 ? -1 : tx > 0 ? 1 : u.face;
-    u.lunge = { dx: Math.sign(tx) * 0.3, dy: Math.sign(ty) * 0.3, t: 0 };
-    sfx(sk ? (sk.kind === "heal" || sk.kind === "revive" ? "heal" : sk.kind === "mag" ? "magic" : sk.kind === "tame" || sk.kind === "purify" ? "tame" : "slash") : "hit");
-    later(260, function () {
-      if (!sk || sk.kind === "phys" || sk.kind === "mag") {
-        var tiles = sk && sk.area === 1 ? areaTiles(cx, cy, 1) : [[cx, cy]];
-        tiles.forEach(function (p) {
-          var t = unitAt(p[0], p[1]);
-          if (sk) B.fx.push({ k: "ring", x: p[0], y: p[1], t: 0, col: sk.fx });
-          if (!t || t.side === u.side) return;
-          if (Math.random() * 100 > hitChance(u, t, sk)) { popup(t, "Trượt", "#ffffff"); return; }
-          var d = calcDamage(u, t, sk), crit = !sk && Math.random() < 0.05 + Math.max(0, u.spd - t.spd) * 0.01;
-          if (crit) d = Math.round(d * 1.5);
-          d = Math.round(d * (0.9 + Math.random() * 0.2));
-          t.hp -= d;
-          t.hurt = 0.35;
-          popup(t, (crit ? "💥" : "") + d, crit ? "#ffd54a" : "#ff6060");
-          if (skId === "smash" && Math.random() < 0.3 && t.hp > 0) { t.stun = 1; popup(t, "Choáng", "#ffe080", 0.3); }
-          var killed = t.hp <= 0;
-          if (killed) kill(t, u);
-          gainExp(u, expFor(u, t, killed));
-        });
-      } else if (sk.kind === "heal") {
-        var tl = sk.area === 1 ? areaTiles(cx, cy, 1) : [[cx, cy]];
-        tl.forEach(function (p) {
-          var t = unitAt(p[0], p[1]);
-          B.fx.push({ k: "ring", x: p[0], y: p[1], t: 0, col: sk.fx });
-          if (!t || t.side !== u.side) return;
-          var h = Math.round(u.mag * sk.pow + 12);
-          t.hp = Math.min(t.mhp, t.hp + h);
-          popup(t, "+" + h, "#7dffa0");
-        });
-        gainExp(u, 12);
-      } else if (sk.kind === "revive") {
-        var dead = B.units.filter(function (t) { return t.ko && t.side === u.side && t.x === cx && t.y === cy; })[0];
-        if (dead && !unitAt(cx, cy)) { dead.ko = false; dead.hp = Math.round(dead.mhp * sk.pow); popup(dead, "Hồi sinh!", "#ffffff"); B.fx.push({ k: "ring", x: cx, y: cy, t: 0, col: "#ffffff" }); }
-        gainExp(u, 20);
-      } else if (sk.kind === "buff") {
-        var who = sk.area === 9 ? B.units.filter(function (t) { return !t.ko && t.side === u.side; }) : [u];
-        who.forEach(function (t) {
-          if (sk.tgt === "self") { t.buffD = sk.pow; t.buffDT = 3; popup(t, "Thủ ↑", "#c0d8ff"); }
-          else { t.buffA = sk.pow; t.buffAT = 3; popup(t, "Công ↑", "#ffd080"); }
-          B.fx.push({ k: "ring", x: t.x, y: t.y, t: 0, col: sk.fx });
-        });
-        gainExp(u, 10);
-      } else if (sk.kind === "tame" || sk.kind === "purify") {
-        var t2 = unitAt(cx, cy);
-        B.fx.push({ k: "ring", x: cx, y: cy, t: 0, col: sk.fx });
-        tryTame(u, t2, sk.kind === "purify");
-      }
-      later(380, function () { B.busy--; done && done(); });
-    });
+    // roll the outcome of every tile hit
+    var outs = [];
+    if (!sk || sk.kind === "phys" || sk.kind === "mag") {
+      (sk && sk.area === 1 ? areaTiles(cx, cy, 1) : [[cx, cy]]).forEach(function (p) {
+        var t = unitAt(p[0], p[1]), o = { p: p, t: t };
+        if (t && t.side !== u.side) {
+          o.miss = Math.random() * 100 > hitChance(u, t, sk);
+          if (!o.miss) {
+            var d = calcDamage(u, t, sk), crit = !sk && Math.random() < 0.05 + Math.max(0, u.spd - t.spd) * 0.01;
+            if (crit) d = Math.round(d * 1.5);
+            o.d = Math.round(d * (0.9 + Math.random() * 0.2)); o.crit = crit;
+            o.stun = skId === "smash" && Math.random() < 0.3 && t.hp - o.d > 0;
+          }
+        }
+        outs.push(o);
+      });
+    }
+    // what the fight scene shows: the main target (the chosen tile first)
+    var scene = null, main = outs.filter(function (o) { return o.t && o.t.side !== u.side && o.p[0] === cx && o.p[1] === cy; })[0] || outs.filter(function (o) { return o.t && o.t.side !== u.side; })[0];
+    var big = !!(sk && FIGHT.LOOK[skId] && FIGHT.LOOK[skId][2]);
+    if (main) scene = { t: main.t, out: { kind: "dmg", miss: main.miss, d: main.d || 0, crit: main.crit, killed: !main.miss && main.t.hp - main.d <= 0 } };
+    else if (sk && sk.kind === "heal") {
+      var ht = unitAt(cx, cy);
+      if (ht && ht.side === u.side && ht !== u) scene = { t: ht, out: { kind: "heal", h: Math.min(ht.mhp - ht.hp, Math.round(u.mag * sk.pow + 12)) } };
+      else scene = { t: null, out: { kind: "heal", h: Math.round(u.mag * sk.pow + 12) } };
+    } else if (sk && (sk.kind === "tame" || sk.kind === "purify")) { var tt = unitAt(cx, cy); if (tt && tt.side !== u.side) scene = { t: tt, out: { kind: "tame" } }; }
+    else if (sk && sk.kind === "buff") scene = { t: null, out: { kind: "buff", text: sk.tgt === "self" ? "THỦ ↑" : "CÔNG ↑" } };
+    else if (sk && sk.kind === "revive") { var dd = B.units.filter(function (t) { return t.ko && t.side === u.side && t.x === cx && t.y === cy; })[0]; if (dd) scene = { t: dd, out: { kind: "revive", h: Math.round(dd.mhp * sk.pow) } }; }
+    var mode = cineMode();
+    if (scene && (mode === 2 || (mode === 1 && big && PIX.cutin(u.look, u.cls))) && !MP.param("nocine")) {
+      if (scene.out.kind === "heal" && !scene.t && !big) scene = null; // a small self-heal plays on the board only
+    } else scene = null;
+    function apply() {
+      u.lunge = { dx: Math.sign(tx) * 0.3, dy: Math.sign(ty) * 0.3, t: 0 };
+      if (!scene) sfx(sk ? (sk.kind === "heal" || sk.kind === "revive" ? "heal" : sk.kind === "mag" ? "magic" : sk.kind === "tame" || sk.kind === "purify" ? "tame" : "slash") : "hit");
+      later(scene ? 60 : 260, function () {
+        if (!sk || sk.kind === "phys" || sk.kind === "mag") {
+          outs.forEach(function (o) {
+            var t = o.t;
+            if (sk) B.fx.push({ k: "ring", x: o.p[0], y: o.p[1], t: 0, col: sk.fx });
+            if (!t || t.side === u.side || t.ko) return;
+            if (o.miss) { popup(t, "Trượt", "#ffffff"); return; }
+            t.hp -= o.d;
+            t.hurt = 0.35;
+            popup(t, (o.crit ? "💥" : "") + o.d, o.crit ? "#ffd54a" : "#ff6060");
+            if (o.stun && t.hp > 0) { t.stun = 1; popup(t, "Choáng", "#ffe080", 0.3); }
+            var killed = t.hp <= 0;
+            if (killed) kill(t, u);
+            gainExp(u, expFor(u, t, killed));
+          });
+        } else if (sk.kind === "heal") {
+          var tl = sk.area === 1 ? areaTiles(cx, cy, 1) : [[cx, cy]];
+          tl.forEach(function (p) {
+            var t = unitAt(p[0], p[1]);
+            B.fx.push({ k: "ring", x: p[0], y: p[1], t: 0, col: sk.fx });
+            if (!t || t.side !== u.side) return;
+            var h = Math.round(u.mag * sk.pow + 12);
+            t.hp = Math.min(t.mhp, t.hp + h);
+            popup(t, "+" + h, "#7dffa0");
+          });
+          gainExp(u, 12);
+        } else if (sk.kind === "revive") {
+          var dead = B.units.filter(function (t) { return t.ko && t.side === u.side && t.x === cx && t.y === cy; })[0];
+          if (dead && !unitAt(cx, cy)) { dead.ko = false; dead.hp = Math.round(dead.mhp * sk.pow); popup(dead, "Hồi sinh!", "#ffffff"); B.fx.push({ k: "ring", x: cx, y: cy, t: 0, col: "#ffffff" }); }
+          gainExp(u, 20);
+        } else if (sk.kind === "buff") {
+          var who = sk.area === 9 ? B.units.filter(function (t) { return !t.ko && t.side === u.side; }) : [u];
+          who.forEach(function (t) {
+            if (sk.tgt === "self") { t.buffD = sk.pow; t.buffDT = 3; popup(t, "Thủ ↑", "#c0d8ff"); }
+            else { t.buffA = sk.pow; t.buffAT = 3; popup(t, "Công ↑", "#ffd080"); }
+            B.fx.push({ k: "ring", x: t.x, y: t.y, t: 0, col: sk.fx });
+          });
+          gainExp(u, 10);
+        } else if (sk.kind === "tame" || sk.kind === "purify") {
+          var t2 = unitAt(cx, cy);
+          B.fx.push({ k: "ring", x: cx, y: cy, t: 0, col: sk.fx });
+          tryTame(u, t2, sk.kind === "purify");
+        }
+        later(scene ? 520 : 380, function () { B.busy--; done && done(); });
+      });
+    }
+    if (scene) {
+      FIGHT.start({ a: u, t: scene.t, sk: sk, skId: skId, map: B.mapName, out: scene.out, hp0: scene.t ? scene.t.hp : 0, cut: big }, apply);
+    } else apply();
   }
+  // how much of the close-up fight scene to show: 2 every action, 1 only big skills, 0 never
+  function cineMode() { var v = +store.get("tvk_cine", 2); return v === 0 || v === 1 ? v : 2; }
+  function cineName(v) { return v === 0 ? "Tắt" : v === 1 ? "Chỉ chiêu lớn" : "Mọi đòn"; }
+  function cineToggle() { var v = (cineMode() + 2) % 3; store.set("tvk_cine", v); MP.toast("🎬 Cảnh đánh: " + cineName(v), 1800); return v; }
   function tryTame(u, t, purify) {
     if (!t || t.side === u.side) return;
     if (!t.beast) { popup(t, "Không phải thú", "#ffffff"); return; }
@@ -462,6 +500,7 @@
     ];
     if (B.mode.kind !== "story") btns.push(["🏃 Rút lui", function () { endBattle(false, true); }]);
     else btns.push(["🏳 Bỏ trận (về bản đồ)", function () { endBattle(false, true); }]);
+    btns.push(["🎬 Cảnh đánh: " + cineName(cineMode()), function () { cineToggle(); battleMenu(); }]);
     btns.push(["📖 Cách chơi", help], ["🔊 Âm thanh", function () { MP.soundDialog(); }], ["▶ Tiếp tục", null]);
     MP.dialog("Lượt " + B.turn, goalText(), btns);
   }
@@ -641,7 +680,7 @@
           r2.rest = S.units.filter(function (x) { return CLS[x.cls].beast && !x.rest; }).length >= BEAST_SLOTS;
           S.units.push(r2);
         });
-        after = function () { story(c.post, goWorld); };
+        after = function () { story(c.post, goWorld, c.map); };
       }
     }
     if (mode.kind === "tower") S.tower = Math.max(S.tower, mode.floor);
@@ -710,24 +749,51 @@
     if (MP.current === "world") drawWorld();
   }
   function buildBoard() { BG = null; }
+  // ground picture under each map letter, and the object standing on it
+  var TILE = { ".": "t_grass", ",": "t_flower", "P": "t_grass", "T": "t_grass", "h": "t_grass", "r": "t_grass", "~": "t_water", "b": "t_water", "=": "t_road", "s": "t_sand", "L": "t_lava", "#": "t_road" };
+  function groundOf(ch) {
+    var m = B.mapName;
+    if (ch === "#" || ch === "r") return m === "volcano" ? "t_sand" : m === "fortress" || m === "pass" || m === "peak" ? "t_road" : "t_grass";
+    if (ch === "h" && m === "town") return "t_road";
+    if ((ch === "." || ch === "P") && (m === "pass" || m === "peak")) return "t_road";
+    if ((ch === "." || ch === "P") && m === "volcano") return "t_sand";
+    return TILE[ch] || "t_grass";
+  }
+  function propOf(ch) {
+    if (ch === "T") return "p_tree";
+    if (ch === "#") return B.mapName === "fortress" ? "p_wall" : "p_rock";
+    if (ch === "h") return "p_house";
+    if (ch === "r") return "p_ruin";
+    if (ch === "b") return "p_bridge";
+    return null;
+  }
   function board() {
-    if (BG && BG.t === T && BG.m === B.mapName) return BG;
+    if (BG && BG.t === T && BG.m === B.mapName && (BG.full || Date.now() - BG.at < 700)) return BG;
     BG = document.createElement("canvas");
-    BG.t = T; BG.m = B.mapName;
+    BG.t = T; BG.m = B.mapName; BG.at = Date.now();
     BG.width = Math.round(T * W * dpr); BG.height = Math.round(T * H * dpr);
-    var g = BG.getContext("2d"), x, y;
+    var g = BG.getContext("2d"), x, y, full = true;
     g.scale(dpr, dpr);
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-      var ch = B.map[y][x];
-      ART.tileBase(g, ch === "T" || ch === "h" || ch === "r" ? (ch === "r" ? "r" : ".") : ch === "#" ? "#" : ch, x * T, y * T, T, x * 31 + y * 17 + 5);
+      var ch = B.map[y][x], gi = PIX.img(groundOf(ch));
+      if (gi) {
+        g.drawImage(gi, x * T, y * T, T + 0.5, T + 0.5);
+        if (B.mapName === "fortress" || B.mapName === "peak") { g.fillStyle = "rgba(30,10,30,.28)"; g.fillRect(x * T, y * T, T + 0.5, T + 0.5); }
+      } else { full = false; ART.tileBase(g, ch === "T" || ch === "h" || ch === "r" ? (ch === "r" ? "r" : ".") : ch === "#" ? "#" : ch, x * T, y * T, T, x * 31 + y * 17 + 5); }
     }
+    // objects, back rows first so the front ones overlap them
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-      var c2 = B.map[y][x];
-      if (c2 === "T" || c2 === "#" || c2 === "h" || c2 === "r") ART.stamp(g, ART.propSprite(c2, T), x * T + T / 2, y * T + T / 2);
+      var c2 = B.map[y][x], pn = propOf(c2), pi = pn && PIX.img(pn);
+      if (pi) {
+        var bridge = c2 === "b", s2 = bridge ? T * 1.05 : T * (c2 === "T" ? 1.22 : c2 === "h" ? 1.2 : 1.12), pw = s2, ph = s2 * pi.height / pi.width;
+        if (ph > s2 * 1.25) { ph = s2 * 1.25; pw = ph * pi.width / pi.height; }
+        g.drawImage(pi, x * T + T / 2 - pw / 2, bridge ? y * T + T / 2 - ph / 2 : y * T + T * 0.96 - ph, pw, ph);
+      } else if (c2 === "T" || c2 === "#" || c2 === "h" || c2 === "r") { full = false; ART.stamp(g, ART.propSprite(c2, T), x * T + T / 2, y * T + T / 2); }
     }
-    g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 1;
+    g.strokeStyle = "rgba(0,0,0,.10)"; g.lineWidth = 1;
     for (x = 1; x < W; x++) { g.beginPath(); g.moveTo(x * T + 0.5, 0); g.lineTo(x * T + 0.5, H * T); g.stroke(); }
     for (y = 1; y < H; y++) { g.beginPath(); g.moveTo(0, y * T + 0.5); g.lineTo(W * T, y * T + 0.5); g.stroke(); }
+    BG.full = full;
     return BG;
   }
   function tint(x, y, col) { ctx.fillStyle = col; ctx.fillRect(OX + x * T + 1, OY + y * T + 1, T - 2, T - 2); }
@@ -834,12 +900,20 @@
       if (!aura || aura.T !== T) { aura = ART.spr("aura", T, function (g, s) { var gr = g.createRadialGradient(0, s * 0.2, 0, 0, s * 0.2, s * 0.5); gr.addColorStop(0, "rgba(200,20,60,.45)"); gr.addColorStop(1, "rgba(120,0,60,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, s * 0.2, s * 0.5, 0, 6.283); g.fill(); }, 0.7); aura.T = T; }
       ART.stamp(ctx, aura, cx, cy);
     }
-    var tier = u.rec ? tierOf(u.lv) : 0, sz = Math.round(T * (u.boss ? 1.1 : 1));
-    var sp = ART.unitSprite(u.look, tier, u.dark, sz);
+    var tier = u.rec ? tierOf(u.lv) : 0;
     var bob = u.walk ? Math.abs(Math.sin(now * 14)) * T * 0.05 : Math.sin(now * 2.5 + u.x) * T * 0.015;
     if (u.acted && u.side === "p") ctx.globalAlpha = 0.55;
     var faceLeft = u.face ? u.face < 0 : u.side === "e";
-    ART.stamp(ctx, sp, cx, cy - bob - (u.boss ? T * 0.05 : 0), faceLeft && u.beast);
+    var pic = PIX.pic(u.look, tier, u.dark, u.cls, !!u.lunge);
+    if (pic) {
+      var wide = PIX.WIDE[u.look], big = u.boss ? (u.cls === "zerath" ? 1.4 : 1.22) : 1;
+      var bw2 = T * (wide ? 1.2 : 0.98) * big, bh2 = T * (wide ? 0.98 : 1.22) * big, sc = Math.min(bw2 / pic.width, bh2 / pic.height), pw = pic.width * sc, ph = pic.height * sc;
+      ctx.save(); ctx.translate(cx, cy + T * 0.4 - bob); if (faceLeft) ctx.scale(-1, 1);
+      ctx.drawImage(pic, -pw / 2, -ph, pw, ph); ctx.restore();
+    } else {
+      var sp = ART.unitSprite(u.look, tier, u.dark, Math.round(T * (u.boss ? 1.1 : 1)));
+      ART.stamp(ctx, sp, cx, cy - bob - (u.boss ? T * 0.05 : 0), faceLeft && u.beast);
+    }
     ctx.globalAlpha = 1;
     // hp bar
     var bw = T * 0.7, bx = cx - bw / 2, by = cy + T * 0.42;
@@ -858,7 +932,9 @@
     var tx = OX + 10, fs = Math.round(h * 0.28);
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     if (u) {
-      ART.stamp(ctx, ART.unitSprite(u.look, u.rec ? tierOf(u.lv) : 0, u.dark, Math.round(h * 0.95)), tx + h * 0.45, y0 + h * 0.48, u.side === "e" && u.beast);
+      var hp2 = PIX.pic(u.look, u.rec ? tierOf(u.lv) : 0, u.dark, u.cls, false);
+      if (hp2) { var hs = Math.min(h * 0.95 / hp2.width, h * 0.95 / hp2.height); ctx.save(); ctx.translate(tx + h * 0.45, y0 + h * 0.5); if (u.side === "e") ctx.scale(-1, 1); ctx.drawImage(hp2, -hp2.width * hs / 2, -hp2.height * hs / 2, hp2.width * hs, hp2.height * hs); ctx.restore(); }
+      else ART.stamp(ctx, ART.unitSprite(u.look, u.rec ? tierOf(u.lv) : 0, u.dark, Math.round(h * 0.95)), tx + h * 0.45, y0 + h * 0.48, u.side === "e" && u.beast);
       tx += h * 0.95;
       ctx.fillStyle = u.side === "p" ? "#8fd0ff" : "#ff9a9a"; ctx.font = "800 " + fs + "px sans-serif";
       var nm = u.name + (u.dark ? " (nhiễm)" : "") + "  Lv " + u.lv;
@@ -896,13 +972,17 @@
     last = now;
     runTimers();
     if (S) S.time += dt;
-    if (MP.current === "game" && B) render(dt);
+    if (MP.current === "game" && B) {
+      if (!FIGHT.active() || FIGHT.busyBoard !== false) render(dt);
+      if (FIGHT.active()) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); FIGHT.draw(ctx, dt, CW, CHh); }
+    }
     if (MP.current === "world") worldAnim(dt);
   }
 
   // ------------------------------------------------------------------ input (battle)
   MP.onGameKey = function (dir, ok) {
     if (!B) return false;
+    if (FIGHT.active()) { if (ok) FIGHT.skip(); return true; }
     if (dir) {
       if (B.phase !== "player" || B.busy) return true;
       var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
@@ -927,6 +1007,7 @@
   };
   function tap(e) {
     if (MP.current !== "game" || !B || MP.dialogOpen()) return;
+    if (FIGHT.active()) { if (e.cancelable) e.preventDefault(); FIGHT.skip(); return; }
     var pt = e.changedTouches ? e.changedTouches[0] : e, x, y;
     if (ROT) { x = pt.clientY; y = window.innerWidth - pt.clientX; } else { var r = cv.getBoundingClientRect(); x = pt.clientX - r.left; y = pt.clientY - r.top; }
     if (e.cancelable) e.preventDefault();
@@ -942,8 +1023,12 @@
 
   // ------------------------------------------------------------------ story scenes
   var SPEAK = { "": null, elder: ["elder", "Già Làng"] };
-  function story(lines, then) {
+  var storyMap = null;
+  function story(lines, then, map) {
     var i = 0;
+    var sb = map ? PIX.bgUrl(map) : null;
+    $("story").className = "screen" + (sb ? " pic" : "");
+    $("story").style.backgroundImage = sb ? "linear-gradient(rgba(10,5,20,.15), rgba(10,5,20,.35)), url(" + sb + ")" : "";
     MP.show("story");
     function show() {
       if (i >= lines.length) { then && then(); return; }
@@ -955,11 +1040,17 @@
       c.width = sz * d2; c.height = sz * d2; c.style.width = sz + "px"; c.style.height = sz + "px";
       g.setTransform(d2, 0, 0, d2, 0, 0); g.clearRect(0, 0, sz, sz);
       if (look) {
-        ART.setDpr(d2);
-        var hero = S && S.units.filter(function (u) { return u.cls === who; })[0];
-        var p = ART.portrait(look, hero ? tierOf(hero.lv) : 0, false, sz);
-        ART.stamp(g, p, sz / 2, sz / 2 + 10, CLS[who] && CLS[who].beast);
-        ART.setDpr(dpr);
+        var pim = PIX.portrait(who, look, moodOf(ln[1]));
+        if (pim) {
+          var ps = Math.min(sz / pim.width, sz / pim.height), pw = pim.width * ps, ph = pim.height * ps;
+          g.drawImage(pim, (sz - pw) / 2, sz - ph, pw, ph);
+        } else {
+          ART.setDpr(d2);
+          var hero = S && S.units.filter(function (u) { return u.cls === who; })[0];
+          var p = ART.portrait(look, hero ? tierOf(hero.lv) : 0, false, sz);
+          ART.stamp(g, p, sz / 2, sz / 2 + 10, CLS[who] && CLS[who].beast);
+          ART.setDpr(dpr);
+        }
       }
       c.style.display = look ? "" : "none";
       $("stWho").textContent = name;
@@ -972,6 +1063,13 @@
     show();
   }
   var storyNext = null;
+  // which face a hero shows for a line: 1 happy, 2 serious, 3 sad, 0 calm
+  function moodOf(t) {
+    if (/Cảm ơn|Ha!|tốt quá|Đương nhiên|làm được|Đi thôi|tất cả chúng ta/i.test(t)) return 1;
+    if (/đau|Không thể|khóc|\.\.\.$/i.test(t)) return 3;
+    if (/!|Đứng lại|Thả|Đi ngay|lần cuối/.test(t)) return 2;
+    return 0;
+  }
 
   // ------------------------------------------------------------------ world map
   var wm = $("wm"), wctx = wm.getContext("2d"), WMBG = null, wmT = 0;
@@ -1070,7 +1168,7 @@
     var html = "";
     S.units.forEach(function (r) {
       var c = CLS[r.cls], st = stats(r.cls, r.lv, r.wpn, r.arm), beast = !!c.beast;
-      html += '<div class="ucard btn"><canvas data-look="' + c.look + '" data-tier="' + (c.titles ? tierOf(r.lv) : 0) + '" data-flip="' + (beast ? 1 : 0) + '"></canvas><div class="info"><b>' + c.name + "</b> · Lv " + r.lv +
+      html += '<div class="ucard btn"><canvas data-cls="' + r.cls + '" data-look="' + c.look + '" data-tier="' + (c.titles ? tierOf(r.lv) : 0) + '" data-flip="' + (beast ? 1 : 0) + '"></canvas><div class="info"><b>' + c.name + "</b> · Lv " + r.lv +
         (c.titles ? "<br><i>" + titleOf(r.cls, r.lv) + "</i>" : beast ? "<br><i>" + (r.rest ? "🏠 Đang nghỉ" : "⚔ Ra trận") + "</i>" : "") +
         "<br>❤" + st[0] + " 🔷" + st[1] + " ⚔" + st[2] + " 🛡" + st[3] + " ✨" + st[4] + " 👟" + c.mov +
         "<br><small>EXP " + r.exp + "/100 · Kỹ năng: " + skillsOf(r.cls, r.lv).map(function (k) { return SK[k].name; }).join(", ") + "</small>" +
@@ -1078,7 +1176,7 @@
         "</div></div>";
     });
     $("partyList").innerHTML = html;
-    paintCards($("partyList"));
+    paintCards($("partyList")); setTimeout(function () { if (MP.current === "party") paintCards($("partyList")); }, 600);
     MP.show("party");
   }
   function paintCards(root) {
@@ -1088,7 +1186,9 @@
       var sz = 70;
       c.width = sz * d2; c.height = sz * d2; c.style.width = sz + "px"; c.style.height = sz + "px";
       var g = c.getContext("2d"); g.setTransform(d2, 0, 0, d2, 0, 0);
-      ART.stamp(g, ART.unitSprite(c.getAttribute("data-look"), +c.getAttribute("data-tier"), false, 64), sz / 2, sz / 2 + 2, c.getAttribute("data-flip") === "2");
+      var pc = PIX.pic(c.getAttribute("data-look"), +c.getAttribute("data-tier"), false, c.getAttribute("data-cls"), false);
+      if (pc) { var k = Math.min(66 / pc.width, 66 / pc.height); g.drawImage(pc, (sz - pc.width * k) / 2, sz - 2 - pc.height * k, pc.width * k, pc.height * k); }
+      else ART.stamp(g, ART.unitSprite(c.getAttribute("data-look"), +c.getAttribute("data-tier"), false, 64), sz / 2, sz / 2 + 2, c.getAttribute("data-flip") === "2");
     });
     ART.setDpr(dpr);
   }
@@ -1098,7 +1198,7 @@
     if (!beasts.length) html = '<p class="sub">Chưa có thú nào. Đánh thú hoang xuống dưới 35% máu rồi dùng Thú Vương Ấn để thu phục.</p>';
     beasts.forEach(function (r) {
       var c = CLS[r.cls];
-      html += '<div class="btn small beast" data-act="toggleBeast" data-id="' + r.id + '"><canvas data-look="' + c.look + '" data-tier="0"></canvas> ' + c.name + " Lv " + r.lv + " · " + (r.rest ? "🏠 Nghỉ" : "⚔ Ra trận") + "</div>";
+      html += '<div class="btn small beast" data-act="toggleBeast" data-id="' + r.id + '"><canvas data-cls="' + r.cls + '" data-look="' + c.look + '" data-tier="0"></canvas> ' + c.name + " Lv " + r.lv + " · " + (r.rest ? "🏠 Nghỉ" : "⚔ Ra trận") + "</div>";
     });
     $("stableList").innerHTML = html;
     $("stableInfo").textContent = "Tối đa " + BEAST_SLOTS + " thú ra trận (đội tối đa " + DEPLOY + "). Bấm vào thú để đổi Ra trận / Nghỉ.";
@@ -1109,7 +1209,7 @@
     var html = "";
     Object.keys(ITEMS).forEach(function (k) {
       var it = ITEMS[k];
-      html += '<div class="btn small" data-act="buy" data-k="' + k + '">' + it.name + " · " + it.price + "💰 <small>" + it.info + " (có " + (S.items[k] || 0) + ")</small></div>";
+      html += '<div class="btn small item" data-act="buy" data-k="' + k + '"><img src="img/i_' + k + '.webp" alt=""><span>' + it.name + " · " + it.price + "💰 <small>" + it.info + " (có " + (S.items[k] || 0) + ")</small></span></div>";
     });
     $("shopList").innerHTML = html;
     $("shopGold").textContent = "💰 " + S.gold + " vàng";
@@ -1161,7 +1261,7 @@
 
   // ------------------------------------------------------------------ start
   MP.onBack = function () {
-    if (MP.current === "game") return backPressed();
+    if (MP.current === "game") { if (FIGHT.active()) { FIGHT.skip(); return true; } return backPressed(); }
     if (MP.current === "story") { if (storyNext) storyNext(); return true; }
     if (MP.current === "party" || MP.current === "stable" || MP.current === "shop" || MP.current === "forge") { goWorld(); return true; }
     if (MP.current === "world") { MP.dialog("Về menu chính?", "Game đã tự lưu.", [["☰ Về menu chính", function () { autosave(); MP.show("home"); }], ["↩ Ở lại", null]]); return true; }
@@ -1169,15 +1269,17 @@
   };
   MP.onShow = function (id) {
     if (id === "game") resize();
+    document.body.className = document.body.className.replace(/ ?ingame/g, "") + (id === "game" ? " ingame" : "");
     if (id === "world") setTimeout(drawWorld, 30);
-    if (id === "home") $("contBtn").style.display = store.get("tvk_last", "") !== "" && slotInfo(+store.get("tvk_last", 0)) ? "" : "none";
+    if (id === "home") { $("contBtn").style.display = store.get("tvk_last", "") !== "" && slotInfo(+store.get("tvk_last", 0)) ? "" : "none"; $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); }
+    if (MP.song) MP.song("theme");
   };
   window.addEventListener("resize", function () { setRotation(); resize(); });
   $("story").addEventListener("click", function (e) { if (e.target.id !== "stNext" && storyNext) storyNext(); });
   function playChapter(n) {
     var c = CH[n];
     var go = function () { startBattle({ kind: "story", ch: n }); };
-    if (n >= S.ch && c.pre) story(c.pre, go); else go();
+    if (n >= S.ch && c.pre) story(c.pre, go, c.map); else go();
   }
   MP.init({
     game: "thuvuong",
@@ -1187,13 +1289,14 @@
         var go = function () {
           S = newSave(); saveTo(0);
           story([["", "Đại lục Aren — nơi con người và muôn thú từng sống hòa thuận dưới ánh trăng bạc."],
-            ["", "Một ngàn năm trước, Thú Vương đã phong ấn Huyết Ma Zerath. Nay, vầng trăng lại bắt đầu nhuốm đỏ..."]], function () { goWorld(); playChapter(0); });
+            ["", "Một ngàn năm trước, Thú Vương đã phong ấn Huyết Ma Zerath. Nay, vầng trăng lại bắt đầu nhuốm đỏ..."]], function () { goWorld(); playChapter(0); }, "peak");
         };
         if (slotInfo(0)) MP.dialog("Chơi mới?", "Bản tự lưu hiện tại sẽ bị ghi đè (3 ô lưu tay vẫn giữ nguyên).", [["▶ Chơi mới", go], ["↩ Thôi", null]]);
         else go();
       },
       load: function () { saveMenu(true); },
       help: help,
+      cine: function () { cineToggle(); $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); },
       sound: function () { MP.soundDialog(); },
       next: function () { if (storyNext) storyNext(); },
       chapter: function (el) { playChapter(+el.getAttribute("data-n")); },
@@ -1225,6 +1328,15 @@
       },
     },
   });
+  if (MP.songs) MP.songs({ theme: "snd/theme.mp3" });
+  PIX.preload();
+  FIGHT.sound = function (n) {
+    if (n === "whoosh") { var s = MP.snd; if (s && s.ctx && s.sfxLevel) try { s.noiseHit(0, 0.35, 1800, 0.6, 0.25); } catch (e) { /* no sound */ } }
+    else if (n === "cutin") sfx("start");
+    else if (n === "crit") { sfx("hit"); sfx("kill"); }
+    else if (n === "miss") sfx("no");
+    else sfx(n);
+  };
   MP.onShow("home");
   setRotation();
   if (MP.param("test")) window.TVG = { S: function () { return S; }, B: function () { return B; }, setS: function (s) { S = s; }, newSave: newSave, unitRec: unitRec,

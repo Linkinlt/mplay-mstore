@@ -51,6 +51,17 @@
   #stableList canvas { margin-right: 6px; }
   #shopList .btn, #forgeList .btn { margin: 4px; }
   #shopList small { display: block; font-size: 12px; color: #c8c0e0; }
+  /* painted art */
+  body.ingame .coins { display: none; }
+  #home { background: linear-gradient(rgba(10,5,20,.25), rgba(10,5,20,.45)), url(img/home.jpg) center / cover no-repeat; }
+  #home h1 { text-shadow: 0 4px 0 #5a0a14, 0 0 24px rgba(0,0,0,.7); }
+  #home .sub { background: rgba(20,10,30,.6); border-radius: 12px; padding: 6px 14px; }
+  #home .btn:not(.focus) { background: rgba(28,16,48,.86); border-color: rgba(255,213,74,.45); }
+  #story.pic { background-size: cover; background-position: center 70%; }
+  #story.pic:before { display: none; }
+  #party, #stable, #shop, #forge { background: linear-gradient(rgba(16,10,28,.66), rgba(16,10,28,.66)), url(img/bg_village.jpg) center / cover no-repeat; }
+  #shopList .item { display: flex; align-items: center; text-align: left; }
+  #shopList .item img { width: 46px; height: 46px; object-fit: contain; margin-right: 10px; flex: none; }
   /* phones held upright: play sideways */
   html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
     -webkit-transform: rotate(90deg); transform: rotate(90deg); }
@@ -69,6 +80,7 @@
   <div class="btn" data-act="newgame">✨ Chơi mới</div>
   <div class="btn" data-act="load">📂 Tải game</div>
   <div class="btn" data-act="help">📖 Cách chơi</div>
+  <div class="btn" data-act="cine" id="cineBtn">🎬 Cảnh đánh</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
 <div class="screen" id="world">
@@ -96,6 +108,8 @@
 <script src="../common/mplay.js"></script>
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="pics.js"></script>
+<script src="fight.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

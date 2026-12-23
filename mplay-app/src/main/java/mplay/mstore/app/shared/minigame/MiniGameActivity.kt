@@ -111,6 +111,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Biệt Đội Bùm", "/games/phaothu/", mplay.mstore.R.drawable.game_phaothu),
                 WebGame("Cây và Ma", "/games/vuon/", mplay.mstore.R.drawable.game_vuon),
                 WebGame("Xe tăng", "/games/tank/", mplay.mstore.R.drawable.game_tank),
+                WebGame("Thú Vương Ký", "/games/thuvuong/", mplay.mstore.R.drawable.game_thuvuong),
                 WebGame("Cờ tướng", CO_TUONG_PATH, mplay.mstore.R.drawable.game_cotuong),
                 WebGame("Cờ vua", "/games/covua/", mplay.mstore.R.drawable.game_covua),
                 WebGame("Cờ caro", "/games/caro/", mplay.mstore.R.drawable.game_caro),
@@ -118,7 +119,6 @@ class MiniGameActivity : Activity() {
                 WebGame("Tá lả", "/games/tala/", mplay.mstore.R.drawable.game_tala),
                 WebGame("Sâm lốc", "/games/sam/", mplay.mstore.R.drawable.game_sam),
                 WebGame("Chắn", "/games/chan/", mplay.mstore.R.drawable.game_chan),
-                WebGame("Thú Vương Ký", "/games/thuvuong/", mplay.mstore.R.drawable.game_thuvuong),
                 WebGame("Rubik", "/games/rubik/", mplay.mstore.R.drawable.game_rubik),
             )
 
