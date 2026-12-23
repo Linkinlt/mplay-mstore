@@ -490,6 +490,7 @@
     // Win / lose.
     if (!S.baseAlive || S.players.every(function (p) { return !p.on || p.out; })) {
       S.phase = "over"; S.pt = 3; S.ended = false;
+      payScore("Điểm bàn " + S.lv);
       sfx("lose");
       return;
     }
@@ -513,11 +514,21 @@
     if (k === 6) p.sp = Math.min(9, p.sp + 2);
     S.toast = "P" + pl + ": " + ITEM_ICON[k] + " " + ITEM_NAME[k];
   }
+  // Coins = points: every point this device's players score becomes 1 xu (paid at the end of each level, on a loss or when quitting).
+  function localScore() {
+    if (!S) return 0;
+    if (role === "host") return S.players[0].score;
+    return S.players.reduce(function (a, p) { return a + (p.on || p.score ? p.score : 0); }, 0);
+  }
+  function payScore(why) {
+    if (!S || role === "guest") return;
+    var sc = localScore(), d = sc - (S.paid || 0);
+    if (d > 0) { S.paid = sc; MP.coins.add(d, why); }
+  }
   function reward(lv) {
     if (S.rewarded) return;
     S.rewarded = true;
-    var coinsWon = 40 + lv * 4;
-    MP.coins.add(coinsWon, "Qua bàn " + lv);
+    payScore("Điểm bàn " + lv);
     sfx("win");
     var best = +store.get("tank_best", 0) || 0, sc = S.players[0].score;
     if (sc > best) store.set("tank_best", sc);
@@ -539,7 +550,15 @@
   }
 
   // ------------------------------------------------------------------ online
-  var lastSnap = 0, lastMapSent = -1, guestView = null, prevView = null, guestT = 0, guestRewarded = {};
+  var lastSnap = 0, lastMapSent = -1, guestView = null, prevView = null, guestT = 0, guestRewarded = {}, guestPaid = 0;
+  // a guest earns xu for the points of its own tank
+  function payGuest() {
+    var me = guestView && guestView.players && guestView.players[mySlot - 1];
+    if (!me) return;
+    if (me.score < guestPaid) guestPaid = 0; // the host restarted from scratch
+    var d = me.score - guestPaid;
+    if (d > 0) { guestPaid = me.score; MP.coins.add(d, "Điểm bàn " + guestView.lv); }
+  }
   function snapshot(full) {
     var o = {
       op: "s", lv: S.lv, ph: S.phase, pt: +S.pt.toFixed(2), left: S.toSpawn + S.tanks.filter(function (t) { return !t.pl; }).length,
@@ -598,7 +617,7 @@
       peerName = names["1"] || "Chủ phòng";
       MP.closeDialog();
       MP.play("knock");
-      role = "guest";
+      role = "guest"; guestPaid = 0;
       S = null; guestView = null; prevView = null;
       inp[1] = freshInp();
       startGameScreen();
@@ -637,9 +656,10 @@
       if (d.toast) MP.toast(d.toast, 1800);
       if (guestView.phase === "clear" && !guestRewarded[guestView.lv]) {
         guestRewarded[guestView.lv] = true;
-        MP.coins.add(40 + guestView.lv * 4, "Qua bàn " + guestView.lv);
+        payGuest(false);
         sfx("win");
       }
+      if (guestView.phase === "over") payGuest(false);
     });
     net.on("snd", function (d) { if (role === "guest") sfx(d.n); });
     net.on("peer_left", function (d) {
@@ -948,7 +968,7 @@
       msg = "QUA BÀN " + v.lv + "!";
       sub = v.players.filter(function (p) { return p.on; }).map(function (p) {
         return "P" + p.n + ": " + p.kills.reduce(function (a, b) { return a + b; }, 0) + " xe · " + p.score + " điểm";
-      }).join("   ") + "   · +" + (40 + v.lv * 4) + " xu";
+      }).join("   ") + "   · 1 điểm = 1 xu";
     }
     if (v.phase === "over") { msg = "THUA RỒI"; sub = v.baseAlive ? "Hết xe tăng" : "Ngôi sao vàng bị phá"; }
     if (msg) {
@@ -1158,6 +1178,8 @@
   }
   function quitToHome() {
     MP.closeDialog();
+    if (role !== "guest") payScore("Điểm bàn " + (S ? S.lv : ""));
+    else payGuest(true);
     if (role === "guest" || (role === "host" && S && S.two)) MP.net.leave();
     role = "solo"; S = null; guestView = null;
     refreshHome();
@@ -1182,7 +1204,7 @@
       "Diệt hết 20 xe địch để qua bàn. Đừng để địch bắn trúng ngôi sao vàng ở dưới.\n\n" +
       "Remote / tay cầm:\n• Mũi tên: đi\n• OK: bắn (giữ để bắn liên tục)\n• Menu (tay cầm: X / Y): bắn 🚀 đạn đặc biệt, nổ rộng, phá cả tường thép\n• Back: tạm dừng\n\n" +
       "Xe địch nhấp nháy đỏ: bắn trúng rơi ra đồ:\n⭐ nâng cấp súng (3 sao bắn vỡ thép) · 🛡 khiên · ⏰ đóng băng địch · 🧱 tường thép quanh sao · 💣 nổ hết địch · ❤ thêm mạng · 🚀 thêm đạn đặc biệt\n\n" +
-      "Mỗi bàn được thêm 2 đạn đặc biệt. Qua bàn được thưởng xu.\n" +
+      "Mỗi bàn được thêm 2 đạn đặc biệt. Điểm bạn ghi được đổi thành xu: 1 điểm = 1 xu.\n" +
       "Chơi nhiều người (tối đa 4): một người chơi, những người khác vào phòng từ máy khác. Mỗi người một màu xe: vàng, xanh lá, xanh dương, tím.", [["OK", null]]);
   }
   function refreshHome() {
