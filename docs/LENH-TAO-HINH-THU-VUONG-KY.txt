@@ -1,0 +1,322 @@
+LỆNH TẠO HÌNH, HIỆU ỨNG VÀ NHẠC CHO GAME "THÚ VƯƠNG KÝ" (dán vào Gemini)
+=======================================================================
+
+PHẦN A. EM ĐỊNH NÂNG CẤP NHỮNG GÌ (để anh nắm, không cần dán vào Gemini)
+------------------------------------------------------------------------
+Cách chơi giữ nguyên: đánh theo lượt trên bàn cờ 14 x 9 ô, 10 chương truyện, săn thú, thu phục thú,
+Tháp Thử Thách, cửa hàng, lò rèn. Em chỉ làm lại phần nhìn và phần nghe, theo kiểu các game chiến thuật
+cổ điển như Lord of Beasts. Toàn bộ nhân vật, thú và hình ảnh là thiết kế riêng của mình, không chép game đó.
+
+1. CẢNH ĐÁNH NHAU CẬN CẢNH (phần mới quan trọng nhất). Mỗi lần đánh hoặc dùng chiêu:
+   a) Chuyển cảnh: màn hình vỡ như kính hoặc có vệt sáng quét chéo, khoảng 0,3 giây.
+   b) Vào cảnh cận chiến: đội mình đứng bên trái, địch đứng bên phải, nền là phong cảnh đúng bản đồ đang đánh
+      (làng, rừng, đèo, núi lửa...). Phía trên có tên và thanh máu của hai bên.
+   c) Chiêu lớn thì có "chuyển chiêu": một dải ngang chạy qua màn hình, hiện mặt nhân vật thật ngầu,
+      vệt tốc độ và tên chiêu chữ vàng (ví dụ THIÊN KIẾM, THÚ VƯƠNG HỐNG).
+   d) Nhân vật lao tới, vung kiếm, giương cung hay niệm phép. Hiệu ứng chiêu nổ ra, màn hình rung.
+      Số sát thương bật lên và thanh máu tụt dần. Đòn chí mạng có chớp vàng.
+   e) Bên trúng đòn chớp đỏ và lùi lại. Hết máu thì ngã xuống thành khói, rồi quay về bàn cờ.
+   - Thu phục thú: ấn vàng Thú Vương hiện trên đầu thú. Thú bị nhiễm thì tan màu máu, có sao và tim vàng.
+   - Hồi máu, tăng công, tăng thủ cũng có cảnh riêng, đẹp và nhẹ nhàng.
+   - Trong menu có thêm "Cảnh đánh: Bật / Chỉ chiêu lớn / Tắt" cho TV yếu. Đang xem có thể bấm OK để bỏ qua.
+2. Bàn cờ: nhân vật và thú vẽ lại theo kiểu 3D dễ thương. Nhân vật đổi trang phục theo 4 cấp danh hiệu
+   (cấp 1, 10, 20, 35). Ô đất, cây, nhà, nước, dung nham cũng vẽ lại.
+3. Hội thoại cốt truyện: có chân dung lớn với 4 nét mặt (bình thường, vui, quyết tâm, buồn).
+4. Bản đồ đại lục Aren vẽ tay, màn hình chính, banner mới, biểu tượng vật phẩm.
+5. Nhạc thật cho màn hình chính, bản đồ, cốt truyện, đánh thường, đánh trùm, trùm cuối, thắng và thua.
+
+
+PHẦN B. CÁCH LÀM VỚI GEMINI
+---------------------------
+1. Mở Gemini, gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Không cần đặt tên file. Làm xong nén hết vào 1 file zip gửi em, em tự nhận ra.
+3. Ảnh dạng bảng: mỗi món nằm trong một ô riêng, không dính nhau, đúng thứ tự (trái sang phải, hàng trên
+   rồi hàng dưới). Sai thì bảo Gemini "xếp lại đúng thứ tự, mỗi ô một hình".
+4. QUAN TRỌNG:
+   - Nhân vật và thú trong cảnh đánh phải QUAY MẶT SANG PHẢI. Sai thì bảo Gemini: "all facing right".
+   - Cùng một nhân vật thì ô nào cũng phải giống hệt nhau: cùng mặt, cùng tóc, cùng màu.
+     Lệch thì bảo: "same character in every cell, identical face and colors".
+5. Ảnh hiệu ứng (phần FX) phải trên NỀN ĐEN để em tách ánh sáng cho đẹp. Các ảnh khác dùng nền xám.
+6. Làm theo thứ tự ưu tiên. Nhóm 1 (bắt buộc để làm cảnh đánh): ẢNH 1–12, FX 1–7, ẢNH 20 và nền cảnh đánh (ẢNH 21).
+   Nhóm 2 làm sau cũng được.
+
+
+PHẦN C. LỆNH TẠO ẢNH
+--------------------
+(Cuối mỗi lệnh nhân vật, thú và đồ vật có một đoạn "Style..." giống nhau. Cứ dán nguyên, đừng bỏ.)
+
+=== NHÓM 1: NHÂN VẬT CHÍNH (4 ảnh, mỗi người 1 ảnh) ===
+
+ẢNH 1 - LÂM PHONG (nhân vật chính, kiếm sĩ mang Thú Vương Ấn)
+A 4x2 grid sheet of eight separate full-body images of the SAME original fantasy hero, each alone and centered in its own cell, side 3/4 view FACING RIGHT, all the same size, identical face in every cell. The hero: a brave cheerful teenage swordsman, messy chestnut-brown hair, bright blue eyes, a glowing golden beast-crest mark on the back of his right hand. The top row shows him standing in a ready stance with his sword, at four growing ranks from left to right:
+1) young swordsman: simple blue tunic, brown leather belt and boots, plain short sword;
+2) beast-mark swordsman: deeper blue tunic with light shoulder guards, red headband, short red cape, better sword;
+3) beast-king knight: dark royal-blue armor with gold trim, flowing blue cape, ornate longsword;
+4) Beast King: shining silver-white armor with gold trim, long red cape, small golden circlet, a sword glowing with golden light.
+The bottom row shows the same four ranks, in the same order, each mid-swing in a powerful forward sword slash with a motion trail.
+Style: premium stylized 3D fantasy game art, cute chibi proportions (big head, about 2.5 heads tall), soft clay-like shading, bright saturated colors, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+ẢNH 2 - HẠ VY (nữ tu chữa thương)
+A 4x2 grid sheet of eight separate full-body images of the SAME original fantasy healer girl, each alone and centered in its own cell, side 3/4 view FACING RIGHT, all the same size, identical face in every cell. The girl: a kind gentle young priestess, long wavy pink hair, rose-colored eyes, soft smile. The top row shows her standing holding a staff, at four growing ranks from left to right:
+1) village healer: white robe with light blue trim, simple wooden staff;
+2) light sister: white robe with gold trim, staff with a small glowing crystal;
+3) saint: cream and gold robe, light golden cape, ornate staff with a radiant crystal;
+4) grand saint: white and gold layered robe, golden tiara, small light-feather wings on her back, sun-shaped staff glowing brightly.
+The bottom row shows the same four ranks, in the same order, each raising the staff forward and casting a spell, hands and crystal glowing with soft green-gold light.
+Style: premium stylized 3D fantasy game art, cute chibi proportions (big head, about 2.5 heads tall), soft clay-like shading, bright saturated colors, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+ẢNH 3 - THẠCH HỔ (thợ săn núi cầm búa)
+A 4x2 grid sheet of eight separate full-body images of the SAME original fantasy warrior, each alone and centered in its own cell, side 3/4 view FACING RIGHT, all the same size, identical face in every cell. The warrior: a big burly friendly mountain hunter, short black hair, thick brown beard, broad shoulders, a heavy war hammer. The top row shows him standing with the hammer on his shoulder, at four growing ranks from left to right:
+1) mountain hunter: brown leather vest, fur shoulder pad, wooden-handled stone hammer;
+2) stone warrior: grey stone-plated armor, bigger stone hammer;
+3) steel guardian: polished steel armor, brown fur cape, steel war hammer with rivets;
+4) Stone King: massive silver-white armor with gold trim, golden circlet, giant hammer with glowing amber runes.
+The bottom row shows the same four ranks, in the same order, each swinging the hammer down in a mighty ground smash, small rocks flying.
+Style: premium stylized 3D fantasy game art, cute chibi proportions (big head, about 2.5 heads tall), soft clay-like shading, bright saturated colors, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+ẢNH 4 - NGUYỆT ẢNH (cung thủ tộc Nguyệt)
+A 4x2 grid sheet of eight separate full-body images of the SAME original fantasy archer, each alone and centered in its own cell, side 3/4 view FACING RIGHT, all the same size, identical face in every cell. The archer: a calm elegant elf woman with pointed ears, long straight silver-white hair, teal eyes, a crescent-moon hair ornament, a longbow. The top row shows her standing holding the bow, at four growing ranks from left to right:
+1) moon-clan archer: forest-green tunic, brown leather bracers, wooden bow;
+2) wind-spirit marksman: teal tunic, short green cape, carved bow;
+3) magic archer: deep blue outfit, navy cape with silver stars, bow with glowing blue string;
+4) Moon Goddess Archer: dark navy and silver outfit, flowing lilac-silver cape, silver circlet, a crescent-moon bow glowing with moonlight.
+The bottom row shows the same four ranks, in the same order, each drawing the bow fully and aiming to the right, a glowing magic arrow on the string.
+Style: premium stylized 3D fantasy game art, cute chibi proportions (big head, about 2.5 heads tall), soft clay-like shading, bright saturated colors, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+
+=== NHÓM 1: THÚ (4 ảnh, mỗi ảnh 2 con) ===
+Mỗi hàng là một con. Thứ tự 4 ô trong hàng: đứng, tấn công, bản BỊ NHIỄM Huyết Nguyệt đứng, bản bị nhiễm tấn công.
+Đây là cùng một mẫu lệnh, chỉ đổi phần trong ngoặc vuông.
+
+ẢNH 5 - SÓI BẠC + GẤU ĐÁ
+A 4x2 grid sheet of eight separate full-body images of original cute fantasy beasts, each alone and centered in its own cell, side 3/4 view FACING RIGHT. Each row is one beast, and the four cells of a row are, from left to right: (a) standing alert; (b) attacking forward mid-leap with an open mouth or raised claws; (c) the same beast corrupted by a blood moon curse, standing: darker purplish fur, glowing red eyes, faint red vein lines and a thin dark-red mist aura, menacing but still cute; (d) the corrupted version attacking.
+Top row: [a silver-white wolf with fluffy tail, blue eyes and a teal cloth collar].
+Bottom row: [a big round brown bear with stone-like grey armor patches on its shoulders and back].
+Style: premium stylized 3D fantasy game art, cute chunky proportions, soft clay-like shading, bright saturated colors, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+ẢNH 6 - ƯNG GIÓ + LỢN RỪNG
+Dán lệnh ẢNH 5, thay 2 ngoặc vuông bằng:
+Top row: [a brown eagle with a white head, wide wings and swirling wind streaks around its wings; attack pose is a diving swoop with talons forward].
+Bottom row: [a sturdy wild boar with brown bristly fur, two curved ivory tusks and a tough snout; attack pose is a head-down charge].
+
+ẢNH 7 - HỎA LONG NHỎ + LINH HỒ
+Dán lệnh ẢNH 5, thay 2 ngoặc vuông bằng:
+Top row: [a small red-orange baby dragon with a golden-yellow belly, little wings and tiny horns; attack pose breathes a small burst of fire].
+Bottom row: [an orange spirit fox with cream chest, big ears, a huge white-tipped fluffy tail, a teal collar and small floating pink-gold spirit flames; attack pose leaps with spirit flames swirling].
+
+ẢNH 8 - KỲ LÂN + NHẦY ĐỘC
+Dán lệnh ẢNH 5, thay 2 ngoặc vuông bằng:
+Top row: [a majestic white celestial unicorn-qilin, flowing lavender-silver mane and tail, a golden spiral horn, little cloud wisps at its hooves; attack pose rears up with the horn glowing].
+Bottom row: [a cute round green poison slime with a small face and a glossy jelly body; attack pose stretches forward and spits a green blob; its corrupted version is purple instead of green].
+
+
+=== NHÓM 1: KẺ ĐỊCH VÀ TRÙM (2 ảnh) ===
+
+ẢNH 9 - LÍNH ĐỊCH
+A 3x2 grid sheet of six separate full-body images of original fantasy enemies, each alone and centered in its own cell, side 3/4 view FACING RIGHT, all the same scale. In order, left to right, top row then bottom row:
+1) a Blood Moon cultist in a crimson hooded robe with dark trim, face hidden in shadow except two glowing red eyes, holding a dark staff topped with a red orb, standing;
+2) the same cultist casting a spell, staff thrust forward, red orb glowing with dark red energy;
+3) a stone golem made of mossy grey boulders with glowing blue rune lines, standing;
+4) a dark knight in black armor with crimson trim, a horned helmet with glowing red eye slit, a dark red cape and a black sword, standing;
+5) the same dark knight mid-swing in a forward slash;
+6) the same stone golem swinging a huge rock fist forward.
+Style: premium stylized 3D fantasy game art, cute chibi proportions (big head, about 2.5 heads tall), soft clay-like shading, bright saturated colors, menacing but family friendly, like a high-end mobile tactics RPG, soft studio lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+ẢNH 10 - 3 TRÙM
+A 3x2 grid sheet of six separate full-body images of three original fantasy boss villains, each alone and centered in its own cell, side 3/4 view FACING RIGHT. Each column is one boss; the top row shows the boss standing, the bottom row the same boss attacking. Columns from left to right:
+1) Garrot the Black Blade: a tall dark knight captain in jagged black and blood-red armor, a scar across one eye, a long torn crimson cape and a huge jagged black greatsword; attack: a heavy overhead greatsword slash with a dark red trail;
+2) High Priest Morvan: an old sinister high priest with a long white beard, glowing red eyes, a tall purple and gold hat with a red gem, a purple robe with gold trim, a staff topped with a blood-red moon orb; attack: raising the staff, summoning a swirling blood-red magic circle;
+3) Blood Demon Zerath: a huge demon lord, much bigger than the others, crimson and black armor with glowing red cracks, large curved horns, big bat-like wings, a burning red aura and a dark flaming greatsword; attack: wings spread, greatsword raised, red lightning around him.
+Style: premium stylized 3D fantasy game art, slightly chibi proportions, soft clay-like shading, rich colors, threatening and epic but family friendly, like a high-end mobile tactics RPG, dramatic lighting, crisp clean edges, high quality render, original design not copied from any existing game or franchise. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no labels, no logo, no watermark.
+
+
+=== NHÓM 1: CHUYỂN CHIÊU (dải mặt nhân vật khi tung chiêu lớn, 2 ảnh) ===
+
+ẢNH 11 - CHUYỂN CHIÊU ĐỘI MÌNH
+A 2x2 grid sheet of four separate dramatic close-up skill cut-in portraits for a fantasy tactics game, each alone in its own cell, head and shoulders, dynamic low angle, intense determined eyes, wind blowing the hair, glowing energy around them, facing right. In order, left to right, top row then bottom row:
+1) the teenage swordsman with messy chestnut-brown hair, blue eyes and silver-gold armor, a glowing golden beast-crest on his raised hand;
+2) the pink-haired priestess with rose eyes and a golden tiara, hands glowing with holy light;
+3) the burly black-haired bearded warrior in steel armor, shouting with a fierce grin;
+4) the silver-haired elf archer with teal eyes and a crescent-moon ornament, aiming with one eye closed.
+Style: premium stylized 3D anime-like fantasy game art, soft clay-like shading, vivid colors, cinematic rim light, high quality render, original characters. Plain flat solid light grey background (#d9d9d9), no text, no labels, no logo, no watermark.
+
+ẢNH 12 - CHUYỂN CHIÊU THÚ VÀ TRÙM
+Dán lệnh ẢNH 11, thay danh sách 4 nhân vật bằng:
+1) the white celestial unicorn-qilin with lavender mane, golden horn blazing with light;
+2) the silver-white wolf howling, a silver crescent moon glow behind it;
+3) High Priest Morvan with white beard and red eyes, evil grin, red magic glowing in his eyes;
+4) Blood Demon Zerath, horned demon face with glowing red cracks, roaring.
+
+
+=== NHÓM 1: HIỆU ỨNG CHIÊU (7 ảnh, NỀN ĐEN) ===
+Mẫu chung, chỉ đổi danh sách 6 hiệu ứng:
+A 3x2 grid sheet of six separate magic and combat visual effects for a fantasy tactics game, each alone and centered in its own cell, glowing bright light and particles, vivid saturated colors, high contrast, stylized like a high-end mobile RPG. In order, left to right, top row then bottom row: [DANH SÁCH]. Pure solid black background (#000000), no characters, no text, no labels, no logo, no watermark.
+
+FX 1 - ĐÁNH THƯỜNG
+[1) a curved light-blue sword slash arc with sparkles; 2) a full spinning whirlwind ring of sword slashes; 3) a heavy hammer impact: cracked ground, rocks and dust bursting up; 4) three glowing white claw scratch marks; 5) a big beast bite: two rows of glowing fangs snapping; 6) a charging dust burst with speed lines]
+
+FX 2 - PHÉP TẤN CÔNG
+[1) a sharp ice arrow with frost crystals trailing; 2) a fireball explosion with flames and embers; 3) a lightning bolt striking down from above with electric sparks; 4) a stream of orange dragon fire breath; 5) a green poison splash with bubbles; 6) a white-blue diving wind streak like a falling comet]
+
+FX 3 - HỒI MÁU VÀ ÁNH SÁNG
+[1) soft green healing sparkles and tiny leaves rising; 2) a large glowing green-gold healing magic circle on the ground; 3) a pillar of holy golden light from the sky; 4) golden phoenix feathers and warm angel light for revival; 5) a holy white-gold beam shot from a unicorn horn; 6) pink-gold spirit foxfire flames swirling]
+
+FX 4 - CHIÊU THÚ VƯƠNG
+[1) a golden round seal circle with an ornate beast-paw crest and runes (taming seal); 2) a white-gold purifying burst that dissolves dark red mist; 3) a giant golden sword made of light falling from the sky; 4) a golden roar shockwave rings with a faint lion-head shape; 5) a silver crescent-moon howling wave; 6) a taming success burst of golden stars and little hearts]
+
+FX 5 - PHÉP HẮC ÁM CỦA ĐỊCH
+[1) a dark blood-red magic orb with a trail; 2) a crashing wave of dark blood-red energy; 3) a dark red jagged sword slash; 4) a red and black summoning magic circle; 5) a cursed dark-red mist aura; 6) a huge blood moon eclipse explosion with red lightning]
+
+FX 6 - TRẠNG THÁI
+[1) a small white hit spark; 2) a big golden critical-hit star burst; 3) a golden level-up light column with rising sparkles and arrows; 4) a rising red-orange power-up aura; 5) a blue hexagon shield dome barrier; 6) spinning yellow stun stars in a ring]
+
+FX 7 - CHUYỂN CẢNH VÀ PHỤ
+[1) a ground shockwave ring with flying rocks; 2) a grey-white smoke puff when a fighter is defeated; 3) a small white air whoosh for a missed attack; 4) radial white speed lines bursting from the center; 5) shattering glass shards flying outward; 6) a wide horizontal band of streaking speed lines with a golden glow, for a skill cut-in]
+
+
+=== NHÓM 1: KHUNG CHỮ (1 ảnh) ===
+
+ẢNH 20 - KHUNG CHỮ VÀ BIỂU TƯỢNG TRẬN ĐẤU
+A 3x2 grid sheet of six separate empty fantasy game UI decorations, each alone and centered in its own cell, NO text and no letters at all (the game will add the words). In order, left to right, top row then bottom row:
+1) a wide ornate golden ribbon banner for a skill name, empty center;
+2) two crossed glowing swords over a round shield emblem, a battle start badge;
+3) a wide royal-blue ribbon banner with silver edges, empty center;
+4) a wide crimson ribbon banner with dark gold edges, empty center;
+5) a golden laurel wreath crest with a star, a victory badge;
+6) a broken sword with a grey cracked shield, a defeat badge.
+Style: premium stylized 3D fantasy game UI art, shiny metal and fabric, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no text, no letters, no logo, no watermark.
+
+
+=== NHÓM 1: NỀN CẢNH ĐÁNH CẬN CẢNH (10 ảnh 16:9, làm riêng từng ảnh) ===
+
+ẢNH 21 - NỀN CẢNH ĐÁNH
+Làm 10 lần, mỗi lần đổi phần trong ngoặc vuông:
+A wide 16:9 side-view fantasy battle background for a tactics game close-up fight scene, NO characters and no creatures. A flat open ground strip fills the bottom third so two fighters can stand on the left and right; the middle is clear; scenery and sky in the upper part, soft depth of field. Premium stylized 3D painted game art, bright and rich colors, high quality, original. No text, no logo, no watermark. Place: [a peaceful green village meadow with wooden cottages and flowers, morning light].
+Lần 2: [a misty deep forest with tall trees, ferns and light rays through fog]
+Lần 3: [a windy rocky mountain pass with cliffs and swirling wind, cloudy sky]
+Lần 4: [a cobblestone street of a stone trading town with market stalls and houses]
+Lần 5: [the shore of a calm mirror lake reflecting the sky, wooden bridge, reeds, slightly red-tinted water]
+Lần 6: [a volcano slope with black rocks, glowing lava rivers in the distance, ash and embers in a red sky]
+Lần 7: [ancient ruins of a beast king kingdom, broken stone pillars with moss, carved beast statues]
+Lần 8: [the courtyard of a dark blood moon fortress, black stone walls, red banners, a red moon in the night sky]
+Lần 9: [a sacred glowing forest with white trees, floating light orbs and a crystal spring]
+Lần 10: [a stormy mountain peak at night under a giant blood-red full moon, red clouds and lightning]
+
+
+=== NHÓM 2: CHÂN DUNG HỘI THOẠI (3 ảnh) ===
+
+ẢNH 13 - CHÂN DUNG PHONG + VY
+A 4x2 grid sheet of eight separate bust portraits (head and upper body) for story dialogue in a fantasy tactics game, each alone and centered in its own cell, facing slightly right, the same character identical in every cell of its row. Each row is one character with four expressions from left to right: calm, happy smiling, determined serious, sad or hurt.
+Top row: [the teenage swordsman with messy chestnut-brown hair, blue eyes, blue tunic and a short red cape].
+Bottom row: [the young priestess with long wavy pink hair, rose eyes, a white robe with gold trim].
+Style: premium stylized 3D anime-like fantasy game art, soft clay-like shading, bright colors, soft studio lighting, high quality render, original characters. Plain flat solid light grey background (#d9d9d9), no text, no labels, no logo, no watermark.
+
+ẢNH 14 - CHÂN DUNG HỔ + ẢNH
+Dán lệnh ẢNH 13, thay 2 ngoặc vuông bằng:
+Top row: [the burly mountain hunter with short black hair, a thick brown beard and a leather vest with fur].
+Bottom row: [the elf archer with pointed ears, long silver-white hair, teal eyes, a crescent-moon hair ornament and a green tunic].
+
+ẢNH 15 - CHÂN DUNG NHÂN VẬT PHỤ
+A 3x2 grid sheet of six separate bust portraits for story dialogue in a fantasy tactics game, each alone and centered in its own cell, facing slightly right. In order, left to right, top row then bottom row:
+1) a wise kind village elder with long white hair and beard, brown robe, holding a wooden staff;
+2) Garrot the Black Blade, a dark knight captain with a scar over one eye, black and red armor, cruel smirk;
+3) High Priest Morvan, old with a white beard, red glowing eyes, tall purple and gold hat;
+4) Blood Demon Zerath, a horned demon lord with glowing red cracks and burning eyes;
+5) the orange spirit fox with a gentle wise look and floating pink-gold flames;
+6) the white celestial unicorn-qilin with lavender mane and golden horn, noble look.
+Style: premium stylized 3D anime-like fantasy game art, soft clay-like shading, rich colors, high quality render, original characters, family friendly. Plain flat solid light grey background (#d9d9d9), no text, no labels, no logo, no watermark.
+
+
+=== NHÓM 2: BÀN CỜ (2 ảnh) ===
+
+ẢNH 16 - Ô ĐẤT
+A 3x2 grid sheet of six separate SQUARE seamless top-down game map tiles, each tile filling its whole square cell exactly, seen straight from above, edges designed to repeat seamlessly when tiled side by side, soft and slightly simple so characters stay easy to see. In order, left to right, top row then bottom row:
+1) fresh green grass;
+2) green grass with small colorful wildflowers;
+3) clear blue shallow water with gentle ripples and light glints;
+4) a light brown dirt road with small pebbles;
+5) warm desert sand;
+6) glowing orange-red lava with dark cooling crust.
+Style: premium stylized 3D painted game art, bright colors, high quality. No text, no logo, no watermark.
+
+ẢNH 17 - CÂY, ĐÁ, NHÀ TRÊN BÀN CỜ
+A 3x2 grid sheet of six separate fantasy map objects for a tactics game board, each alone and centered in its own cell, seen from a high 3/4 angle from above, sized to sit on one square tile. In order, left to right, top row then bottom row:
+1) a cluster of round leafy green trees;
+2) a grey rocky boulder cliff block;
+3) a small cozy cottage with a red roof;
+4) a broken ancient stone pillar with moss;
+5) a square wooden plank bridge seen straight from above;
+6) a dark stone fortress wall block with a small battlement.
+Style: premium stylized 3D fantasy game art, soft clay-like shading, bright colors, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no logo, no watermark.
+
+
+=== NHÓM 2: VẬT PHẨM, BẢN ĐỒ, MÀN HÌNH CHÍNH (3 ảnh) ===
+
+ẢNH 18 - VẬT PHẨM
+A 3x2 grid sheet of six separate fantasy game item icons, each alone and centered in its own cell, glossy and cute. In order, left to right, top row then bottom row:
+1) a round glass bottle of red healing potion with a cork;
+2) a glass bottle of glowing blue mana water;
+3) a golden gourd with a shining golden elixir pill;
+4) a glowing red-gold phoenix feather;
+5) a pile of shiny gold coins;
+6) a glowing upgraded sword crossed with a small hammer over an anvil, a forge upgrade icon.
+Style: premium stylized 3D fantasy game art, soft clay-like shading, bright colors, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no floor shadow, no text, no logo, no watermark.
+
+ẢNH 19 - BẢN ĐỒ ĐẠI LỤC AREN
+A wide 16:9 illustrated fantasy world map of a small continent seen from above, like a beautiful hand-painted storybook map, NO text and no labels. Places, roughly by position:
+a green village with a few cottages in the lower left;
+a misty forest left of center;
+a windy mountain pass in the upper left;
+a stone trading town near the center;
+a calm round mirror lake below center;
+a red volcano in the upper right area;
+ancient ruins near the top center;
+a dark fortress with red banners on the right;
+a glowing sacred white forest in the lower right;
+a tall dark mountain peak under a red moon at the top right.
+Winding roads link the places, sea around the coast, soft clouds at the edges.
+Premium stylized 3D painted game art, bright and rich colors, high quality, original. No text, no letters, no logo, no watermark.
+(Em sẽ tự chỉnh các nút chương cho khớp với ảnh, anh không cần lo vị trí chính xác.)
+
+ẢNH 22 - ẢNH MÀN HÌNH CHÍNH (16:9, để làm menu và banner)
+A wide 16:9 cinematic key art WITHOUT any text for a fantasy tactics RPG about a boy who can tame beasts: the teenage swordsman with chestnut hair raising his glowing golden beast-crest hand and sword, beside him the pink-haired priestess, the bearded hammer warrior and the silver-haired elf archer, and around them a silver wolf, a spirit fox, a baby red dragon and a white unicorn-qilin. Behind them a huge blood-red moon, the shadow of a horned demon in the dark clouds, golden light breaking through. Heroic, warm and epic, family friendly. Leave clear empty space in the upper middle for a title. Premium stylized 3D fantasy game art, soft clay-like shading, high quality render, original characters. No text, no letters, no logo, no watermark.
+
+
+PHẦN D. LỆNH TẠO NHẠC (Gemini, công cụ tạo nhạc, chọn KHÔNG LỜI - instrumental)
+-------------------------------------------------------------------------------
+NHẠC 1 - màn hình chính
+Instrumental only, no vocals. A heroic and hopeful fantasy RPG main theme, tempo around 95 BPM, orchestral strings, French horns, harp and a warm flute melody, a little Asian bamboo flute color, adventurous and emotional, loops smoothly.
+
+NHẠC 2 - bản đồ thế giới
+Instrumental only, no vocals. A light cheerful adventure map theme for a fantasy tactics RPG, tempo around 105 BPM, pizzicato strings, flute, light percussion and accordion-like tones, walking and exploring mood, loops smoothly.
+
+NHẠC 3 - cốt truyện, hội thoại
+Instrumental only, no vocals. A calm gentle story theme for a fantasy RPG, tempo around 75 BPM, soft piano, harp and strings, warm and a little mysterious, quiet enough to read dialogue over, loops smoothly.
+
+NHẠC 4 - đánh trận thường
+Instrumental only, no vocals. An energetic fantasy tactics battle theme, tempo around 135 BPM, driving taiko and orchestral drums, fast strings, bold brass melody, exciting and brave, loops smoothly.
+
+NHẠC 5 - đánh trùm (Garrot, Morvan)
+Instrumental only, no vocals. A dark intense boss battle theme for a fantasy RPG, tempo around 145 BPM, heavy drums, low brass, choir-like synth pads and fast strings, tense and dangerous, loops smoothly.
+
+NHẠC 6 - trùm cuối Huyết Ma Zerath
+Instrumental only, no vocals. An epic final boss battle theme, tempo around 155 BPM, huge orchestra, pounding drums, dramatic choir-like pads, pipe organ and a heroic counter-melody rising at the end, overwhelming and climactic, loops smoothly.
+
+NHẠC 7 - thắng trận
+Instrumental only, no vocals. A short bright victory fanfare for a fantasy RPG, trumpets and drums, happy and triumphant, as short as possible.
+
+NHẠC 8 - thua trận
+Instrumental only, no vocals. A short sad defeat jingle for a fantasy RPG, slow strings and a soft piano, gentle, as short as possible.
+
+(Tiếng động như chém, nổ, sấm, hồi máu, gầm thì em tự làm bằng code như hiện giờ. Nếu Gemini làm được
+ âm thanh ngắn, anh thử thêm: "a short sword slash sound effect", "a short fireball explosion sound effect",
+ "a short magic healing chime sound effect", "a short beast roar sound effect", "a short whoosh transition sound effect".)
+
+
+PHẦN E. GỬI EM
+--------------
+- Gom tất cả ảnh và nhạc vào 1 file zip gửi thẳng trong chat, hoặc chép vào:
+  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-thuvuong
+  rồi bật máy báo em.
+- Nên làm trước ẢNH 1, ẢNH 5, ẢNH 9, FX 1, FX 4 và 2 nền cảnh đánh đầu tiên. Em sẽ ghép thử cảnh đánh
+  cận cảnh trước; anh ưng thì làm tiếp phần còn lại.
