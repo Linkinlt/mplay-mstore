@@ -418,7 +418,7 @@
     if (have.length) btns.push(["🎒 Vật phẩm", function () { itemMenu(u); }]);
     btns.push(["⏳ Chờ", function () { finishUnit(u); }]);
     btns.push(["↩ Quay lại", function () { cancelMove(); }]);
-    MP.dialog(u.name + " · Lv " + u.lv, "❤ " + u.hp + "/" + u.mhp + "   🔷 " + u.mp + "/" + u.mmp, btns);
+    MP.dialog(u.name + " · Lv " + u.lv, "❤ " + u.hp + "/" + u.mhp + "   🔷 " + u.mp + "/" + u.mmp, btns, { onCancel: cancelMove });
   }
   function skillMenu(u) {
     var btns = u.skills.map(function (k) {
@@ -434,7 +434,7 @@
       }];
     });
     btns.push(["↩ Quay lại", function () { actionMenu(u); }]);
-    MP.dialog("✨ Kỹ năng", u.skills.map(function (k) { return "• " + SK[k].name + ": " + SK[k].info; }).join("\n"), btns);
+    MP.dialog("✨ Kỹ năng", u.skills.map(function (k) { return "• " + SK[k].name + ": " + SK[k].info; }).join("\n"), btns, { onCancel: function () { actionMenu(u); } });
   }
   function itemMenu(u) {
     var btns = [];
@@ -446,7 +446,7 @@
       }]);
     });
     btns.push(["↩ Quay lại", function () { actionMenu(u); }]);
-    MP.dialog("🎒 Vật phẩm", "Dùng cho mình hoặc đồng đội đứng cạnh.", btns);
+    MP.dialog("🎒 Vật phẩm", "Dùng cho mình hoặc đồng đội đứng cạnh.", btns, { onCancel: function () { actionMenu(u); } });
   }
   // Tiles that can be targeted from where the unit stands.
   function targetsFor(u, key) {
@@ -518,9 +518,11 @@
       B.state = "busy";
       moveUnitTo(su, c.x, c.y, function () { su.x = c.x; su.y = c.y; actionMenu(su); });
     } else if (B.state === "target") confirmTarget();
+    else if (B.state === "menu" && B.sel && !MP.dialogOpen()) actionMenu(B.sel);
   }
   function backPressed() {
     if (B.busy || B.phase !== "player") return true;
+    if (B.state === "menu") { cancelMove(); return true; }
     if (B.state === "move") { cancelMove(); return true; }
     if (B.state === "target") { B.targets = null; actionMenu(B.sel); return true; }
     if (B.state === "select") { if (B.showEnemy) { B.showEnemy = null; return true; } battleMenu(); return true; }
@@ -651,7 +653,7 @@
       MP.dialog(fled ? "Đã rút lui" : "💀 Thất bại", fled ? "Kinh nghiệm đã nhận vẫn được giữ." : "Lâm Phong đã ngã. Kinh nghiệm vẫn được giữ — luyện thêm rồi thử lại nhé!\nMẹo: vào 🐾 Săn thú để lên cấp, ra 🏪 Cửa hàng mua thuốc.", [
         ["🗺 Về bản đồ", goWorld],
         ["🔁 Đánh lại", function () { startBattle(mode); }],
-      ]);
+      ], { onCancel: goWorld });
       return;
     }
     sfx("win");
@@ -686,7 +688,8 @@
     if (mode.kind === "tower") S.tower = Math.max(S.tower, mode.floor);
     autosave();
     later(700, function () {
-      MP.dialog("🎉 Chiến thắng!", lines.join("\n"), [["▶ Tiếp", function () { if (after) after(); else goWorld(); }]]);
+      var next = function () { if (after) after(); else goWorld(); };
+      MP.dialog("🎉 Chiến thắng!", lines.join("\n"), [["▶ Tiếp", next]], { onCancel: next });
     });
   }
 

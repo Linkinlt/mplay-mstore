@@ -91,7 +91,10 @@ var MP = (function () {
 
   // ------------------------------------------------------------------ dialog & toast
   var dialogStack = [];
-  MP.dialog = function (title, msg, buttons) {
+  // opts.onCancel: called when the dialog is closed with Back instead of a button
+  var dlgCancel = null;
+  MP.dialog = function (title, msg, buttons, opts) {
+    dlgCancel = opts && opts.onCancel || null;
     $("mpDlgTitle").textContent = title;
     $("mpDlgMsg").textContent = msg || "";
     var row = $("mpDlgBtns");
@@ -100,7 +103,7 @@ var MP = (function () {
       var el = document.createElement("div");
       el.className = "btn small";
       el.textContent = b[0];
-      el.onclick = function () { MP.closeDialog(); if (b[1]) b[1](); };
+      el.onclick = function () { dlgCancel = null; MP.closeDialog(); if (b[1]) b[1](); };
       row.appendChild(el);
     });
     $("mpDialog").classList.add("on");
@@ -457,7 +460,7 @@ var MP = (function () {
   // ------------------------------------------------------------------ keys (remote, gamepad, keyboard)
   window.mplayBack = function () {
     if (chatBoxOpen()) { closeChatBox(); return true; }
-    if (dialogOpen()) { MP.closeDialog(); return true; }
+    if (dialogOpen()) { var cc = dlgCancel; dlgCancel = null; MP.closeDialog(); if (cc) cc(); return true; }
     if (MP.onBack && MP.onBack()) return true;
     var home = document.querySelector(".screen");
     if (home && MP.current !== home.id) { MP.show(home.id); return true; }
