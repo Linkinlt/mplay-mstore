@@ -12,8 +12,8 @@
   #wmWrap { position: absolute; left: 0; top: 0; bottom: 0; right: 230px; }
   #wm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #nodes { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-  #nodes .node { position: absolute; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); white-space: nowrap; font-size: 14px;
-    padding: 6px 10px; min-width: 0; background: rgba(30,20,50,.82); }
+  #nodes .node { position: absolute; -webkit-transform: translate(-50%, -30%); transform: translate(-50%, -30%); white-space: nowrap; font-size: 13px;
+    padding: 3px 9px; min-width: 0; background: rgba(30,20,50,.86); border-radius: 10px; }
   #nodes .node small { display: block; font-size: 11px; color: #c8c0e0; }
   #nodes .node.done { opacity: .85; }
   #nodes .node.next { border-color: #ffd54a; }
@@ -82,13 +82,15 @@
   <div class="btn" data-act="help">📖 Cách chơi</div>
   <div class="btn" data-act="diff" id="diffBtn">⚖ Độ khó</div>
   <div class="btn" data-act="cine" id="cineBtn">🎬 Cảnh đánh</div>
+  <div class="btn" data-act="gopy">💬 Góp ý</div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
 <div class="screen" id="world">
   <div id="wmWrap"><canvas id="wm"></canvas><div id="nodes"></div></div>
   <div id="side">
-    <h2>Thú Vương Ký</h2>
+    <h2 id="wTitle">Thú Vương Ký</h2>
     <div id="wGold"></div>
+    <div class="btn" data-act="page" id="pageBtn" style="display:none">🗺 Sang Phần 2</div>
     <div class="btn" data-act="hunt">🐾 Săn thú luyện cấp</div>
     <div class="btn" data-act="party">👥 Đội hình</div>
     <div class="btn" data-act="stable">🏠 Chuồng thú</div>
@@ -96,6 +98,7 @@
     <div class="btn" data-act="forge">⚒ Lò rèn</div>
     <div class="btn" data-act="save">💾 Lưu game</div>
     <div class="btn" data-act="help">📖 Cách chơi</div>
+    <div class="btn" data-act="gopy">💬 Góp ý</div>
   </div>
 </div>
 <div class="screen" id="story">

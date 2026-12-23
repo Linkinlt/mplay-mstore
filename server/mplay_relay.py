@@ -170,6 +170,8 @@ def write_stats_page():
         f"<h2>🎮 Mplay — máy đã cài</h2><div class=s><div><b>{len(rows)}</b>Tổng số máy</div>"
         f"<div><b>{active}</b>Mở hôm nay</div><div><b>{tv}</b>TV / máy chiếu</div></div>"
         f"<div class=d>Cập nhật: {time.strftime('%Y-%m-%d %H:%M')} (tự làm mới mỗi phút)</div>"
+        f"<a href=gopy.html style='display:block;margin:10px 0;padding:12px;background:#5b3fd6;color:#fff;border-radius:12px;text-align:center;text-decoration:none'>"
+        f"💬 Góp ý người chơi ({sum(1 for x in fb_list() if x.get('st') == 'moi')} mới)</a>"
         + "".join(cards)
     )
     try:
@@ -574,6 +576,11 @@ async def ws_handle(reader, writer):
             if not isinstance(msg, dict):
                 continue
             op = msg.get("op")
+            if isinstance(op, str) and op.startswith("fb_"):
+                ans = fb_op(game, msg, conn)
+                if ans:
+                    ws_send(writer, ans)
+                continue
             if op == "rank_add":
                 now = time.time()
                 if now - conn.get("rank_t", 0) >= 10:  # one result per 10 s per connection
@@ -722,6 +729,147 @@ async def save_ranks():
                 log.exception("rank save")
 
 
+# ---- player feedback ("Góp ý"): players send notes from any web game, the team answers / edits / deletes
+# them on the secret page /tk-<token>/gopy.html (the token is the admin key, same as the stats page).
+FB_FILE = os.path.join(STATS_DIR, "gopy.json")
+FB_STATES = ("moi", "xem", "sua", "khong")
+_feedback = None
+
+
+def fb_list():
+    global _feedback
+    if _feedback is None:
+        try:
+            with open(FB_FILE, encoding="utf-8") as f:
+                _feedback = json.load(f)
+        except Exception:
+            _feedback = []
+    return _feedback
+
+
+def fb_save():
+    try:
+        os.makedirs(STATS_DIR, exist_ok=True)
+        tmp = FB_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(fb_list(), f, ensure_ascii=False, indent=1)
+        os.replace(tmp, FB_FILE)
+    except Exception as e:
+        log.warning("cannot save feedback: %s", e)
+
+
+def admin_key():
+    try:
+        with open(os.path.join(STATS_DIR, "web_token"), encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return ""
+
+
+def fb_public(f, admin=False):
+    keys = ("fid", "game", "n", "text", "d", "st", "reply", "rd") + (("pid",) if admin else ())
+    return {k: f.get(k, "") for k in keys}
+
+
+def fb_op(game, msg, conn):
+    """Feedback ops; returns the answer to send, or None when the op is not a feedback op."""
+    op = msg.get("op")
+    if op == "fb_add":
+        now = time.time()
+        if now - conn.get("fb_t", 0) < 20:
+            return {"op": "fb_ok", "err": "Bạn vừa gửi rồi, chờ một chút nhé"}
+        text = str(msg.get("text") or "").strip()[:500]
+        pid = str(msg.get("id") or "")[:40]
+        if len(text) < 3 or not pid:
+            return {"op": "fb_ok", "err": "Góp ý ngắn quá"}
+        items = fb_list()
+        if sum(1 for f in items if f.get("pid") == pid and f.get("st") == "moi") >= 20:
+            return {"op": "fb_ok", "err": "Bạn đã gửi nhiều góp ý chưa được đọc, chờ đội làm game trả lời nhé"}
+        conn["fb_t"] = now
+        items.append({"fid": f"{int(now * 1000):x}{random.randint(0, 255):02x}", "game": game, "pid": pid,
+                      "n": str(msg.get("name") or "Người chơi")[:30], "text": text,
+                      "d": time.strftime("%d/%m/%Y %H:%M"), "st": "moi", "reply": "", "rd": ""})
+        del items[:-3000]
+        fb_save()
+        return {"op": "fb_ok"}
+    if op == "fb_mine":
+        pid = str(msg.get("id") or "")[:40]
+        mine = [fb_public(f) for f in fb_list() if pid and f.get("pid") == pid]
+        return {"op": "fb_mine", "list": mine[::-1][:20]}
+    if op in ("fb_all", "fb_edit", "fb_del"):
+        key = admin_key()
+        if not key or str(msg.get("key") or "") != key:
+            return {"op": "fb_err", "err": "Sai mã quản trị"}
+        items = fb_list()
+        if op == "fb_edit" or op == "fb_del":
+            fid = str(msg.get("fid") or "")
+            f = next((x for x in items if x.get("fid") == fid), None)
+            if f is not None:
+                if op == "fb_del":
+                    items.remove(f)
+                else:
+                    if "text" in msg:
+                        f["text"] = str(msg.get("text") or "")[:500]
+                    if "reply" in msg:
+                        r = str(msg.get("reply") or "")[:500]
+                        if r != f.get("reply"):
+                            f["rd"] = time.strftime("%d/%m/%Y %H:%M") if r else ""
+                        f["reply"] = r
+                    if msg.get("st") in FB_STATES:
+                        f["st"] = msg["st"]
+                fb_save()
+        return {"op": "fb_all", "list": [fb_public(f, True) for f in items[::-1]]}
+    return None
+
+
+GOPY_PAGE = r"""<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Mplay - Góp ý người chơi</title>
+<style>body{font-family:sans-serif;background:#17132A;color:#fff;margin:0;padding:12px}
+h2{margin:6px 0}.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+select,button,textarea{font-family:inherit;font-size:15px;border-radius:10px;border:0;padding:8px 10px}
+button{background:#5b3fd6;color:#fff}button.del{background:#b33}button.ok{background:#2a8a4a}
+.c{background:#241D42;border-radius:12px;padding:10px;margin:10px 0;line-height:1.45}
+.c.moi{border-left:5px solid #FFD23F}.m{color:#aaa;font-size:13px}textarea{width:100%;box-sizing:border-box;min-height:60px;background:#fff;color:#000;margin:4px 0}
+#st{color:#FFD23F}</style>
+<h2>💬 Góp ý người chơi</h2><div id=st>Đang kết nối…</div>
+<div class=bar><select id=fg><option value="">Tất cả game</option></select>
+<select id=fs><option value="">Mọi trạng thái</option><option value=moi>🆕 Mới gửi</option><option value=xem>👀 Đã xem</option>
+<option value=sua>✅ Đã sửa</option><option value=khong>🚫 Chưa làm được</option></select><button onclick=load()>↻ Tải lại</button></div>
+<div id=list></div>
+<script>
+var KEY=(location.pathname.match(/tk-([0-9a-f]+)/)||[])[1]||"",ws,ALL=[],ST={moi:"🆕 Mới gửi",xem:"👀 Đã xem",sua:"✅ Đã sửa",khong:"🚫 Chưa làm được"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function send(o){o.key=KEY;if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else{conn(function(){ws.send(JSON.stringify(o))})}}
+function conn(f){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://")+location.host+"/ws/admin");
+ ws.onopen=function(){document.getElementById("st").textContent="";f&&f()};
+ ws.onclose=function(){document.getElementById("st").textContent="Mất kết nối — bấm Tải lại"};
+ ws.onmessage=function(e){var d=JSON.parse(e.data);if(d.op=="fb_err"){document.getElementById("st").textContent=d.err}if(d.op=="fb_all"){ALL=d.list;draw()}}}
+function load(){send({op:"fb_all"})}
+function draw(){var g=document.getElementById("fg"),s=document.getElementById("fs").value,gv=g.value,games={};
+ ALL.forEach(function(f){games[f.game]=1});var o='<option value="">Tất cả game</option>';Object.keys(games).sort().forEach(function(k){o+='<option'+(k==gv?' selected':'')+'>'+esc(k)+'</option>'});g.innerHTML=o;
+ var rows=ALL.filter(function(f){return(!gv||f.game==gv)&&(!s||f.st==s)}),nm=ALL.filter(function(f){return f.st=="moi"}).length;
+ document.getElementById("st").textContent="Tổng "+ALL.length+" góp ý · "+nm+" mới chưa đọc";
+ document.getElementById("list").innerHTML=rows.map(function(f){var opt="";for(var k in ST)opt+='<option value='+k+(f.st==k?' selected':'')+'>'+ST[k]+'</option>';
+  return '<div class="c '+f.st+'" id="c'+f.fid+'"><b>'+esc(f.n)+'</b> · 🎮 '+esc(f.game)+'<div class=m>'+esc(f.d)+' · máy '+esc(f.pid).slice(0,8)+'</div>'+
+  '<textarea id="t'+f.fid+'">'+esc(f.text)+'</textarea>💬 Trả lời người chơi:<textarea id="r'+f.fid+'" placeholder="(không bắt buộc)">'+esc(f.reply)+'</textarea>'+
+  '<div class=bar><select id="s'+f.fid+'">'+opt+'</select><button class=ok data-id="'+f.fid+'" onclick="save(this.dataset.id)">💾 Lưu</button><button class=del data-id="'+f.fid+'" onclick="del(this.dataset.id)">🗑 Xoá</button></div></div>'}).join("")||"<p>Chưa có góp ý.</p>"}
+function save(id){send({op:"fb_edit",fid:id,text:document.getElementById("t"+id).value,reply:document.getElementById("r"+id).value,st:document.getElementById("s"+id).value})}
+function del(id){if(confirm("Xoá góp ý này?"))send({op:"fb_del",fid:id})}
+document.getElementById("fg").onchange=draw;document.getElementById("fs").onchange=draw;load();
+</script>"""
+
+
+def write_gopy_page():
+    if not STATS_WEB:
+        return
+    try:
+        os.makedirs(STATS_WEB, exist_ok=True)
+        with open(os.path.join(STATS_WEB, "gopy.html"), "w", encoding="utf-8") as f:
+            f.write(GOPY_PAGE)
+    except Exception as e:
+        log.warning("cannot write feedback page: %s", e)
+
+
 async def publish_rooms():
     """Every few seconds write live/rooms.json (open rooms of the web games) for apps such as
     mkodi to show without joining anything. Only rewritten when it changes."""
@@ -759,6 +907,7 @@ async def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     write_stats_page()
+    write_gopy_page()
     server = await asyncio.start_server(handle, "0.0.0.0", args.port)
     for sock in server.sockets:
         sock.setsockopt(__import__("socket").IPPROTO_TCP, __import__("socket").TCP_NODELAY, 1)

@@ -25,7 +25,7 @@ var MP = (function () {
     var html =
       '<div id="mpDialog"><div class="box"><div class="title" id="mpDlgTitle"></div><div class="msg" id="mpDlgMsg"></div><div class="row" id="mpDlgBtns"></div></div></div>' +
       '<div id="mpToast"></div>' +
-      '<div id="mpChatBox"><div class="box"><div style="font-size:20px;font-weight:700;text-align:center">💬 Nhắn tin</div>' +
+      '<div id="mpChatBox"><div class="box"><div style="font-size:20px;font-weight:700;text-align:center" id="mpChatTitle">💬 Nhắn tin</div>' +
       '<input id="mpChatInput" maxlength="120" placeholder="Gõ tin nhắn rồi bấm OK / Enter" autocomplete="off">' +
       '<div class="row"><div class="btn small" id="mpChatSend">Gửi</div><div class="btn small" id="mpChatCancel">Huỷ</div></div></div></div>' +
       '<div class="coins" id="mpCoins"></div>';
@@ -96,7 +96,7 @@ var MP = (function () {
   MP.dialog = function (title, msg, buttons, opts) {
     dlgCancel = opts && opts.onCancel || null;
     $("mpDlgTitle").textContent = title;
-    $("mpDlgMsg").textContent = msg || "";
+    if (opts && opts.html) $("mpDlgMsg").innerHTML = msg || ""; else $("mpDlgMsg").textContent = msg || "";
     var row = $("mpDlgBtns");
     row.innerHTML = "";
     (buttons || []).forEach(function (b) {
@@ -449,13 +449,63 @@ var MP = (function () {
     MP.dialog("💬 Nhắn tin", "Chọn câu có sẵn hoặc tự gõ.", btns);
   };
   function chatBoxOpen() { return $("mpChatBox").classList.contains("on"); }
-  function openChatBox() {
+  var boxSend = null; // what "Gửi" does: chat (null) or the feedback box
+  function openChatBox(title, max, hint, onSend) {
+    boxSend = typeof onSend === "function" ? onSend : null;
+    $("mpChatTitle").textContent = typeof title === "string" ? title : "💬 Nhắn tin";
     $("mpChatBox").classList.add("on");
     var input = $("mpChatInput");
+    input.maxLength = typeof max === "number" ? max : 120;
+    input.placeholder = typeof hint === "string" ? hint : "Gõ tin nhắn rồi bấm OK / Enter";
     input.value = "";
     setTimeout(function () { input.focus(); }, 50);
   }
   function closeChatBox() { $("mpChatBox").classList.remove("on"); $("mpChatInput").blur(); }
+
+  // ------------------------------------------------------------------ player feedback (Góp ý), kept on the Mplay server
+  // Players write ideas / bugs; they see their own notes with the status and the team's answer.
+  // The team reads, answers, edits or deletes them on the secret admin page of the server (gopy.html).
+  MP.playerId = function () {
+    var id = store.get("pm_pid", "");
+    if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store.set("pm_pid", id); }
+    return id;
+  };
+  var FB_ST = { moi: "🆕 Mới gửi", xem: "👀 Đã xem", sua: "✅ Đã sửa", khong: "🚫 Chưa làm được" };
+  MP.feedback = function () {
+    MP.dialog("💬 Góp ý cho game",
+      "Bạn thấy lỗi, thấy khó, hay muốn thêm gì? Viết cho đội làm game nhé — mỗi góp ý đều được đọc và trả lời.",
+      [["✍ Viết góp ý", writeFeedback], ["📬 Góp ý của tôi", myFeedback], ["Đóng", null]]);
+  };
+  function writeFeedback() {
+    openChatBox("✍ Góp ý cho game", 500, "Gõ góp ý rồi bấm OK / Enter", function (text) {
+      text = String(text || "").trim();
+      if (text.length < 3) { MP.toast("Góp ý ngắn quá"); return; }
+      var done = false;
+      net.on("fb_ok", function (d) {
+        done = true;
+        if (d.err) MP.toast(d.err, 3000);
+        else MP.dialog("Cảm ơn bạn! 💛", "Góp ý đã được gửi. Xem câu trả lời ở mục \"📬 Góp ý của tôi\".", [["OK", null]]);
+      });
+      net.send({ op: "fb_add", id: MP.playerId(), name: name, text: text });
+      setTimeout(function () { if (!done) MP.toast("Chưa gửi được — kiểm tra mạng rồi thử lại", 3000); }, 6000);
+    });
+  }
+  function myFeedback() {
+    var done = false;
+    net.on("fb_mine", function (d) {
+      done = true;
+      var list = d.list || [];
+      if (!list.length) { MP.dialog("📬 Góp ý của tôi", "Bạn chưa gửi góp ý nào.", [["✍ Viết góp ý", writeFeedback], ["Đóng", null]]); return; }
+      var html = list.map(function (f) {
+        return '<div class="btn small" style="display:block;text-align:left;margin:6px 0;padding:8px 10px;border-radius:10px;white-space:normal;max-width:640px">' +
+          '<small style="color:#d89a00">' + esc(f.d || "") + " · " + (FB_ST[f.st] || FB_ST.moi) + "</small><br>" + esc(f.text) +
+          (f.reply ? '<br><span style="color:#7fe0a0">💬 Đội làm game: ' + esc(f.reply) + "</span>" : "") + "</div>";
+      }).join("");
+      MP.dialog("📬 Góp ý của tôi", html, [["✍ Viết thêm", writeFeedback], ["Đóng", null]], { html: true });
+    });
+    net.send({ op: "fb_mine", id: MP.playerId() });
+    setTimeout(function () { if (!done) MP.toast("Chưa tải được — kiểm tra mạng rồi thử lại", 3000); }, 6000);
+  }
 
   // ------------------------------------------------------------------ keys (remote, gamepad, keyboard)
   window.mplayBack = function () {
@@ -494,7 +544,7 @@ var MP = (function () {
     e.preventDefault();
     if (back) { window.mplayBack(); return; }
     if (!dialogOpen() && MP.current === "game" && MP.onGameKey && MP.onGameKey(dir, ok)) return;
-    if (dir) moveFocus(dir);
+    if (dir) { if (!(MP.onNav && !dialogOpen() && MP.onNav(dir, focused))) moveFocus(dir); }
     else if (ok && focused) focused.click();
   }
 
@@ -513,7 +563,7 @@ var MP = (function () {
     injectParts();
     net.game = opts.game;
     if (opts.zoom) MP.zoomSel = MP.zoomSel.concat(opts.zoom);
-    $("mpChatSend").onclick = function () { MP.sendChat($("mpChatInput").value); closeChatBox(); };
+    $("mpChatSend").onclick = function () { var v = $("mpChatInput").value, f = boxSend; closeChatBox(); if (f) f(v); else MP.sendChat(v); };
     $("mpChatCancel").onclick = closeChatBox;
     ["keydown", "pointerdown", "click", "touchstart"].forEach(function (ev) { document.addEventListener(ev, snd.unlock, true); });
     document.addEventListener("keydown", onKey);

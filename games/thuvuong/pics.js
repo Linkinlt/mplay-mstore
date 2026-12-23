@@ -26,18 +26,20 @@ var PIX = (function () {
     return (attack && img(k + "a")) || img(k);
   }
   // portrait for story lines and the info bar (heroes have 4 moods: 0 calm, 1 happy, 2 serious, 3 sad)
-  var PT = { elder: "pt_elder", garrot: "pt_garrot", morvan: "pt_morvan", zerath: "pt_zerath", fox: "pt_fox", unicorn: "pt_unicorn" };
+  var PT = { rac: "darkknight", selene: "priestboss", huyetlong: "demon", elder: "pt_elder", garrot: "pt_garrot", morvan: "pt_morvan", zerath: "pt_zerath", fox: "pt_fox", unicorn: "pt_unicorn" };
   function portrait(who, look, mood) {
     if (HUMAN[look]) return img("pt_" + look + (mood || 0));
     return img(PT[who] || "");
   }
   // close-up picture for the skill cut-in
   var CI = { hero: "ci_hero", priest: "ci_priest", tank: "ci_tank", archer: "ci_archer", unicorn: "ci_unicorn", wolf: "ci_wolf", priestboss: "ci_morvan", demon: "ci_zerath" };
-  function cutin(look, cls) { var k = BOSS[cls] || look; return CI[k] ? img(CI[k]) : null; }
+  function cutin(look, cls) { if (cls && !BOSS[cls] && (look === "priestboss" || look === "demon")) return null; var k = BOSS[cls] || look; return CI[k] ? img(CI[k]) : null; }
   // the close-up fight background for a board map
   var BG = { village: "bg_village", forest: "bg_forest", pass: "bg_pass", town: "bg_town", lake: "bg_lake", volcano: "bg_volcano", ruins: "bg_ruins",
-    fortress: "bg_fortress", sanctuary: "bg_sanctuary", peak: "bg_peak", arena: "bg_village" };
+    fortress: "bg_fortress", sanctuary: "bg_sanctuary", peak: "bg_peak", arena: "bg_village",
+    harbor: "bg_town", reef: "bg_lake", turtle: "bg_forest", crystal: "bg_pass", valley: "bg_volcano", sunken: "bg_ruins", icetower: "bg_fortress", throne: "bg_peak" };
   function bgOf(map) { return img(BG[map] || "bg_village"); }
+  function bgName(map) { return BG[map] || "bg_village"; }
   function bgUrl(map) { return src(BG[map] || "bg_village"); }
   // start loading everything in the background so the first fight does not wait
   function preload() {
@@ -54,5 +56,5 @@ var PIX = (function () {
     var i = 0;
     (function step() { for (var n = 0; n < 8 && i < list.length; n++, i++) img(list[i]); if (i < list.length) setTimeout(step, 120); })();
   }
-  return { img: img, key: key, pic: pic, portrait: portrait, cutin: cutin, bgOf: bgOf, bgUrl: bgUrl, preload: preload, WIDE: WIDE, HUMAN: HUMAN };
+  return { img: img, key: key, pic: pic, portrait: portrait, cutin: cutin, bgOf: bgOf, bgUrl: bgUrl, bgName: bgName, preload: preload, WIDE: WIDE, HUMAN: HUMAN };
 })();
