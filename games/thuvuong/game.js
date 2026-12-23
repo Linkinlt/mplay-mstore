@@ -119,7 +119,7 @@
       for (i = 0; i < cnt; i++) foes.push({ cls: pool[(Math.random() * pool.length) | 0], lv: lvl, x: 8 + ((Math.random() * 6) | 0), y: (Math.random() * H) | 0, dark: Math.random() < 0.5 });
       if (fl % 5 === 0) foes.push({ cls: ["garrot", "morvan", "zerath"][((fl / 5) | 0) % 3], lv: lvl + 2, x: 12, y: 4, boss: true });
     }
-    B = { mode: mode, map: TV.MAPS[mapName], mapName: mapName, units: [], turn: 1, phase: "player", state: "select", cur: { x: 1, y: 4 },
+    B = { mode: mode, map: TV.MAPS[mapName], mapName: mapName, units: [], turn: 1, phase: "player", state: "select", cur: { x: 1, y: 4 }, auto: +store.get("tvk_auto", 0) === 1,
       fx: [], banner: "", bannerT: 0, busy: 0, sel: null, reach: null, targets: null, gold: 0, tamed: [], log: [] };
     // party
     var starts = [];
@@ -137,6 +137,7 @@
     resize();
     banner("Lượt 1 · Phe ta", "#7fd0ff");
     sfx("start");
+    if (B.auto) { MP.toast("🤖 Đang tự đánh — bấm OK hoặc Quay lại để tắt", 2500); later(1600, autoStep); }
   }
   function avgLv() {
     var l = deployList();
@@ -210,12 +211,14 @@
 
   // ------------------------------------------------------------------ actions
   function attackPow(u) { return u.atk * (1 + (u.buffAT > 0 ? u.buffA : 0)); }
-  function defPow(t) { return t.def * (1 + (t.buffDT > 0 ? t.buffD : 0)) * (tileAt(t.x, t.y) === "T" ? 1.15 : 1); }
+  function defPow(t) { return t.def * (1 + (t.buffDT > 0 ? t.buffD : 0)) * (tileAt(t.x, t.y) === "T" ? 1.15 : 1) * (t.guard ? 1.6 : 1); }
   function calcDamage(u, t, sk) {
     var kind = sk ? sk.kind : "phys", pow = sk ? sk.pow : 1, dmg;
     if (kind === "mag") dmg = u.mag * pow * (1 + (u.buffAT > 0 ? u.buffA * 0.5 : 0)) - t.res * 0.5;
     else dmg = attackPow(u) * pow - defPow(t) * 0.75;
     if (sk && isHoly(sk.id) && isDarkUnit(t)) dmg *= 2;
+    if (t.guard) dmg *= 0.75; // standing guard: a quarter less from every hit
+    if (u.side === "e" && diffMode() === 0) dmg *= 0.75; // easy mode: enemies hit softer
     return Math.max(1, Math.round(dmg));
   }
   function hitChance(u, t, sk) {
@@ -258,6 +261,7 @@
   // The result is rolled first; then the close-up fight scene shows it (if turned on), then the board applies it.
   function perform(u, skId, cx, cy, done) {
     var sk = skId ? SK[skId] : null;
+    u.didAct = true;
     if (sk) { sk.id = skId; u.mp -= sk.mp; }
     B.busy++;
     var tx = cx - u.x, ty = cy - u.y;
@@ -347,6 +351,10 @@
       FIGHT.start({ a: u, t: scene.t, sk: sk, skId: skId, map: B.mapName, out: scene.out, hp0: scene.t ? scene.t.hp : 0, cut: big }, apply);
     } else apply();
   }
+  // difficulty: 0 easy (enemies hit a quarter softer), 1 normal
+  function diffMode() { return +store.get("tvk_diff", 0) === 1 ? 1 : 0; }
+  function diffName(v) { return v === 1 ? "Thường" : "Dễ"; }
+  function diffToggle() { var v = 1 - diffMode(); store.set("tvk_diff", v); MP.toast("⚖ Độ khó: " + diffName(v), 1800); return v; }
   // how much of the close-up fight scene to show: 2 every action, 1 only big skills, 0 never
   function cineMode() { var v = +store.get("tvk_cine", 2); return v === 0 || v === 1 ? v : 2; }
   function cineName(v) { return v === 0 ? "Tắt" : v === 1 ? "Chỉ chiêu lớn" : "Mọi đòn"; }
@@ -402,6 +410,13 @@
     u.walkDone = function () { B.busy--; done(); };
     sfx("step");
   }
+  // a unit that waits stands guard until our next turn: more defence, less damage taken
+  function guardUnit(u) {
+    if (u.ko || u.guard) return;
+    u.guard = true;
+    popup(u, "🛡 Thủ", "#c0d8ff");
+    B.fx.push({ k: "ring", x: u.x, y: u.y, t: 0, col: "#9cc8ff" });
+  }
   function finishUnit(u) {
     u.acted = true; u.moved = true;
     B.sel = null; B.state = "select"; B.reach = null; B.targets = null;
@@ -415,8 +430,8 @@
     if (atkT) btns.push(["⚔ Tấn công", function () { startTarget(u, null); }]);
     if (u.skills.length) btns.push(["✨ Kỹ năng", function () { skillMenu(u); }]);
     var have = Object.keys(S.items).filter(function (k) { return S.items[k] > 0; });
-    if (have.length) btns.push(["🎒 Vật phẩm", function () { itemMenu(u); }]);
-    btns.push(["⏳ Chờ", function () { finishUnit(u); }]);
+    if (have.length && !u.usedItem) btns.push(["🎒 Vật phẩm", function () { itemMenu(u); }]);
+    btns.push(["🛡 Thủ (chờ)", function () { guardUnit(u); finishUnit(u); }]);
     btns.push(["↩ Quay lại", function () { cancelMove(); }]);
     MP.dialog(u.name + " · Lv " + u.lv, "❤ " + u.hp + "/" + u.mhp + "   🔷 " + u.mp + "/" + u.mmp, btns, { onCancel: cancelMove });
   }
@@ -488,18 +503,21 @@
     B.state = "busy";
     if (key && key.indexOf("item:") === 0) {
       var t = B.units.filter(function (o) { return o.side === u.side && o.x === B.cur.x && o.y === B.cur.y; })[0];
-      useItem(u, key.slice(5), t, function () { finishUnit(u); });
+      // using an item does not end the turn: the unit can still attack, use a skill or guard
+      useItem(u, key.slice(5), t, function () { u.usedItem = true; B.sel = u; B.targets = null; if (checkEnd()) return; actionMenu(u); });
       return;
     }
     perform(u, key, B.cur.x, B.cur.y, function () { finishUnit(u); });
   }
   function battleMenu() {
     var btns = [
-      ["⏭ Kết thúc lượt", function () { B.units.forEach(function (u) { if (u.side === "p") u.acted = true; }); enemyPhase(); }],
+      ["⏭ Kết thúc lượt (ai chưa đi sẽ Thủ)", function () { B.units.forEach(function (u) { if (u.side === "p" && !u.ko && !u.acted) { guardUnit(u); u.acted = true; } }); enemyPhase(); }],
       ["🎯 Mục tiêu", function () { MP.toast(goalText(), 2500); }],
     ];
     if (B.mode.kind !== "story") btns.push(["🏃 Rút lui", function () { endBattle(false, true); }]);
     else btns.push(["🏳 Bỏ trận (về bản đồ)", function () { endBattle(false, true); }]);
+    btns.unshift(["🤖 Tự đánh: " + (B.auto ? "BẬT" : "Tắt"), function () { setAuto(!B.auto); }]);
+    btns.push(["⚖ Độ khó: " + diffName(diffMode()), function () { diffToggle(); battleMenu(); }]);
     btns.push(["🎬 Cảnh đánh: " + cineName(cineMode()), function () { cineToggle(); battleMenu(); }]);
     btns.push(["📖 Cách chơi", help], ["🔊 Âm thanh", function () { MP.soundDialog(); }], ["▶ Tiếp tục", null]);
     MP.dialog("Lượt " + B.turn, goalText(), btns);
@@ -521,12 +539,42 @@
     else if (B.state === "menu" && B.sel && !MP.dialogOpen()) actionMenu(B.sel);
   }
   function backPressed() {
+    if (B.auto && B.phase === "player") { setAuto(false); return true; }
     if (B.busy || B.phase !== "player") return true;
     if (B.state === "menu") { cancelMove(); return true; }
     if (B.state === "move") { cancelMove(); return true; }
     if (B.state === "target") { B.targets = null; actionMenu(B.sel); return true; }
     if (B.state === "select") { if (B.showEnemy) { B.showEnemy = null; return true; } battleMenu(); return true; }
     return true;
+  }
+
+  // ------------------------------------------------------------------ auto battle: the computer plays our side (skills first, then plain attacks)
+  function setAuto(on) {
+    B.auto = !!on;
+    store.set("tvk_auto", B.auto ? 1 : 0);
+    MP.toast(B.auto ? "🤖 Tự đánh: BẬT (bấm OK hoặc Quay lại để tắt)" : "🤖 Tự đánh: Tắt", 2200);
+    if (B.auto && B.phase === "player") { if (B.state !== "select") cancelMove(); later(400, autoStep); }
+  }
+  function autoStep() {
+    if (!B || B.over || !B.auto || B.phase !== "player") return;
+    if (B.busy || FIGHT.active() || MP.dialogOpen() || B.state === "busy") { later(250, autoStep); return; }
+    var r = readyUnits();
+    if (!r.length) return;
+    // the others first, the hero (whose fall loses the battle) last
+    r.sort(function (a, b) { return (a.cls === "phong") - (b.cls === "phong"); });
+    var u = r[0];
+    B.sel = u; B.state = "busy"; B.reach = null; B.targets = null; B.cur.x = u.x; B.cur.y = u.y;
+    u.didAct = false;
+    if (!u.usedItem && u.hp < u.mhp * (u.cls === "phong" ? 0.55 : 0.4)) {
+      var pot = ["hipotion", "potion"].filter(function (k) { return (S.items[k] || 0) > 0 && !(k === "hipotion" && u.mhp - u.hp < 120); })[0];
+      if (pot) { useItem(u, pot, u, function () { u.usedItem = true; B.state = "select"; later(200, autoStep); }); return; }
+    }
+    aiAct(u, function () {
+      if (!B || B.over) return;
+      if (!u.didAct) guardUnit(u); // nothing in reach: stand guard
+      if (!u.acted) finishUnit(u);
+      later(250, autoStep);
+    });
   }
 
   // ------------------------------------------------------------------ enemy turn (AI)
@@ -567,8 +615,9 @@
         var sk = k ? SK[k] : null, rng = sk ? sk.rng : u.rng;
         foes.forEach(function (t) {
           if (!inRange(u, t, rng)) return;
-          var d = calcDamage(u, t, sk ? (sk.id = k, sk) : null), sc = Math.min(d, t.hp) + (d >= t.hp ? 60 : 0) - sp.d * 0.5 + (sk && sk.area === 1 ? 6 : 0) - (k ? 3 : 0);
+          var d = calcDamage(u, t, sk ? (sk.id = k, sk) : null), sc = Math.min(d, t.hp) + (d >= t.hp ? 60 : 0) - sp.d * 0.5 + (sk && sk.area === 1 ? 6 : 0) - (k ? (u.side === "p" ? -12 : 3) : 0);
           if (tileAt(sp.x, sp.y) === "T") sc += 3;
+          if (u.side === "p") { var dg0 = dangerAt(u, sp.x, sp.y, t, d); sc -= u.cls === "phong" ? (dg0 >= u.hp * 0.65 ? 200 + dg0 : dg0 * 1.1) : dg0 * 0.5; }
           options.push({ x: sp.x, y: sp.y, k: k, t: t, sc: sc });
         });
       });
@@ -590,12 +639,36 @@
       moveUnitTo(u, best.x, best.y, function () { u.x = best.x; u.y = best.y; perform(u, best.k, best.t.x, best.t.y, done); });
       return;
     }
+    // nobody in reach: our side (auto) takes a safe tile close to friends and lets the enemy come
+    if (u.side === "p") {
+      var friends = B.units.filter(function (t) { return t.side === "p" && !t.ko && t !== u; });
+      var dm2 = distMap(foes, u.fly), pick = null, ps = -1e9;
+      spots.forEach(function (sp) {
+        var dg = dangerAt(u, sp.x, sp.y, null, 0), fr = friends.length ? Math.min.apply(null, friends.map(function (f) { return Math.abs(f.x - sp.x) + Math.abs(f.y - sp.y); })) : 0;
+        var sc = -dg * (u.cls === "phong" ? 1.5 : 0.4) - dm2[sp.y * W + sp.x] * 0.6 - Math.max(0, fr - 2) * 2 + (tileAt(sp.x, sp.y) === "T" ? 3 : 0);
+        if (sc > ps) { ps = sc; pick = sp; }
+      });
+      if (!pick || (pick.x === u.x && pick.y === u.y)) { done(); return; }
+      moveUnitTo(u, pick.x, pick.y, function () { u.x = pick.x; u.y = pick.y; later(120, done); });
+      return;
+    }
     // nobody in reach: walk toward the nearest foe
     if (u.boss) { done(); return; }
     var dm = distMap(foes, u.fly), bestSpot = null, bd = 1e9;
     spots.forEach(function (sp) { var d = dm[sp.y * W + sp.x] + (tileAt(sp.x, sp.y) === "T" ? -0.3 : 0); if (d < bd) { bd = d; bestSpot = sp; } });
     if (!bestSpot || (bestSpot.x === u.x && bestSpot.y === u.y)) { done(); return; }
     moveUnitTo(u, bestSpot.x, bestSpot.y, function () { u.x = bestSpot.x; u.y = bestSpot.y; later(120, done); });
+  }
+  // How much damage our unit could take next enemy turn standing on (x, y) (the target it kills does not count).
+  function dangerAt(u, x, y, target, dmg) {
+    var ox = u.x, oy = u.y, sum = 0;
+    u.x = x; u.y = y;
+    B.units.forEach(function (e) {
+      if (e.side === u.side || e.ko || (e === target && dmg >= e.hp)) return;
+      if (dist(u, e) <= e.mov + e.rng[1]) sum += calcDamage(e, u, null);
+    });
+    u.x = ox; u.y = oy;
+    return sum >= u.hp ? sum + 80 : sum * 0.5;
   }
   // Walking distance (around water and rocks, ignoring units) from every tile to the nearest of the targets.
   function wakeNear(u) {
@@ -623,7 +696,7 @@
     B.units.forEach(function (u) {
       if (u.buffAT > 0) u.buffAT--;
       if (u.buffDT > 0) u.buffDT--;
-      if (u.side === "p") { u.acted = false; u.moved = false; if (u.stun) { u.stun = 0; u.acted = true; } }
+      if (u.side === "p") { u.acted = false; u.moved = false; u.guard = false; u.usedItem = false; if (u.stun) { u.stun = 0; u.acted = true; } }
       if (!u.ko) u.mp = Math.min(u.mmp, u.mp + 2); // a little mana back each turn
     });
     B.phase = "player"; B.state = "select";
@@ -631,6 +704,7 @@
     var r = readyUnits()[0];
     if (r) { B.cur.x = r.x; B.cur.y = r.y; }
     if (!readyUnits().length) later(600, enemyPhase);
+    else if (B.auto) later(900, autoStep);
   }
   function checkEnd() {
     if (!B || B.over) return true;
@@ -956,7 +1030,7 @@
       if (sx < OX + T * W - T * 2.5) {
         ctx.fillStyle = "#e8e0ff"; ctx.font = Math.round(h * 0.2) + "px sans-serif";
         ctx.fillText("⚔" + Math.round(attackPow(u)) + "  🛡" + u.def + "  ✨" + u.mag + "  👟" + u.mov, sx, y0 + h * 0.3);
-        ctx.fillText((u.buffAT > 0 ? "Công↑ " : "") + (u.buffDT > 0 ? "Thủ↑ " : "") + (tileAt(u.x, u.y) === "T" ? "🌲 rừng +thủ" : ""), sx, y0 + h * 0.72);
+        ctx.fillText((u.guard ? "🛡Thủ " : "") + (u.buffAT > 0 ? "Công↑ " : "") + (u.buffDT > 0 ? "Thủ↑ " : "") + (tileAt(u.x, u.y) === "T" ? "🌲 rừng +thủ" : ""), sx, y0 + h * 0.72);
       }
     } else {
       ctx.fillStyle = "#e8e0ff"; ctx.font = "700 " + fs + "px sans-serif";
@@ -986,6 +1060,7 @@
   MP.onGameKey = function (dir, ok) {
     if (!B) return false;
     if (FIGHT.active()) { if (ok) FIGHT.skip(); return true; }
+    if (B.auto && B.phase === "player" && ok) { setAuto(false); return true; }
     if (dir) {
       if (B.phase !== "player" || B.busy) return true;
       var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
@@ -1257,7 +1332,7 @@
     MP.dialog("📖 Cách chơi Thú Vương Ký",
       "Đánh theo lượt trên ô vuông. Mỗi lượt, mỗi người của bạn đi một lần rồi tới lượt địch.\n\n" +
       "Remote:\n• Mũi tên: di chuyển khung chọn\n• OK: chọn nhân vật → chọn ô để đi (ô xanh) → chọn hành động\n• Back: quay lại / menu trận\n• Menu: nhảy tới nhân vật chưa đi\n\n" +
-      "• Rừng 🌲 tăng thủ và né, nhưng đi tốn 2 bước\n• Kỹ năng tốn MP, mỗi lượt hồi 2 MP\n• Thú hoang: đánh xuống dưới 35% máu rồi dùng Thú Vương Ấn để thu phục. Thú mắt đỏ (bị nhiễm) cần Tịnh Hóa\n" +
+      "• 🛡 Thủ (chờ): đứng thủ tới lượt sau, thủ tăng nhiều và bị đánh nhẹ hơn\n• 🎒 Vật phẩm: dùng xong vẫn được đánh hoặc dùng kỹ năng (mỗi lượt 1 lần)\n• 🤖 Tự đánh (trong menu trận): máy tự đi, dùng kỹ năng trước, hết MP thì đánh thường\n• Rừng 🌲 tăng thủ và né, nhưng đi tốn 2 bước\n• Kỹ năng tốn MP, mỗi lượt hồi 2 MP\n• Thú hoang: đánh xuống dưới 35% máu rồi dùng Thú Vương Ấn để thu phục. Thú mắt đỏ (bị nhiễm) cần Tịnh Hóa\n" +
       "• Lên cấp học kỹ năng mới; tới mốc Lv 10 / 20 / 35 nhân vật đổi danh hiệu, mạnh hơn và đổi trang phục\n" +
       "• Khó quá: vào 🐾 Săn thú luyện cấp, rèn vũ khí ở ⚒ Lò rèn, mua thuốc ở 🏪 Cửa hàng\n• Game tự lưu sau mỗi trận, có 3 ô lưu tay.\n\nĐiện thoại: chạm ô để chọn; chạm thanh thông tin dưới cùng = quay lại / menu.", [["OK", null]]);
   }
@@ -1274,7 +1349,7 @@
     if (id === "game") resize();
     document.body.className = document.body.className.replace(/ ?ingame/g, "") + (id === "game" ? " ingame" : "");
     if (id === "world") setTimeout(drawWorld, 30);
-    if (id === "home") { $("contBtn").style.display = store.get("tvk_last", "") !== "" && slotInfo(+store.get("tvk_last", 0)) ? "" : "none"; $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); }
+    if (id === "home") { $("contBtn").style.display = store.get("tvk_last", "") !== "" && slotInfo(+store.get("tvk_last", 0)) ? "" : "none"; $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); $("diffBtn").textContent = "⚖ Độ khó: " + diffName(diffMode()); }
     if (MP.song) MP.song("theme");
   };
   window.addEventListener("resize", function () { setRotation(); resize(); });
@@ -1300,6 +1375,7 @@
       load: function () { saveMenu(true); },
       help: help,
       cine: function () { cineToggle(); $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); },
+      diff: function () { diffToggle(); $("diffBtn").textContent = "⚖ Độ khó: " + diffName(diffMode()); },
       sound: function () { MP.soundDialog(); },
       next: function () { if (storyNext) storyNext(); },
       chapter: function (el) { playChapter(+el.getAttribute("data-n")); },
@@ -1343,6 +1419,6 @@
   MP.onShow("home");
   setRotation();
   if (MP.param("test")) window.TVG = { S: function () { return S; }, B: function () { return B; }, setS: function (s) { S = s; }, newSave: newSave, unitRec: unitRec,
-    startBattle: startBattle, goWorld: goWorld, aiAct: aiAct, finishUnit: finishUnit, readyUnits: readyUnits, enemyPhase: enemyPhase, perform: perform, reachOf: reachOf, story: story, endBattle: endBattle, okPressed: okPressed };
+    startBattle: startBattle, goWorld: goWorld, aiAct: aiAct, finishUnit: finishUnit, readyUnits: readyUnits, enemyPhase: enemyPhase, perform: perform, reachOf: reachOf, story: story, endBattle: endBattle, okPressed: okPressed, setAuto: setAuto, calcDamage: calcDamage };
   raf(frame);
 })();
