@@ -665,11 +665,10 @@
   };
   var QUICK = ["Chào cả nhà! 👋", "Bắn hay quá! 👍", "Để mình ngắm chút…", "Nhanh lên nào 😄", "Ui, trượt rồi 😅", "Coi chừng nha! 😏", "Ván nữa không?", "GG, ván hay!"];
   function chatMenu() {
-    if (role !== "solo" && MP.net.room) { MP.chatDialog(); return; }
+    if (role !== "solo" && MP.net.room) { MP.chatDialog(QUICK); return; }
+    // solo: the words show over your rider, a bot sometimes answers
     var me = M && M.units.filter(function (x) { return x.ctl === "me"; })[0];
-    MP.dialog("💬 Nói gì đó", "Câu nói hiện trên đầu nhân vật của bạn.", QUICK.map(function (q) {
-      return [q, function () { bubble(me, q); if (Math.random() < 0.6) setTimeout(function () { var b = M && M.units.filter(function (x) { return x.ctl === "bot" && x.alive; }); if (b && b.length) bubble(pick(b), pick(BOT_REPLY)); }, 1200); }];
-    }).concat([["Huỷ", null]]));
+    MP.chatDialog(QUICK, function (q) { bubble(me, q); if (Math.random() < 0.6) setTimeout(function () { var b = M && M.units.filter(function (x) { return x.ctl === "bot" && x.alive; }); if (b && b.length) bubble(pick(b), pick(BOT_REPLY)); }, 1200); });
   }
   function boomFx(x, y, r, big) {
     var sz = (r + 20) * 2.1;

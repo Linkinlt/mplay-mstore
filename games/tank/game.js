@@ -1187,18 +1187,20 @@
   }
   function pauseMenu() {
     if (role === "guest") {
-      MP.dialog("Đang chơi trong phòng của " + peerName, "", [["▶ Chơi tiếp", null], ["🚪 Rời phòng", quitToHome]]);
+      MP.dialog("Đang chơi trong phòng của " + peerName, "", [["▶ Chơi tiếp", null], ["💬 Nhắn tin", tankChat], ["🚪 Rời phòng", quitToHome]]);
       return;
     }
-    var two = S && S.two;
-    MP.dialog(two ? "Menu (game vẫn chạy)" : "⏸ Tạm dừng", "Bàn " + S.lv + " · Điểm " + S.players[0].score, [
-      ["▶ Chơi tiếp", null],
+    var two = S && S.two, items = [["▶ Chơi tiếp", null]];
+    if (MP.net.room) items.push(["💬 Nhắn tin", tankChat]);
+    MP.dialog(two ? "Menu (game vẫn chạy)" : "⏸ Tạm dừng", "Bàn " + S.lv + " · Điểm " + S.players[0].score, items.concat([
       ["🔁 Chơi lại bàn này", function () { newRun(S.lv, ons()); }],
       ["📖 Cách chơi", help],
       ["🔊 Âm thanh", function () { MP.soundDialog(); }],
       ["☰ Về menu", quitToHome],
-    ]);
+    ]));
   }
+  var TANK_QUICK = ["Chào cả đội! 👋", "Bắn hay quá! 👍", "Giữ ngôi sao nhé! ⭐", "Đi trước đây, yểm trợ mình!", "Cứu mình với! 🆘", "Ui, trúng đạn rồi 😅", "Ván nữa không?", "GG, chơi hay!"];
+  function tankChat() { MP.chatDialog(TANK_QUICK); }
   function help() {
     MP.dialog("📖 Cách chơi Xe tăng",
       "Diệt hết 20 xe địch để qua bàn. Đừng để địch bắn trúng ngôi sao vàng ở dưới.\n\n" +

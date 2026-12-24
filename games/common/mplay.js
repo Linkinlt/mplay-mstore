@@ -441,13 +441,44 @@ var MP = (function () {
   };
   net.on("chat", function (d) { MP.showChat(d.name || (net.names[d.from] || "Bạn chơi"), String(d.text || "").slice(0, 120)); });
   var QUICK = ["Chào cả nhà! 👋", "Hay quá! 👍", "Để mình nghĩ chút…", "Nhanh lên nào 😄", "Ui, sơ suất rồi 😅", "Chơi ván nữa nhé?", "Cảm ơn, ván hay!"];
-  MP.chatDialog = function () {
-    if (!net.room) { MP.toast("Nhắn tin dùng khi chơi online."); return; }
-    var btns = QUICK.map(function (q) { return [q, function () { MP.sendChat(q); }]; });
-    btns.push(["✍ Tự gõ…", openChatBox]);
-    btns.push(["Huỷ", null]);
-    MP.dialog("💬 Nhắn tin", "Chọn câu có sẵn hoặc tự gõ.", btns);
+  // the player's own quick phrases (saved on this device), shown before the built-in ones
+  var MYQ_MAX = 8;
+  MP.myQuick = function () {
+    var l; try { l = JSON.parse(store.get("mp_myquick", "[]")); } catch (e) { l = []; }
+    return Array.isArray(l) ? l.filter(function (x) { return typeof x === "string" && x; }).slice(0, MYQ_MAX) : [];
   };
+  function saveMyQuick(l) { store.set("mp_myquick", JSON.stringify(l.slice(0, MYQ_MAX))); }
+  // chatDialog(quick, send): quick = this game's built-in phrases, send = what to do with a phrase (default: online chat)
+  MP.chatDialog = function (quick, send) {
+    send = typeof send === "function" ? send : null;
+    if (!send && !net.room) { MP.toast("Nhắn tin dùng khi chơi online."); return; }
+    var go = send || MP.sendChat, mine = MP.myQuick();
+    var btns = mine.map(function (q) { return ["⭐ " + q, function () { go(q); }]; });
+    (quick && quick.length ? quick : QUICK).forEach(function (q) { btns.push([q, function () { go(q); }]); });
+    btns.push(["✍ Tự gõ…", function () { MP.typeBox("💬 Nhắn tin", 120, "Gõ tin nhắn rồi bấm OK / Enter", function (t) { t = String(t || "").trim(); if (t) go(t); }); }]);
+    btns.push(["⭐ Câu của tôi", function () { myQuickDialog(quick, send); }]);
+    btns.push(["Huỷ", null]);
+    MP.dialog("💬 Nhắn tin", "Chọn câu có sẵn, câu của bạn (⭐) hoặc tự gõ.", btns);
+  };
+  // add / remove the player's own phrases
+  function myQuickDialog(quick, send) {
+    var mine = MP.myQuick(), back = function () { MP.chatDialog(quick, send); };
+    var btns = [];
+    if (mine.length < MYQ_MAX) btns.push(["➕ Thêm câu mới", function () {
+      MP.typeBox("⭐ Thêm câu của tôi", 60, "Gõ câu hay dùng rồi bấm OK / Enter", function (t) {
+        t = String(t || "").trim().slice(0, 60);
+        if (t) { var l = MP.myQuick().filter(function (x) { return x !== t; }); l.push(t); saveMyQuick(l); MP.toast("Đã lưu câu ⭐"); }
+        myQuickDialog(quick, send);
+      });
+    }]);
+    mine.forEach(function (q, i) {
+      btns.push(["🗑 " + q, function () {
+        MP.dialog("Xoá câu này?", q, [["🗑 Xoá", function () { var l = MP.myQuick(); l.splice(i, 1); saveMyQuick(l); myQuickDialog(quick, send); }], ["Không", function () { myQuickDialog(quick, send); }]], { onCancel: function () { myQuickDialog(quick, send); } });
+      }]);
+    });
+    btns.push(["◀ Quay lại", back]);
+    MP.dialog("⭐ Câu của tôi", mine.length ? "Câu của bạn hiện đầu danh sách nhắn tin (tối đa " + MYQ_MAX + " câu). Chọn một câu để xoá." : "Bạn chưa có câu nào. Thêm những câu hay nói để gửi nhanh.", btns, { onCancel: back });
+  }
   function chatBoxOpen() { return $("mpChatBox").classList.contains("on"); }
   var boxSend = null; // what "Gửi" does: chat (null) or the feedback box
   function openChatBox(title, max, hint, onSend) {
@@ -460,6 +491,7 @@ var MP = (function () {
     input.value = "";
     setTimeout(function () { input.focus(); }, 50);
   }
+  MP.typeBox = function (title, max, hint, onSend) { openChatBox(title, max, hint, onSend || function () {}); };
   function closeChatBox() { $("mpChatBox").classList.remove("on"); $("mpChatInput").blur(); }
 
   // ------------------------------------------------------------------ player feedback (Góp ý), kept on the Mplay server
