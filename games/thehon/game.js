@@ -48,22 +48,24 @@
   function stars(n) { var s = ""; for (var i = 0; i < n; i++) s += "★"; return s; }
   function elIcons(c) { return c.kind === "m" ? ELEM[c.el[0]].icon + " " + ELEM[c.el[1]].icon : ""; }
   // opts: big, back, unknown, count, btn, extra class
+  // painted frames: one per family (img/f_<type>.webp); the first set (fa) and the second (fb) have slightly different windows
+  var FB = { cc: 1, ds: 1, spell: 1, trap: 1, equip: 1, field: 1 };
+  function elImgs(c) { return c.kind === "m" ? '<img src="img/el_' + c.el[0] + '.webp" alt=""> <img src="img/el_' + c.el[1] + '.webp" alt="">' : ""; }
+  // opts: big, back, unknown, count, btn, extra class, opp (an opponent's card back)
   function cardHTML(id, o) {
     o = o || {};
-    if (o.back) return '<div class="card back' + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") + "></div>";
+    if (o.back) return '<div class="card back pc' + (o.opp ? " opp" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") + "></div>";
     var c = C[id];
-    if (o.unknown) return '<div class="card unk' + (o.big ? " big" : "") + (o.btn ? " btn" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") + '><div class="nm">#' + ("00" + id).slice(-3) + '</div><div class="art">?</div></div>';
-    var t = TYPES[c.type], col = t.col;
-    var h = '<div class="card' + (o.big ? " big" : "") + (o.btn ? " btn" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") +
-      ' style="border-color:' + col + ';background:linear-gradient(160deg,' + col + ' 0%,#2a1a0c 70%)">' +
-      '<div class="rar" style="background:' + RAR[c.rar].col + '"></div><div class="nm">' + c.name + "</div>" +
-      '<div class="art" style="background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.25), rgba(0,0,0,.35)),' + col + '">' + artHTML(id, o.big) + "</div>";
+    if (o.unknown) return '<div class="card back pc opp' + (o.big ? " big" : "") + (o.btn ? " btn" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") + ' style="opacity:.55"></div>';
+    var t = TYPES[c.type];
+    var h = '<div class="card pc ' + (FB[c.type] ? "fb" : "fa") + (o.big ? " big" : "") + (o.btn ? " btn" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") +
+      ' style="background-image:url(img/f_' + c.type + '.webp)">' +
+      '<div class="art">' + artHTML(id, o.big) + '</div><div class="rar" style="background:url(img/gem_' + c.rar + '.webp) center / contain no-repeat"></div><div class="nm">' + c.name + "</div>";
     if (c.kind === "m") {
-      h += '<div class="st">' + stars(c.star) + '</div><div class="ty">' + t.icon + '</div><div class="el">' + elIcons(c) + "</div>" +
-        '<div class="ad">' + c.atk + " / " + c.def + "</div>";
+      h += '<div class="st">' + stars(c.star) + '</div><div class="el">' + elImgs(c) + "</div>" + '<div class="ad">' + c.atk + " / " + c.def + "</div>";
       if (o.big) h += '<div class="inf">' + t.name + " · " + c.lore + "</div>";
     } else {
-      h += '<div class="ty" style="top:90px">' + t.icon + '</div><div class="inf"' + (o.big ? "" : ' style="top:98px"') + ">" + (o.big ? t.name + ": " : "") + c.info.replace(/^[^:]+: /, "") + "</div>";
+      h += '<div class="inf">' + (o.big ? t.name + ": " : "") + c.info.replace(/^[^:]+: /, "") + "</div>";
     }
     if (o.big) h += '<div class="code">#' + ("00" + id).slice(-3) + " · Mật mã " + (o.code === false ? "????????" : c.code) + "</div>";
     if (o.count) h += '<div class="cnt">×' + o.count + "</div>";
@@ -129,20 +131,24 @@
   function playStep(gi) {
     if (gi > S.prog) { MP.toast("Chưa mở – thắng trận trước đã", 1600); return; }
     var x = STEPS[gi];
-    scene(x.step.pre, function () { startDuel(x.step.duel, { story: gi }); });
+    scene(x.step.pre, function () { startDuel(x.step.duel, { story: gi }); }, THV.CHAPTERS[x.ch].n);
   }
 
   // ------------------------------------------------------------------ scenes (story talk)
   var SC = null;
-  function scene(lines, then) {
+  function scene(lines, then, ch) {
     if (!lines || !lines.length) { then(); return; }
     SC = { lines: lines, i: 0, then: then };
+    $("scene").className = "screen ch" + (ch || 0);
     MP.show("scene");
     sceneLine();
   }
   function sceneLine() {
     var l = SC.lines[SC.i], who = l[0], p = who ? (THV.PEOPLE[who] || DL[who]) : null;
-    $("scFace").textContent = p ? p.icon : "🥁";
+    var port = who === "dong" ? "dong" + (l[2] ? "_" + l[2] : "") : PORT[who];
+    $("scFace").textContent = port ? "" : p ? p.icon : "🥁";
+    $("scFace").style.background = port ? "#3a2210 url(img/p_" + port + ".webp) center 15% / cover no-repeat" : "";
+    if (!who) { $("scFace").textContent = ""; $("scFace").style.background = "#3a2210 url(img/back.webp) center / cover no-repeat"; }
     $("scWho").textContent = p ? p.name : "";
     $("scText").textContent = l[1];
     $("scText").className = who ? "" : "narr";
@@ -424,7 +430,7 @@
   // slots: built once per duel
   var SLOT = {};
   function buildBoard() {
-    var pl = $("plane"), ys = { osz: 12, omz: 176, mz: 360, sz: 524 };
+    var pl = $("plane"), ys = { osz: 63, omz: 227, mz: 473, sz: 637 }, xs = [45, 185, 324, 464, 604];
     Array.prototype.slice.call(pl.querySelectorAll(".slot")).forEach(function (e) { e.parentNode.removeChild(e); });
     SLOT = {};
     ["osz", "omz", "mz", "sz"].forEach(function (row) {
@@ -432,7 +438,7 @@
       for (var c = 0; c < 5; c++) {
         var e = document.createElement("div");
         e.className = "slot" + (row === "osz" || row === "sz" ? " st2" : "");
-        e.style.left = 18 + c * 116 + "px"; e.style.top = ys[row] + "px";
+        e.style.left = xs[c] + "px"; e.style.top = ys[row] + "px";
         e.setAttribute("data-r", row); e.setAttribute("data-c", c);
         e.onclick = slotClick;
         pl.appendChild(e);
@@ -452,19 +458,19 @@
   function render(st) {
     G.view = st;
     var me = st.sides[0], op = st.sides[1], d = DL[G.key];
-    $("pOpp").innerHTML = '<div class="pf"><div class="face">' + d.icon + '</div><div class="who">' + d.name + "<small>Bài: " + op.deck.length + " · Tay: " + op.hand.length + "</small></div></div>" +
+    $("pOpp").innerHTML = '<div class="pf"><div class="face" style="background-image:url(img/p_' + (PORT[G.key] || "linh") + '.webp)"></div><div class="who">' + d.name + "<small>Bài: " + op.deck.length + " · Tay: " + op.hand.length + "</small></div></div>" +
       '<div class="lpbar"><i style="width:' + Math.min(100, op.lp / 80) + '%"></i></div><div class="lpnum">' + op.lp + "</div>";
-    $("pMe").innerHTML = '<div class="pf"><div class="face">🥁</div><div class="who">Đồng (bạn)<small>Bài: ' + me.deck.length + " · " + realm().name + "</small></div></div>" +
+    $("pMe").innerHTML = '<div class="pf"><div class="face" style="background-image:url(img/p_dong.webp)"></div><div class="who">Đồng (bạn)<small>Bài: ' + me.deck.length + " · " + realm().name + "</small></div></div>" +
       '<div class="lpbar"><i style="width:' + Math.min(100, me.lp / 80) + '%"></i></div><div class="lpnum">' + me.lp + "</div>";
     [["omz", op, true], ["mz", me, false]].forEach(function (x) {
       x[1].mz.forEach(function (m, c) { SLOT[x[0]][c].innerHTML = m ? monHTML(st, m, x[2]) : ""; });
     });
     [["osz", op, true], ["sz", me, false]].forEach(function (x) {
-      x[1].sz.forEach(function (t, c) { SLOT[x[0]][c].innerHTML = t ? (x[2] ? cardHTML(0, { back: true }) : cardHTML(t.id, { cls: "" }) ) : ""; });
+      x[1].sz.forEach(function (t, c) { SLOT[x[0]][c].innerHTML = t ? (x[2] ? cardHTML(0, { back: true, opp: true }) : cardHTML(t.id, { cls: "" }) ) : ""; });
     });
     // field card on the plane centre line
     var pl = $("plane"), fc = $("fieldTag");
-    if (!fc) { fc = document.createElement("div"); fc.id = "fieldTag"; fc.style.cssText = "position:absolute;left:50%;top:318px;margin-left:-120px;width:240px;text-align:center;font:800 16px system-ui;color:#ffcf40;text-shadow:0 0 6px #000"; pl.appendChild(fc); }
+    if (!fc) { fc = document.createElement("div"); fc.id = "fieldTag"; fc.style.cssText = "position:absolute;left:50%;top:402px;margin-left:-160px;width:320px;text-align:center;font:800 22px system-ui;color:#ffcf40;text-shadow:0 0 6px #000,0 0 12px #000"; pl.appendChild(fc); }
     fc.textContent = st.field ? C[st.field].icon + " " + C[st.field].name : "";
     // hand
     var h = "";
@@ -483,7 +489,7 @@
     drawCursor();
   }
   function monHTML(st, m, enemy) {
-    if (m.face === "down") return cardHTML(m.id, { back: true, cls: "def" });
+    if (m.face === "down") return cardHTML(m.id, { back: true, opp: enemy, cls: "def" });
     var c = C[m.id], A = DUEL.atkOf(st, m), D = DUEL.defOf(st, m), col = ELEM[m.star].col;
     var fig = PIC[m.id] ? '<img src="' + PIC[m.id] + '" alt="">' : c.icon;
     return cardHTML(m.id, { cls: m.pos === "def" ? "def" : "" }) +
@@ -492,6 +498,8 @@
       '<div class="tag">' + ELEM[m.star].icon + " " + (m.pos === "atk" ? "<b>" + A + "</b> / " + D : A + " / <i>" + D + "</i>") + "</div></div>";
   }
 
+  // painted portraits (img/p_<name>.webp)
+  var PORT = { lac: "lac", auco: "auco", bong: "bong", langlieu: "langlieu", chu: "chu", antiem: "antiem", sontinh: "sontinh", giong: "giong", thietdien: "thietdien", dong: "dong", sen: "sen", kimquy: "kimquy" };
   // ------------------------------------------------------------------ cursor & info panel
   function rowLen(r) { return r === 4 ? G.view.sides[0].hand.length + 1 : 5; }
   function drawCursor() {
@@ -514,7 +522,7 @@
     else { var t = st.sides[r === "sz" ? 0 : 1].sz[c]; if (t) { id = t.id; back = r === "osz"; } }
     var h;
     if (!id) h = r === "hand" ? '<div style="margin-top:120px;font-size:18px">⏭ Hết lượt<br><span class="small">Kết thúc lượt, đến lượt đối thủ</span></div>' : '<div style="margin-top:120px" class="small">Ô trống</div>';
-    else if (back) h = cardHTML(0, { back: true, cls: "big" }) + '<div class="txt">Lá đang úp của đối thủ.</div>';
+    else if (back) h = cardHTML(0, { back: true, opp: true, cls: "big" }) + '<div class="txt">Lá đang úp của đối thủ.</div>';
     else h = cardHTML(id, { big: true, code: !!S.seen[id] }) + '<div class="txt">' + cardText(id) + extra + "</div>";
     h += '<div class="small" style="position:absolute;left:8px;right:8px;bottom:8px">' + hintText() + "</div>";
     $("pInfo").innerHTML = h;
@@ -768,7 +776,8 @@
       var stp = story !== undefined ? STEPS[story].step : null;
       if (stp && stp.story) { // the scripted defeat: the story goes on
         S.prog = Math.max(S.prog, story + 1); save();
-        MP.dialog("💀 Thua…", "Bóng Hắc Đế quá mạnh.\n" + lines, [["▶ Tiếp truyện", function () { scene(stp.post, storyScreen); }]], { onCancel: function () { scene(stp.post, storyScreen); } });
+        var ch0 = THV.CHAPTERS[STEPS[story].ch].n;
+        MP.dialog("💀 Thua…", "Bóng Hắc Đế quá mạnh.\n" + lines, [["▶ Tiếp truyện", function () { scene(stp.post, storyScreen, ch0); }]], { onCancel: function () { scene(stp.post, storyScreen, ch0); } });
         return;
       }
       MP.dialog("💀 Thua rồi", lines + "\n\nMẹo: xếp lại bộ bài, thử dung hợp và chọn hành khắc đối thủ.", [
@@ -790,7 +799,7 @@
       '<div style="display:flex;align-items:center;justify-content:center;margin-top:4px"><div>' + cardHTML(id, { big: true, cls: "mid" }) + '</div><div style="text-align:left;margin-left:10px">🎁 Nhận được:<br><b style="font-size:18px">' + C[id].name + '</b><br><span style="color:' + RAR[C[id].rar].col + ';font-weight:800">' + RAR[C[id].rar].name + "</span>" +
       (S.coll[id] === 1 ? '<br><span style="color:#5aff8a">✨ Lá mới!</span>' : "<br>Đang có ×" + S.coll[id]) + "</div></div>" +
       (newF.length ? '<div style="margin-top:4px;font-size:14px">📗 Công thức mới: ' + newF.slice(0, 4).map(function (f) { return C[f[2]].name; }).join(", ") + (newF.length > 4 ? "…" : "") + " (xem 🔥 Sổ dung hợp)</div>" : "");
-    var next = function () { if (firstStory) scene(STEPS[story].step.post, storyScreen); else after(); };
+    var next = function () { if (firstStory) scene(STEPS[story].step.post, storyScreen, THV.CHAPTERS[STEPS[story].ch].n); else after(); };
     MP.dialog("🏆 Chiến thắng!", h, [["▶ Tiếp", next], ["🔁 Đấu lại", function () { startDuel(G.key, G.opt); }]], { html: true, onCancel: next });
   }
 
@@ -812,8 +821,8 @@
     return { x: (r.left + r.width / 2 - R.left) / k, y: (r.top + r.height / 2 - R.top) / k };
   }
   function slotOf(side, zone, st2) { return SLOT[(side === 0 ? "" : "o") + (st2 ? "sz" : "mz")][zone]; }
-  function banner(text, sub, red, ms) {
-    var e = fxEl(text + (sub ? "<small>" + sub + "</small>" : ""), "banner" + (red ? " red" : ""));
+  function banner(text, sub, red, ms, gold) {
+    var e = fxEl(text + (sub ? "<small>" + sub + "</small>" : ""), "banner pic" + (gold ? " gold" : "") + (red ? " red" : ""));
     e.style.webkitAnimationDuration = e.style.animationDuration = (ms || 1000) / 1000 + "s";
     kill(e, ms || 1000);
   }
@@ -834,6 +843,20 @@
       kill(e, 800);
     })(i);
   }
+  // a painted effect (img/fx_<name>.webp) that grows and fades at p
+  function spr(name, p, size, ms, delay, rot) {
+    var go = function () {
+      var e = fxEl('<img src="img/fx_' + name + '.webp" style="width:100%;height:100%" alt="">', "spr", p.x - size / 2, p.y - size / 2);
+      e.style.width = e.style.height = size + "px";
+      e.style.webkitAnimationDuration = e.style.animationDuration = (ms || 600) / 1000 + "s";
+      if (rot) { e.firstChild.style.webkitTransform = e.firstChild.style.transform = "rotate(" + rot + "deg)"; }
+      kill(e, (ms || 600) + 30);
+    };
+    if (delay) setTimeout(go, delay); else go();
+  }
+  var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field" };
+  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
   var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["🪨", "💥", "⛰"] };
@@ -876,7 +899,7 @@
         render(st);
         var sl = slotOf(e.side, e.zone), h = sl.querySelector(".holo");
         if (h && fx) h.classList.add("rise");
-        if (fx) { var p = pt(sl); flashAt(p, ELEM[st.sides[e.side].mz[e.zone].star].col, 160); }
+        if (fx) { var p = pt(sl); spr("summon", { x: p.x, y: p.y + 20 }, 210, T(900)); spr("pillar", { x: p.x, y: p.y - 40 }, 220, T(800)); }
         sfx("summon");
         later(fx ? T(650) : T(150), cb); return;
       case "spell":
@@ -884,50 +907,52 @@
         if (fx) {
           var ce = fxEl('<div class="center">' + cardHTML(e.id, { big: true }) + "</div>", "");
           ce.style.cssText = "position:absolute;left:0;top:0;width:1280px;height:720px";
-          banner("📜 " + C[e.id].name, C[e.id].info, false, T(1100) + 300);
+          banner("📜 " + C[e.id].name, C[e.id].info, false, T(1100) + 300, true);
+          if (SPELL_FX[C[e.id].eff]) spr(SPELL_FX[C[e.id].eff], pt($(e.side === 0 ? "pOpp" : "pMe")).x ? { x: 640, y: 380 } : { x: 640, y: 380 }, 360, T(1100));
           kill(ce, T(1100) + 200);
           later(T(1100) + 200, cb);
         } else { msg("📜 " + C[e.id].name); later(T(300), cb); }
         return;
-      case "field": render(st); if (fx) banner("🏞 " + C[e.id].name, C[e.id].info, false, T(1000) + 200); sfx("spell"); later(fx ? T(1000) : T(200), cb); return;
+      case "field": render(st); if (fx) { banner("🏞 " + C[e.id].name, C[e.id].info, false, T(1000) + 200, true); spr("field", { x: 625, y: 330 }, 420, T(1100)); } sfx("spell"); later(fx ? T(1000) : T(200), cb); return;
       case "setTrap": render(st); sfx("card"); later(T(300), cb); return;
       case "trap":
         render(st); sfx("trap");
-        if (fx) banner("🪤 BẪY: " + C[e.id].name, C[e.id].info.replace(/^Bẫy: /, ""), true, T(1100) + 200);
+        if (fx) { banner("🪤 BẪY: " + C[e.id].name, C[e.id].info.replace(/^Bẫy: /, ""), true, T(1100) + 200); spr(TRAP_FX[C[e.id].eff] || "spikes", { x: 625, y: 330 }, 340, T(1000)); }
         else msg("🪤 Bẫy: " + C[e.id].name);
         later(fx ? T(1100) : T(300), cb); return;
       case "equip":
         render(st); sfx("spell");
-        if (fx) { var pe = pt(slotOf(e.side, e.zone)); flashAt(pe, "#ffcf40", 150); floatNum(pe, "+" + C[e.id].eff, true); }
+        if (fx) { var pe = pt(slotOf(e.side, e.zone)); spr("equip", pe, 200, T(800)); floatNum(pe, "+" + C[e.id].eff, true); }
         later(T(600), cb); return;
       case "fizzle": render(st); MP.toast(C[e.id].name + " không dùng được", 1500); later(T(400), cb); return;
-      case "buff": render(st); sfx("heal"); later(T(400), cb); return;
-      case "destroyST": if (fx) flashAt(pt(slotOf(e.side, e.zone, true)), "#ff7050", 110); sfx("break"); render(st); later(T(350), cb); return;
+      case "buff": render(st); sfx("heal"); if (fx) spr("equip", { x: 625, y: e.side === 0 ? 420 : 200 }, 260, T(700)); later(T(400), cb); return;
+      case "destroyST": if (fx) spr("shatter", pt(slotOf(e.side, e.zone, true)), 150, T(600)); sfx("break"); render(st); later(T(350), cb); return;
       case "pos": render(st); sfx("card"); later(T(250), cb); return;
       case "reveal": render(st); sfx("card"); later(T(350), cb); return;
       case "attack": attackShow(e, prev, st, cb); return;
       case "clash":
         if (!fx) { cb(); return; }
-        var box = fxEl('<div class="center"><div class="clashbox"><div style="text-align:center"><div class="n">' + e.A + "</div>" + (e.aStar ? '<span class="plus">+500 khắc hành!</span>' : "") + '</div><div class="vs">VS</div><div style="text-align:center"><div class="n">' + e.D + "</div>" + (e.dStar ? '<span class="plus">+500 khắc hành!</span>' : "") + '<span style="font-size:13px">' + (e.dpos === "atk" ? "công" : "thủ") + "</span></div></div></div>", "");
+        var box = fxEl('<div class="center"><div class="clashbox pic"><div style="text-align:center"><div class="n">' + e.A + "</div>" + (e.aStar ? '<span class="plus">+500 khắc hành!</span>' : "") + '</div><div class="vs pic">VS</div><div style="text-align:center"><div class="n">' + e.D + "</div>" + (e.dStar ? '<span class="plus">+500 khắc hành!</span>' : "") + '<span style="font-size:13px">' + (e.dpos === "atk" ? "công" : "thủ") + "</span></div></div></div>", "");
         box.style.cssText = "position:absolute;left:0;top:-120px;width:1280px;height:720px";
         kill(box, T(900));
         later(T(900), cb); return;
       case "destroy":
         var sd = slotOf(e.side, e.zone), pd = pt(sd);
         sfx("break");
-        if (fx) { flashAt(pd, "#ff6a3a", 170); burst(pd, ["✦", "◆", C[e.id].icon, "✧"], 12, 110); }
+        if (fx) { spr("shatter", pd, 210, T(650)); spr("smoke", pd, 220, T(800), T(200)); }
         render(st);
         later(fx ? T(550) : T(150), cb); return;
       case "lp":
         render(st);
         var panel = $(e.side === 0 ? "pMe" : "pOpp"), pp = pt(panel);
         floatNum(pp, (e.n > 0 ? "+" : "") + e.n, e.n > 0);
+        if (fx) spr(e.n > 0 ? "heal" : "warn", pp, 200, T(700));
         if (e.n < 0) { sfx("hit"); if (fx && e.n <= -1000) shake(); } else sfx("heal");
         later(T(700), cb); return;
       case "bounce":
-        if (fx) { var pb = pt(slotOf(e.side, e.zone)); floatNum(pb, "DỘI LẠI!", false); }
+        if (fx) { var pb = pt(slotOf(e.side, e.zone)); floatNum(pb, "DỘI LẠI!", false); spr("shield", pb, 190, T(600)); }
         later(T(450), cb); return;
-      case "blocked": if (fx) banner("🎭 Chặn đòn!", "", true, T(800) + 200); later(T(700), cb); return;
+      case "blocked": if (fx) { banner("🎭 Chặn đòn!", "", true, T(800) + 200); spr("shield", { x: 625, y: 330 }, 300, T(800)); } later(T(700), cb); return;
       case "end": render(st); later(T(300), cb); return;
       default: render(st); cb();
     }
@@ -941,18 +966,18 @@
       var okF = s.k === "fuse", eqp = s.k === "equip";
       if (!fx) { if (okF) sfx("fusion"); else if (s.k === "fail") sfx("fail"); later(T(250), one); return; }
       var wrap = fxEl("", ""); wrap.style.cssText = "position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(0,0,0,.45)";
+      spr("vortex", { x: 640, y: 360 }, 460, T(1600));
       var a = fxEl(cardHTML(s.a, { big: true }), "fly", 260, 200), b = fxEl(cardHTML(s.b, { big: true }), "fly", 790, 200);
       setTimeout(function () { a.style.left = "430px"; b.style.left = "620px"; a.style.webkitTransform = a.style.transform = "rotate(-8deg)"; b.style.webkitTransform = b.style.transform = "rotate(8deg)"; }, 30);
       setTimeout(function () {
         a.style.left = b.style.left = "525px"; a.style.opacity = b.style.opacity = okF ? "0" : "1";
-        if (okF) { flashAt({ x: 640, y: 360 }, "#ffffff", 420); sfx("fusion"); }
+        if (okF) { spr("flash", { x: 640, y: 360 }, 520, T(700)); sfx("fusion"); }
       }, T(600));
       setTimeout(function () {
         kill(a, 0); kill(b, 0);
         if (okF) {
           var r = fxEl(cardHTML(s.res, { big: true }), "fly", 525, 200);
-          banner("DUNG HỢP!", C[s.res].name + " · " + C[s.res].atk + " / " + C[s.res].def, false, T(1100) + 200);
-          burst({ x: 640, y: 360 }, ["✨", "⭐", "💫"], 14, 220);
+          banner("DUNG HỢP!", C[s.res].name + " · " + C[s.res].atk + " / " + C[s.res].def, false, T(1100) + 200, true);
           kill(r, T(1100));
         } else if (eqp) { banner("🗡 Trang bị!", C[s.b].name + " → " + C[s.a].name, false, T(900)); sfx("spell"); }
         else { banner(s.k === "fail" ? "Ghép hỏng" : "Thay lá", s.k === "fail" ? "Hai lá này không hợp – lá sau thay lá trước" : "", true, T(900)); sfx("fail"); }
@@ -967,15 +992,14 @@
     sfx("attack");
     if (!fx || !m) { render(st); later(T(250), cb); return; }
     var sk = skillName(m, st), a = pt(from), b = pt(to);
-    banner(sk.head + ": " + sk.name, C[m.id].name, false, T(1000) + 200);
+    banner(sk.head + ": " + sk.name, C[m.id].name, false, T(1000) + 200, sk.strong);
     var fly = fxEl('<div style="font-size:84px;line-height:1">' + (PIC[m.id] ? '<img src="' + PIC[m.id] + '" style="width:110px">' : C[m.id].icon) + "</div>", "fly", a.x - 50, a.y - 110);
     fly.style.webkitFilter = fly.style.filter = "drop-shadow(0 0 14px " + ELEM[m.star].col + ")";
     fly.style.webkitTransitionDuration = fly.style.transitionDuration = T(450) / 1000 + "s";
     later(T(380), function () { fly.style.left = b.x - 50 + "px"; fly.style.top = b.y - 70 + "px"; fly.style.webkitTransform = fly.style.transform = "scale(" + (sk.strong ? 1.5 : 1.2) + ")"; });
     later(T(380) + T(450), function () {
-      var icons = EL_FX[m.star] || ["💥"];
-      flashAt(b, ELEM[m.star].col, sk.strong ? 260 : 180);
-      burst(b, icons, sk.strong ? 16 : 10, sk.strong ? 150 : 100);
+      spr(m.star, b, sk.strong ? 240 : 200, T(650));
+      if (sk.strong) spr(BIG_FX[C[m.id].type] || "thanh", b, 340, T(900));
       sfx("hit");
       if (sk.strong) shake();
       fly.style.opacity = "0";
@@ -1019,6 +1043,8 @@
   // ================================================================== start
   load();
   loadPics();
+  MP.songs({ theme: "snd/nhac.mp3" });
+  MP.song("theme");
   MP.init({
     game: "thehon",
     actions: {
