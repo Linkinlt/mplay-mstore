@@ -1,0 +1,360 @@
+LỆNH TẠO HÌNH CHO GAME "THẺ HỒN VIỆT" (dán vào Gemini)
+=========================================================
+
+PHẦN A. CÁCH LÀM (anh đọc, không dán vào Gemini)
+------------------------------------------------
+1. Mở Gemini, gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Ảnh dạng bảng: mỗi hình một ô riêng, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới), không dính nhau.
+3. Nền:
+   - Lá bài, khung thẻ, nhân vật, đồ vật: NỀN XÁM TRƠN (em tách nền).
+   - Hiệu ứng (FX): NỀN ĐEN (em tách ánh sáng).
+   - Nền màn hình, bàn đấu: vẽ kín cả ảnh.
+4. KHÔNG ĐƯỢC CÓ CHỮ trong mọi ảnh. Tên lá, số công/thủ, sao, chữ "DUNG HỢP"… em in bằng code. Lỡ có chữ thì bảo: "remove all text".
+5. Giữ một phong cách cho cả bộ: tranh sơn mài + hoa văn trống đồng Đông Sơn, tông vàng kim, nâu đỏ, ngọc bích.
+6. Thứ tự nên làm (quan trọng trước):
+   (1) KHUNG THẺ K1–K3  (2) TRANH LÁ L1–L15  (3) BÀN ĐẤU B1–B2  (4) HIỆU ỨNG FX1–FX5
+   (5) CHÂN DUNG C1–C3  (6) NỀN N1–N5  (7) NHẠC và ÂM THANH.
+   Làm trước K1, L1, FX1 gửi em ghép thử. Anh ưng thì làm tiếp phần còn lại.
+7. Xong gom tất cả vào 1 file zip gửi em, không cần đặt tên file.
+
+
+PHẦN B. KHUNG THẺ (mặt lá bài, mặt sau)
+---------------------------------------
+
+ẢNH K1 - KHUNG THẺ 8 HỆ ĐẦU
+A 4x2 grid sheet of eight separate empty trading-card frames, portrait 5:7 shape, each alone and centered in its own cell, all exactly the same size and layout: an ornate border, a large empty window in the upper part for a picture, a thin empty name bar at the very top, and an empty text box in the lower part. The border decoration is inspired by Đông Sơn bronze drum patterns (concentric rings, Lạc birds, sun star). Each frame has its own main color and small emblem in the corner, in this exact order, left to right, top row then bottom row:
+1) Warrior: deep red and bronze, small round shield emblem;
+2) Sacred Beast: forest green, small paw emblem;
+3) Northern Invaders: dark iron grey with red, small crossed halberds emblem;
+4) Dragon and Water: ocean blue and silver, small dragon emblem;
+5) Hero General: royal gold, small crown emblem;
+6) Demon: dark purple, small horned mask emblem;
+7) Birds: sunset orange, small feather emblem;
+8) Deity: shining white gold with soft halo, small star emblem.
+The picture window, name bar and text box are completely EMPTY (flat dark color inside). Style: premium game UI art, lacquer painting look with gold leaf, crisp clean edges, readable at small size. Each frame on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH K2 - KHUNG THẺ 6 LOẠI CÒN LẠI
+A 3x2 grid sheet of six separate empty trading-card frames, portrait 5:7 shape, same size and same layout as a set (ornate border, large empty picture window at the top, thin empty name bar, empty text box below), Đông Sơn bronze drum border patterns, in this exact order, left to right, top row then bottom row:
+1) Plants and Flowers: jade teal, small lotus emblem;
+2) Sorcerer: indigo violet, small talisman emblem;
+3) Spell card: emerald green, small scroll emblem;
+4) Trap card: crimson magenta, small bamboo spike emblem;
+5) Equipment card: antique bronze brown, small axe emblem;
+6) Field card: misty blue-green, small mountain emblem.
+The window, name bar and text box are completely EMPTY. Style: premium game UI art, lacquer painting look with gold leaf, crisp clean edges. Each frame on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH K3 - MẶT SAU THẺ, ĐÁ QUÝ BẬC HIẾM, SAO
+A 3x2 grid sheet of six separate game UI items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) the back of a trading card, portrait 5:7: a glowing bronze drum face with a golden sun star in the middle, concentric rings and flying Lạc birds, dark bronze border;
+2) the same card back but darker and slightly worn (for the opponent);
+3) four small round gems in a row: grey stone, blue sapphire, purple amethyst, glowing gold (card rarity);
+4) a single small golden five-pointed star with a soft glow;
+5) five small round element icons in a row: silver metal gear, green tree, golden-brown mountain, blue water drop, red flame;
+6) a round golden badge with a bronze drum pattern (empty center).
+Style: premium game UI art, lacquer painting look with gold leaf, crisp clean edges. Each item on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+PHẦN C. TRANH LÁ BÀI (89 lá, 15 ảnh)
+------------------------------------
+Mỗi tranh dùng cho cả hình trên lá bài và con quái đứng 3D trên bàn đấu.
+
+ẢNH L1 (lá #001 Dân Binh Làng Đồng, #002 Lính Nỏ Văn Lang, #003 Thủy Binh Lạc Việt, #004 Lính Khiên Đồng, #005 Đô Vật Làng, #006 Thợ Săn Rừng)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a young Vietnamese village militiaman in a brown tunic holding a bamboo spear and a farming fork;
+2) an ancient Văn Lang crossbowman with a bronze crossbow, feathered headband;
+3) a Lạc Việt boatman warrior with a paddle and a short bronze dagger, splashing water;
+4) a bronze-shield infantryman crouching behind a round bronze shield engraved with Lạc birds;
+5) a muscular village wrestler in a red loincloth, wrestling stance;
+6) a forest hunter with a bronze axe and a fur cape;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L2 (lá #007 Voi Chiến, #008 Trâu Đồng, #009 Hổ Núi Tản, #010 Khỉ Rừng, #011 Ngựa Sắt, #012 Voi Trắng Chín Ngà)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an armored war elephant with a small tower on its back;
+2) a strong water buffalo with big curved horns;
+3) a fierce tiger of Ba Vì mountain roaring;
+4) a mischievous jungle monkey holding a banana;
+5) an iron horse forged from dark iron, glowing red eyes, iron mane;
+6) a majestic white elephant with nine tusks, decorated harness;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L3 (lá #013 Rùa Đá Nhỏ, #014 Gấu Đen, #015 Cá Sấu Sông Hồng, #016 Thuồng Luồng, #017 Cá Chép Vượt Vũ Môn, #018 Rồng Lạc)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a small stone turtle, mossy shell;
+2) a black bear standing up, claws raised;
+3) a Red River crocodile with jaws open;
+4) a giant water serpent (thuồng luồng) rising from waves;
+5) a golden carp leaping up a waterfall;
+6) a Lạc dragon in the style of bronze drum engravings, flowing whiskers, water and fire;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L4 (lá #019 Ngư Tinh, #020 Chim Lạc, #021 Cò Trắng Đồng Lúa, #022 Đại Ưng, #023 Quạ Đen, #024 Cây Tre Trăm Đốt)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a sea demon squid-woman monster of the East Sea;
+2) a Lạc bird (long beak, long wings) flying, bronze-drum style;
+3) a white egret in rice fields;
+4) a great eagle with spread wings;
+5) a black crow with glowing red eyes;
+6) a magical hundred-node bamboo glowing green;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L5 (lá #025 Hoa Sen Hồ Tây, #026 Cây Đa Thần, #027 Dưa Hấu An Tiêm, #028 Thầy Địa Lý, #029 Tiên Ông Râu Bạc, #030 Pháp Sư Phong Ấn)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a pink lotus flower on a pond;
+2) an ancient sacred banyan tree with a gentle spirit face in the bark;
+3) a giant watermelon cut open, red flesh, black seeds;
+4) an old geomancer holding a compass (la bàn);
+5) a kind old immortal with a long white beard and a staff;
+6) a sealing sorcerer throwing glowing paper talismans;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L6 (lá #031 Chằn Tinh Non, #032 Hồ Ly Tinh, #033 Giáp Binh Ân, #034 Chiến Xa Đồng, #035 Cung Thủ Ân, #036 Kỵ Binh Ân)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a young ogre (chằn tinh) with horns and a club;
+2) a fox spirit with glowing tails, half woman half fox;
+3) an enemy foot soldier in black iron armor with a halberd (ancient northern invader, generic, not Chinese-specific);
+4) a bronze war chariot with blades on its wheels;
+5) an enemy archer in black armor shooting fire arrows;
+6) an enemy cavalryman on a black horse;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L7 (lá #037 Thiết Kỵ Ân, #038 Thiết Diện Tướng, #039 Hắc Hồn Binh, #040 Lang Liêu, #041 Chử Đồng Tử, #042 Mai An Tiêm)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an elite iron cavalry knight, heavy black iron armor, fiery horse;
+2) an invader general wearing an iron mask, black and red armor, huge glaive, menacing;
+3) a shadow soldier made of black smoke with red eyes;
+4) Prince Lang Liêu holding square bánh chưng and round bánh giầy;
+5) Chử Đồng Tử, a poor young fisherman on a sandbank with a net;
+6) Mai An Tiêm on a deserted island holding a watermelon;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L8 (lá #043 Cậu Bé Làng Gióng, #044 Sơn Tinh, #045 Thủy Tinh, #046 Lạc Long Quân, #047 Âu Cơ, #048 Kim Quy)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a three-year-old boy from Gióng village stretching, about to grow into a giant;
+2) Sơn Tinh the mountain god raising mountains with his hands;
+3) Thủy Tinh the water god summoning a huge wave;
+4) Lạc Long Quân, the dragon king father, half man half dragon, regal;
+5) Âu Cơ, the fairy mother, flowing dress, birds around her;
+6) Kim Quy the golden turtle god, glowing shell;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L9 (lá #049 Tiên Nữ Núi, #050 Linh Hồn Trống Đồng, #051 Kỵ Binh Trâu, #052 Hổ Kỵ Sĩ, #053 Long Kỵ Sĩ, #054 Ưng Lửa)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a mountain fairy singing in the forest;
+2) the spirit of the bronze drum, a glowing drum with a star in the middle and a little spirit rising from it;
+3) a village soldier riding a water buffalo into battle;
+4) a brave warrior riding a tiger;
+5) a dragon knight riding a blue dragon over waves;
+6) a fire hawk with flaming wings;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L10 (lá #055 Hỏa Phượng, #056 Sơn Thần Hổ, #057 Mộc Tinh Cổ Thụ, #058 Thủy Quái Đầm Lầy, #059 Đại Bàng Yêu, #060 Hiệp Sĩ Bùa)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a phoenix reborn in fire;
+2) a divine mountain tiger with glowing green runes;
+3) an ancient tree spirit with roots like arms;
+4) a swamp monster crocodile with red eyes in mud;
+5) a demonic giant eagle carrying away its prey;
+6) a warrior wearing armor covered in protective talismans;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L11 (lá #061 Hươu Sao Rừng, #062 Kỳ Lân Xanh, #063 Đại Quân Ân, #064 Đảo Dưa Thần, #065 Thánh Gióng Cưỡi Ngựa Sắt, #066 Thần Điểu Chim Lạc)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a spotted deer running through the forest;
+2) a green qilin (kỳ lân) with a single horn, peaceful glow;
+3) an army of enemy spears and banners (generic ancient invaders);
+4) a small island covered with watermelons;
+5) Saint Gióng, a giant young hero riding an iron horse breathing fire, swinging an uprooted bamboo;
+6) a divine Lạc bird glowing gold, with a bronze drum halo;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L12 (lá #067 Sơn Tinh Rước Dâu, #068 Thủy Tinh Nổi Giận, #069 Bách Việt Tổ Linh, #070 Bóng Hắc Đế, #071 Bánh Chưng Bánh Giầy, #072 Nồi Cơm Thạch Sanh)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) Sơn Tinh leading a procession with a nine-tusk elephant and mountains behind;
+2) Thủy Tinh in rage riding a tsunami with sea serpents;
+3) the ancestral spirit of the hundred Việt clans, dragon and fairy united in light;
+4) a huge shadow emperor silhouette with burning red eyes (dark lord, fantasy, no real person);
+5) a square bánh chưng and a round bánh giầy on banana leaves;
+6) Thạch Sanh's magic rice pot that never empties;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L13 (lá #073 Mưa Tên Đồng, #074 Sấm Sét Trời Nam, #075 Nước Lũ Thủy Tinh, #076 Hịch Ra Quân, #077 Gió Bấc Thổi Bay, #078 Núi Tản Viên)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a rain of bronze arrows from the sky;
+2) lightning striking down from dark clouds;
+3) a great flood wave sweeping the land;
+4) a war horn and a battle banner raising troops;
+5) a strong north wind blowing papers and leaves away;
+6) Tản Viên mountain with clouds, sacred atmosphere;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L14 (lá #079 Sông Hồng Mùa Lũ, #080 Rìu Đồng, #081 Nỏ Thần, #082 Roi Sắt, #083 Ngọc Rồng Biển, #084 Lông Chim Lạc)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) the Red River in flood season, wide brown water;
+2) a bronze axe (Đông Sơn style);
+3) the magic crossbow of Cổ Loa, glowing;
+4) an iron whip / iron staff of Saint Gióng;
+5) a glowing blue sea-dragon pearl;
+6) a golden Lạc bird feather;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L15 (lá #085 Phục Binh Mai Phục, #086 Cọc Ngầm Đáy Sông, #087 Hố Chông Tre, #088 Mặt Nạ Sắt, #089 Lưới Tơ Nhện Thần)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) hidden ambush soldiers in tall grass;
+2) sharp wooden stakes under a river surface;
+3) a bamboo spike pit trap;
+4) an iron war mask floating, blocking;
+5) a giant magical spider web;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+PHẦN D. BÀN ĐẤU
+---------------
+
+ẢNH B1 - MẶT BÀN ĐẤU (nhìn từ trên xuống)
+A top-down view of a magical card battle table, 16:9, filling the whole image: a huge ancient bronze drum surface with concentric rings, Lạc birds and a glowing sun star in the very center, lacquered dark wood edges with gold inlay. Two mirrored halves (top for the opponent, bottom for the player), each with two rows of five softly glowing empty rectangular card slots (portrait 5:7), a thin golden line across the middle. Warm candle-like light, slightly darker at the edges. Style: Vietnamese ancient legend, lacquer painting with gold leaf, high detail, no text, no letters, no logo, no watermark.
+
+ẢNH B2 - NỀN PHÒNG ĐẤU (sau bàn đấu)
+A wide 16:9 background of a mystical ancient Vietnamese temple hall at night, filling the whole image: red lacquered wooden pillars, bronze drums on stands, hanging lanterns, incense smoke, soft golden light in the center and dark edges (the center will be covered by the table). Style: lacquer painting look, rich gold and red-brown, atmospheric, no characters, no text, no letters, no logo, no watermark.
+
+
+PHẦN E. HIỆU ỨNG (NỀN ĐEN)
+--------------------------
+
+ẢNH FX1 - ĐÒN ĐÁNH THEO NGŨ HÀNH
+A 4x2 grid sheet of eight separate game attack hit effects on a pure black background, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) Metal: a bright silver-white crossed sword slash with sparks;
+2) Wood: a whirl of sharp green leaves and vines bursting outward;
+3) Water: a big blue water splash and crashing wave;
+4) Fire: a round orange-red fire explosion;
+5) Earth: brown rocks and dust bursting from the ground;
+6) a jagged yellow-white lightning strike;
+7) a dark purple shadow claw slash;
+8) a holy golden light beam burst.
+Style: high quality glowing game VFX, Vietnamese ancient legend theme (Đông Sơn bronze drum motifs where it fits), vivid saturated colors, soft bloom, clean shapes, no text, no letters, no logo, no watermark, pure black (#000000) background.
+
+ẢNH FX2 - TRIỆU HỒI, DUNG HỢP, PHÁ LÁ
+A 4x2 grid sheet of eight separate game effects on a pure black background, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a glowing golden summoning circle seen from above, bronze drum rings and a sun star (monster appears);
+2) a rising pillar of golden light with sparkles;
+3) a swirling fusion vortex of gold and blue light;
+4) a huge white-gold flash star with rays (fusion success);
+5) a card shattering into glowing fragments;
+6) a round puff of grey smoke fading away;
+7) a translucent golden round shield blocking (defence holds);
+8) a red warning shockwave ring (life points lost).
+Style: high quality glowing game VFX, Vietnamese ancient legend theme (Đông Sơn bronze drum motifs where it fits), vivid saturated colors, soft bloom, clean shapes, no text, no letters, no logo, no watermark, pure black (#000000) background.
+
+ẢNH FX3 - TUYỆT CHIÊU LỚN (lá công từ 2000)
+A 4x2 grid sheet of eight separate big special-attack effects on a pure black background, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a dragon-shaped blast of blue water and fire;
+2) a giant glowing tiger claw slash (three claw marks);
+3) a phoenix made of fire spreading its wings;
+4) a towering tidal wave;
+5) a mountain bursting up from the ground with light;
+6) a charging wave of iron spears and horses made of dark energy;
+7) a circle of glowing paper talismans sealing;
+8) a storm of sharp bamboo spears flying forward.
+Style: high quality glowing game VFX, Vietnamese ancient legend theme (Đông Sơn bronze drum motifs where it fits), vivid saturated colors, soft bloom, clean shapes, no text, no letters, no logo, no watermark, pure black (#000000) background.
+
+ẢNH FX4 - PHÉP, BẪY, TRANG BỊ, HỒI MÁU
+A 4x2 grid sheet of eight separate game effects on a pure black background, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a green healing glow with rising leaves and sparkles;
+2) a rain of bronze arrows falling down;
+3) a falling flood of water from above;
+4) a trap snapping shut: bamboo spikes bursting up;
+5) a glowing equipment aura: golden upward arrows and light around an empty center;
+6) a north wind gust swirl carrying leaves;
+7) a field change: misty mountain silhouette glowing;
+8) a dark red curse mist.
+Style: high quality glowing game VFX, Vietnamese ancient legend theme (Đông Sơn bronze drum motifs where it fits), vivid saturated colors, soft bloom, clean shapes, no text, no letters, no logo, no watermark, pure black (#000000) background.
+
+ẢNH FX5 - DẢI CHỮ VÀ HUY HIỆU (game tự in chữ lên)
+A 2x2 grid sheet of four separate game UI banners, each alone and centered in its own cell, all completely EMPTY in the middle so text can be added later:
+1) a bold red ink brushstroke banner in East Asian calligraphy style, wide and horizontal, with splashes;
+2) an elegant golden royal ribbon banner with curled ends;
+3) a round bronze drum medallion with glowing gold rim (for "VS");
+4) a long horizontal bronze plate with Đông Sơn patterns at both ends (for turn messages).
+Style: premium game UI art, vivid colors, crisp edges, no text, no letters, no logo, no watermark, plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+PHẦN F. CHÂN DUNG NHÂN VẬT (dùng trong cốt truyện)
+--------------------------------------------------
+
+ẢNH C1 - NHÂN VẬT CHÍNH
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Đồng: a brave Vietnamese boy about 10 years old, spirit of the bronze drum, bronze-colored tunic with drum patterns, a glowing golden star mark on his forehead, determined smile;
+2) Đồng, worried and tired (his spirit power broken);
+3) Đồng, shouting in battle, glowing golden aura;
+4) Tiểu Sen: a lively Vietnamese girl about 10, lotus flower in her hair, pink and white clothes, cheeky smile;
+5) Kim Quy: a wise golden turtle god with kind old eyes and a glowing shell;
+6) Lạc Long Quân: the dragon king, noble man with dragon horns and scales on his shoulders, blue robes.
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH C2 - NHÂN VẬT CHƯƠNG 1–2
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Âu Cơ: the fairy mother, gentle and beautiful, feathered headdress, green and red robes;
+2) Lang Liêu: a humble young prince holding a square rice cake;
+3) Chử Đồng Tử: a poor young fisherman with a straw hat and fishing net;
+4) Mai An Tiêm: a strong island farmer holding a watermelon;
+5) Sơn Tinh: the mountain god, strong, crown of rocks and pine trees;
+6) Thánh Gióng: a giant young hero in iron armor holding an uprooted bamboo, fire behind him.
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH C3 - PHE ĐỊCH
+A 3x2 grid sheet of six separate villain bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Bóng Hắc Đế: a huge dark shadow lord, only burning red eyes and a crown of black smoke visible;
+2) Thiết Diện Tướng: an invader general with an iron mask and black-red armor, cruel eyes;
+3) Ám Sứ: a sly spy in a dark envoy robe with a hidden smile;
+4) Hắc Hồn Thiếu Chủ: a rival boy about 12 with dark hair, black and purple robes, cold eyes;
+5) a generic northern invader soldier in black iron armor (fantasy, not any real nation);
+6) a shadow sorcerer with a hood and glowing purple hands.
+Style: Vietnamese ancient legend art, lacquer painting look, dramatic darker light, original fantasy characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+PHẦN G. NỀN MÀN HÌNH (16:9, vẽ kín)
+-----------------------------------
+Mỗi ảnh một lệnh. Cuối mỗi lệnh dán thêm câu:
+"Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark."
+
+N1 - Menu chính: A giant ancient bronze drum glowing under a starry night sky, Lạc birds flying around it, misty mountains behind.
+N2 - Chương 1 (Con Rồng Cháu Tiên): A primordial land at dawn where the sea meets the mountains, a dragon in the sea and a fairy over the mountains, golden sky.
+N3 - Chương 2 (Văn Lang): An ancient Văn Lang village with stilt houses, rice fields, a festival with drums, Tản Viên mountain in the distance.
+N4 - Cảnh kể chuyện: A quiet room inside an old temple, a bronze drum on an altar, incense smoke, soft candle light.
+N5 - Phòng sưu tập bài: An ancient library hall with shelves of glowing scrolls and cards, warm golden light.
+
+
+PHẦN H. ẢNH BÌA VÀ BIỂU TƯỢNG
+-----------------------------
+H1 - Ảnh bìa game: A dramatic 16:9 key art: a brave boy with a glowing golden star on his forehead holding a fan of glowing cards, behind him a huge bronze drum, a Lạc dragon and a golden Lạc bird, on the dark side a shadow lord with red eyes. Leave empty space in the lower third for the game title. Vietnamese ancient legend art, lacquer painting with gold leaf, epic light, no text, no letters, no logo, no watermark.
+H2 - Biểu tượng vuông: A square app icon: a glowing bronze drum face with a golden star, and one card rising from it, dark warm background, simple and bold, readable at small size, no text.
+
+
+PHẦN I. NHẠC VÀ ÂM THANH
+------------------------
+Nhạc làm bằng Gemini (nếu tạo được nhạc) hoặc Suno. Mỗi bài 1–2 phút, có thể lặp lại liền mạch, không lời.
+
+M1 - Menu: Calm mystical Vietnamese traditional music, đàn bầu and bamboo flute, soft bronze drum, peaceful and legendary, seamless loop, no vocals.
+M2 - Bản đồ / cốt truyện: Gentle storytelling music, đàn tranh and flute, warm and curious, seamless loop, no vocals.
+M3 - Đấu bài thường: Energetic card battle music, Vietnamese bronze drums, đàn tranh plucks, fast rhythm, heroic, seamless loop, no vocals.
+M4 - Đấu trùm: Intense dramatic boss battle music, heavy war drums, low brass, đàn bầu bends, dark and powerful, seamless loop, no vocals.
+M5 - Thắng: Short triumphant fanfare with gongs, drums and bright flute, 8 seconds.
+M6 - Thua: Short sad melody on đàn bầu, 6 seconds.
+
+Âm thanh ngắn (mỗi tiếng một file, mp3, không khoảng lặng đầu file, không nhạc nền):
+S1 Rút bài: a quick paper card swish, 0.3 seconds.
+S2 Đặt lá: a card slapped onto a wooden table, 0.3 seconds.
+S3 Triệu hồi quái: a magical rising whoosh with a soft bronze drum hit, 0.8 seconds.
+S4 Dung hợp thành công: a swirling magic sound ending in a bright chime burst, 1.2 seconds.
+S5 Dung hợp hỏng: a short dull fizzle, 0.6 seconds.
+S6 Tấn công: a fast swoosh with a heavy impact, 0.6 seconds.
+S7 Tuyệt chiêu: a big powerful whoosh, deep boom and roar, 1.2 seconds.
+S8 Phá lá: glass-like shattering with sparkles, 0.7 seconds.
+S9 Mất máu: a deep thud, 0.5 seconds.
+S10 Hồi máu: a gentle rising chime, 0.8 seconds.
+S11 Phép: a magical sparkle, 0.8 seconds.
+S12 Bẫy bật: a sharp snap with a bamboo crack, 0.6 seconds.
+S13 Lượt mới: one strong bronze drum hit, 0.6 seconds.
+S14 Thắng trận: a short victory jingle, 2 seconds.
+S15 Thua trận: a short descending sad tone, 2 seconds.
+(Nếu Gemini không làm được âm thanh thì bỏ qua phần này, game vẫn có tiếng do em làm bằng code.)
