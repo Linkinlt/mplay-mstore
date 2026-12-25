@@ -82,6 +82,8 @@
   <div class="btn" data-act="online">🌐 Chơi online</div>
   <div class="btn" data-act="labels">🀄 Chữ trên quân: <b id="labelMode">Chữ Hán</b></div>
   <div class="btn" data-act="clock">⏱ Thời gian mỗi bên: <b id="clockMode">Không giới hạn</b></div>
+  <div class="btn" data-act="look">♟ Quân cờ: <b id="lookMode">Mới</b></div>
+  <div class="btn" data-act="fx">✨ Hiệu ứng: <b id="fxMode">Bật</b></div>
   <div class="btn" data-act="sound">🔊 Âm thanh</div>
 </div>
 
@@ -136,6 +138,7 @@
 <div id="dialog"><div class="box"><div class="title" id="dlgTitle"></div><div class="msg" id="dlgMsg"></div><div class="row" id="dlgBtns"></div></div></div>
 
 <script src="engine.js"></script>
+<script src="../common/pfx.js"></script>
 <script>
 if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
 (function () {
@@ -279,8 +282,26 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
   };
   // Calm background music while thinking: slow notes of a pentatonic scale over a soft pad.
   var musicState = { next: 0, pad: 0, last: 4 };
+  var song = { el: null, bad: false };
+  function songTick() {
+    var want = snd.musicLevel > 0 && current === "game" && !document.hidden;
+    if (song.bad) return false;
+    if (!song.el) {
+      if (!want) return false;
+      try {
+        song.el = new Audio("snd/nhac.mp3"); song.el.loop = true; song.el.preload = "auto";
+        song.el.onerror = function () { song.bad = true; };
+      } catch (e) { song.bad = true; return false; }
+    }
+    if (want) {
+      song.el.volume = Math.min(1, LV[snd.musicLevel] * 0.45);
+      if (song.el.paused) { var pr = song.el.play(); if (pr && pr.catch) pr.catch(function () { /* waits for a key press */ }); }
+    } else if (!song.el.paused) song.el.pause();
+    return !song.bad;
+  }
   var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
   setInterval(function () {
+    if (songTick()) { musicState.next = 0; musicState.pad = 0; return; }
     if (!snd.ctx || snd.musicLevel === 0 || current !== "game" || document.hidden || snd.ctx.state !== "running") { musicState.next = 0; musicState.pad = 0; return; }
     var t = snd.ctx.currentTime;
     if (musicState.next < t) musicState.next = t + 0.3;
@@ -401,6 +422,7 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
 
   function newGame(m, opts) {
     mode = m; opts = opts || {};
+    PFX.reset();
     board = XQ.startBoard(); side = 1; history = []; selected = -1; targets = []; lastMove = null; over = false; quietPlies = 0;
     aiLevel = opts.level || 0;
     myColor = m === "ai" ? humanColor : m === "online" ? opts.color : 0;
@@ -424,18 +446,28 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
   function applyMove(m, remote) {
     var f = (m / 128) | 0, t = m % 128;
     history.push({ board: new Int8Array(board), side: side, lastMove: lastMove, quiet: quietPlies });
-    var captured = board[t];
+    var captured = board[t], mover = board[f];
     board[t] = board[f]; board[f] = 0;
     side = -side; lastMove = [f, t]; selected = -1; targets = [];
     quietPlies = captured ? 0 : quietPlies + 1;
-    snd.play(captured ? "capture" : "move");
-    if (XQ.inCheck(board, side)) snd.play("check");
+    animMove(f, t, mover, captured);
     if (mode === "online" && !remote) net.send({ op: "move", m: m, t: Math.round(-side === 1 ? clock.r : clock.b) });
     checkEnd();
     updatePanel(); draw();
     maybeAiMove();
   }
 
+  // how each piece moves on screen and sounds when it lands
+  var KIND = { 1: "step", 2: "step", 3: "heavy", 4: "jump", 5: "dash", 6: "slide", 7: "step" };
+  function animMove(f, t, mover, captured) {
+    var k = mover > 0 ? mover : -mover, chk = XQ.inCheck(board, side);
+    var mate = chk && XQ.legalMoves(board, side).length === 0, cannonHit = k === 6 && !!captured;
+    var ck = captured > 0 ? captured : -captured;
+    var king = -1; for (var q = 0; q < 90; q++) if (board[q] === side * 1) king = q;
+    PFX.move({ from: f, to: t, piece: mover, cap: captured, capSq: t, kind: cannonHit ? "arc" : KIND[k], check: chk, mate: mate, king: king,
+      big: ck === 4 || ck === 5 || ck === 6, cannon: cannonHit,
+      sounds: { pre: k === 4 ? "x_h_pre" : k === 5 ? "x_r_pre" : null, move: "x_" + PK[k], cap: cannonHit ? "x_boom" : "x_cap", check: "x_check", mate: "x_mate" } });
+  }
   function checkEnd() {
     var moves = XQ.legalMoves(board, side);
     if (moves.length === 0) {
@@ -445,7 +477,7 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       var title = mode === "local" ? who + " thắng!" : (winner === myColor ? "🎉 Bạn thắng!" : "Bạn thua rồi");
       var why = XQ.inCheck(board, side) ? "Chiếu bí." : "Hết nước đi.";
       var res = mode === "local" || winner === myColor ? 1 : -1;
-      setTimeout(function () { endDialog(title, why, res); }, 400);
+      setTimeout(function () { endDialog(title, why, res); }, PFX.fx ? 1900 : 400);
     } else if (quietPlies >= 120) {
       over = true;
       setTimeout(function () { endDialog("Hoà", "60 nước không ăn quân nào.", 0); }, 400);
@@ -491,6 +523,7 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       var h = history.pop();
       board = h.board; side = h.side; lastMove = h.lastMove; quietPlies = h.quiet;
     }
+    PFX.reset();
     over = false; selected = -1; targets = []; pendingAi++;
     $("thinking").style.display = "none";
     updatePanel(); draw();
@@ -537,6 +570,12 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
 
   // ------------------------------------------------------------------ drawing
   var cv = $("board"), ctx = cv.getContext("2d"), cell = 40, ox = 0, oy = 0, dpr = 1;
+  PFX.setup({
+    base: "img/", fx: "ct", canvas: cv, redraw: function () { draw(); },
+    files: ["xrk", "xra", "xre", "xrh", "xrr", "xrc", "xrp", "xbk", "xba", "xbe", "xbh", "xbr", "xbc", "xbp",
+      "fx_ct_sel", "fx_ct_dust", "fx_ct_chips", "fx_ct_flash", "fx_ct_check", "fx_ct_fireball", "fx_ct_firework", "fx_ct_smoke", "b_brush"],
+    audio: function () { return snd.ctx && snd.sfxLevel > 0 ? { ctx: snd.ctx, out: snd.sfx } : null; },
+  });
   var HAN_RED = { 1: "帥", 2: "仕", 3: "相", 4: "傌", 5: "俥", 6: "炮", 7: "兵" };
   var HAN_BLACK = { 1: "將", 2: "士", 3: "象", 4: "馬", 5: "車", 6: "砲", 7: "卒" };
   var VN = { 1: "Tướng", 2: "Sĩ", 3: "Tượng", 4: "Mã", 5: "Xe", 6: "Pháo", 7: "Tốt" };
@@ -595,7 +634,7 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       ctx.strokeRect(p[0] - cell * 0.46, p[1] - cell * 0.46, cell * 0.92, cell * 0.92);
     });
     // pieces
-    for (var sq = 0; sq < 90; sq++) if (board[sq]) drawPiece(sq, board[sq]);
+    for (var sq = 0; sq < 90; sq++) if (board[sq] && !PFX.hides(sq)) drawPiece(sq, board[sq]);
     // legal targets
     targets.forEach(function (t) {
       var p = pos(t);
@@ -616,31 +655,51 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       });
       ctx.stroke();
     }
+    PFX.selected(selected);
+    PFX.draw(ctx, function (q) { return pos(q); }, cell, W, H, function (x, y, p, sc, lift) { drawPieceAt(x, y, p, sc, lift, false); });
   }
+  var PK = { 1: "k", 2: "a", 3: "e", 4: "h", 5: "r", 6: "c", 7: "p" };
   function drawPiece(sq, p) {
-    var pt = pos(sq), rad = cell * 0.44, red = p > 0, t = red ? p : -p;
-    var sel = sq === selected;
+    var pt = pos(sq), sel = sq === selected;
+    drawPieceAt(pt[0], pt[1] - (sel ? 3 : 0), p, sel ? 1.06 : 1, sel ? 6 : 0, sel);
+  }
+  // one piece centred at x, y; scale grows while it jumps, lift deepens the shadow
+  function drawPieceAt(x, y, p, scale, lift, sel) {
+    var red = p > 0, t = red ? p : -p, rad = cell * 0.44 * (scale || 1);
+    var im = PFX.look ? PFX.img("x" + (red ? "r" : "b") + PK[t]) : null;
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = sel ? 14 : 5; ctx.shadowOffsetY = sel ? 5 : 2;
-    ctx.beginPath(); ctx.arc(pt[0], pt[1] - (sel ? 3 : 0), rad, 0, Math.PI * 2);
-    var g = ctx.createRadialGradient(pt[0] - rad * 0.3, pt[1] - rad * 0.4, rad * 0.1, pt[0], pt[1], rad);
-    g.addColorStop(0, "#fff8e6"); g.addColorStop(1, "#e7cf9e");
-    ctx.fillStyle = g; ctx.fill();
-    ctx.restore();
-    var y = pt[1] - (sel ? 3 : 0);
-    ctx.lineWidth = Math.max(2, cell / 18);
-    ctx.strokeStyle = red ? "#c0281f" : "#1d1d1d";
-    ctx.beginPath(); ctx.arc(pt[0], y, rad * 0.82, 0, Math.PI * 2); ctx.stroke();
-    if (sel) { ctx.strokeStyle = "#1e90ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pt[0], y, rad + 2, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5 + (lift || 0) * 0.9; ctx.shadowOffsetY = 2 + (lift || 0) * 0.5;
+    if (im) {
+      var r2 = rad * 1.07;
+      ctx.drawImage(im, x - r2, y - r2, r2 * 2, r2 * 2);
+      ctx.restore();
+    } else {
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
+      var g = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.4, rad * 0.1, x, y, rad);
+      g.addColorStop(0, "#fff8e6"); g.addColorStop(1, "#e7cf9e");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+      ctx.lineWidth = Math.max(2, cell / 18);
+      ctx.strokeStyle = red ? "#c0281f" : "#1d1d1d";
+      ctx.beginPath(); ctx.arc(x, y, rad * 0.82, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (sel && !(im && PFX.fx)) { ctx.strokeStyle = "#1e90ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, rad + 2, 0, Math.PI * 2); ctx.stroke(); }
     ctx.fillStyle = red ? "#c0281f" : "#1d1d1d";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // picture pieces have a smaller plain centre: the letters shrink to fit inside it
+    var room = im ? rad * 1.4 : rad * 1.55;
     if (labelsVN) {
       var txt = VN[t];
-      ctx.font = "bold " + Math.round(cell * (txt.length > 3 ? 0.27 : 0.33)) + "px sans-serif";
-      ctx.fillText(txt, pt[0], y + 1);
+      var fs = cell * (txt.length > 3 ? 0.27 : 0.33) * (scale || 1);
+      ctx.font = "bold " + Math.round(fs) + "px sans-serif";
+      var w = ctx.measureText(txt).width;
+      if (w > room) { fs = fs * room / w; ctx.font = "bold " + Math.round(fs) + "px sans-serif"; }
+      // long words reach over the carved ring: a light halo keeps them readable
+      if (im) { ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2, fs / 4); ctx.strokeStyle = "rgba(255,248,230,.95)"; ctx.strokeText(txt, x, y + 1); }
+      ctx.fillText(txt, x, y + 1);
     } else {
-      ctx.font = "bold " + Math.round(cell * 0.5) + "px serif";
-      ctx.fillText(red ? HAN_RED[t] : HAN_BLACK[t], pt[0], y + 2);
+      ctx.font = "bold " + Math.round(cell * (im ? 0.4 : 0.5) * (scale || 1)) + "px serif";
+      ctx.fillText(red ? HAN_RED[t] : HAN_BLACK[t], x, y + 2);
     }
   }
 
@@ -880,6 +939,8 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
       case "clock":
         clockMin = CLOCK_CHOICES[(CLOCK_CHOICES.indexOf(clockMin) + 1) % CLOCK_CHOICES.length];
         localStorage.setItem("xq_clock", clockMin); updateLabels(); break;
+      case "look": PFX.setLook(!PFX.look); updateLabels(); break;
+      case "fx": PFX.setFx(!PFX.fx); updateLabels(); break;
       case "sound": soundDialog(); break;
       case "chat": chatDialog(); break;
       case "back": show("home"); break;
@@ -897,6 +958,8 @@ if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach =
     $("labelMode").textContent = labelsVN ? "Chữ Việt" : "Chữ Hán";
     $("colorMode").textContent = humanColor === 1 ? "Đỏ (đi trước)" : "Đen (đi sau)";
     $("clockMode").textContent = clockMin ? clockMin + " phút" : "Không giới hạn";
+    $("lookMode").textContent = PFX.look ? "Mới" : "Cổ điển";
+    $("fxMode").textContent = PFX.fx ? "Bật" : "Tắt";
   }
   // Choose how strong the computer is, then start a new game at that level.
   function pickLevel() {

@@ -10,6 +10,7 @@
 <script src="../common/mplay.js"></script>
 <script src="../common/board2p.js"></script>
 <script src="engine.js"></script>
+<script src="../common/pfx.js"></script>
 <script>
 (function () {
   "use strict";
@@ -66,22 +67,50 @@
       else { ctx.fillStyle = "rgba(30,120,255,.55)"; ctx.arc(xy[0] + cell / 2, xy[1] + cell / 2, cell * 0.14, 0, 7); ctx.fill(); }
     });
     // pieces
-    ctx.font = Math.round(cell * 0.82) + "px 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols2', sans-serif";
     for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) {
       sq = r * 16 + c; var p = b[sq];
-      if (!p) continue;
+      if (!p || PFX.hides(sq)) continue;
       xy = cellXY(sq);
-      var g = GLYPH[p > 0 ? p : -p], x = xy[0] + cell / 2, y = xy[1] + cell * 0.54;
-      ctx.lineWidth = cell * 0.07; ctx.lineJoin = "round";
-      ctx.strokeStyle = p > 0 ? "#222" : "#f5f5f5";
-      ctx.strokeText(g, x, y);
-      ctx.fillStyle = p > 0 ? "#fffdf5" : "#1b1b1b";
-      ctx.fillText(g, x, y);
+      drawPieceAt(xy[0] + cell / 2, xy[1] + cell / 2, p, 1, 0);
     }
     // cursor
     xy = cellXY(cursor);
     ctx.lineWidth = Math.max(3, cell * 0.07); ctx.strokeStyle = "#1e88ff";
     ctx.strokeRect(xy[0] + 2, xy[1] + 2, cell - 4, cell - 4);
+    PFX.selected(selected);
+    PFX.draw(ctx, function (q) { var a = cellXY(q); return [a[0] + cell / 2, a[1] + cell / 2]; }, cell, size, size, drawPieceAt);
+  }
+  // one piece centred on x, y (picture, or the old symbol); scale and lift are used while it jumps
+  var PK = { 1: "p", 2: "n", 3: "b", 4: "r", 5: "q", 6: "k" };
+  function drawPieceAt(x, y, p, scale, lift) {
+    var t = p > 0 ? p : -p, sc = scale || 1;
+    var im = PFX.look ? PFX.img("c" + (p > 0 ? "w" : "b") + PK[t]) : null;
+    if (im) {
+      var s2 = cell * 0.98 * sc;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 4 + (lift || 0) * 0.8; ctx.shadowOffsetY = 2 + (lift || 0) * 0.4;
+      ctx.drawImage(im, x - s2 / 2, y + cell * 0.47 - s2, s2, s2);
+      ctx.restore();
+      return;
+    }
+    ctx.font = Math.round(cell * 0.82 * sc) + "px 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols2', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var g = GLYPH[t], yy = y + cell * 0.04;
+    ctx.lineWidth = cell * 0.07; ctx.lineJoin = "round";
+    ctx.strokeStyle = p > 0 ? "#222" : "#f5f5f5";
+    ctx.strokeText(g, x, yy);
+    ctx.fillStyle = p > 0 ? "#fffdf5" : "#1b1b1b";
+    ctx.fillText(g, x, yy);
+  }
+  var KIND = { 1: "step", 2: "jump", 3: "glide", 4: "dash", 5: "dash", 6: "heavy" };
+  function animMove(st0, m, st) {
+    var f = CH.from(m), t = CH.to(m), mover = st0.b[f], k = mover > 0 ? mover : -mover;
+    var capSq = (CH.flags(m) & 2) ? ((f & 0x70) | (t & 7)) : t, cap = st0.b[capSq];
+    var chk = CH.inCheck(st, st.side), mate = chk && !CH.legalMoves(st).length;
+    var ck = cap > 0 ? cap : -cap;
+    PFX.move({ from: f, to: t, piece: st.b[t], cap: cap, capSq: capSq, kind: KIND[k], check: chk, mate: mate, king: kingOf(st.side),
+      big: ck === 4 || ck === 5, promo: !!CH.promo(m),
+      sounds: { pre: k === 2 ? "c_n_pre" : k === 4 ? "c_r_pre" : null, move: "c_" + PK[k], cap: "c_cap", check: "c_check", mate: "c_mate" } });
   }
   function kingOf(side) { for (var s = 0; s < 128; s++) if (!(s & 0x88) && S.st.b[s] === side * CH.K) return s; return -1; }
 
@@ -114,6 +143,7 @@
   B2.start({
     key: "covua",
     titleHtml: "Cờ <span>Vua</span>",
+    extraMenu: '<div class="btn" data-act="look">♟ Quân cờ: <b id="lookMode">Mới</b></div><div class="btn" data-act="fx">✨ Hiệu ứng: <b id="fxMode">Bật</b></div>',
     okHint: "chọn quân / đi quân",
     sideNames: ["Trắng", "Đen"],
     levels: CH.LEVELS.map(function (l) { return l.name; }),
@@ -126,9 +156,15 @@
     legal: function (st) { return CH.legalMoves(st); },
     inCheck: function (st) { return CH.inCheck(st, st.side); },
     play: function (st, m) {
-      var cap = st.b[CH.to(m)] !== 0 || (CH.flags(m) & 2);
+      var st0 = CH.clone(st);
       CH.makeMove(st, m);
-      return { sound: CH.inCheck(st, st.side) ? "check" : cap ? "capture" : "move" };
+      animMove(st0, m, st);
+      return { sound: "-" };
+    },
+    endDelay: function () { return PFX.fx ? 1900 : 350; },
+    extraActions: {
+      look: function () { PFX.setLook(!PFX.look); lookLabels(); },
+      fx: function () { PFX.setFx(!PFX.fx); lookLabels(); },
     },
     outcome: function (st) {
       if (!CH.legalMoves(st).length) {
@@ -141,8 +177,8 @@
     },
     workerMsg: function (st, level) { return { b: Array.prototype.slice.call(st.b), side: st.side, castle: st.castle, ep: st.ep, half: st.half, level: level }; },
     thinkHere: function (st, level) { return CH.think(st, level); },
-    onNewGame: function () { selected = -1; targets = []; cursor = (S.myColor === -1 && S.mode !== "local") ? 1 * 16 + 4 : 6 * 16 + 4; },
-    onUndo: function () { selected = -1; targets = []; },
+    onNewGame: function () { PFX.reset(); selected = -1; targets = []; cursor = (S.myColor === -1 && S.mode !== "local") ? 1 * 16 + 4 : 6 * 16 + 4; },
+    onUndo: function () { PFX.reset(); selected = -1; targets = []; },
     cancelSelection: function () { if (selected >= 0) { selected = -1; targets = []; draw(); return true; } return false; },
     resize: resize,
     draw: draw,
@@ -156,6 +192,14 @@
     },
   });
   cv = $("board"); ctx = cv.getContext("2d");
+  function lookLabels() { $("lookMode").textContent = PFX.look ? "Mới" : "Cổ điển"; $("fxMode").textContent = PFX.fx ? "Bật" : "Tắt"; }
+  lookLabels();
+  PFX.setup({
+    base: "img/", fx: "cv", canvas: cv, redraw: function () { if (MP.current === "game") draw(); },
+    files: ["cwk", "cwq", "cwr", "cwb", "cwn", "cwp", "cbk", "cbq", "cbr", "cbb", "cbn", "cbp",
+      "fx_cv_sel", "fx_cv_trail", "fx_cv_shards", "fx_cv_flash", "fx_cv_check", "fx_cv_crown", "fx_cv_firework", "fx_cv_smoke", "b_ribbon"],
+    audio: function () { var a = MP.snd; return a && a.ctx && a.sfxLevel > 0 ? { ctx: a.ctx, out: a.sfx } : null; },
+  });
   cv.addEventListener("pointerdown", function (e) {
     var rect = cv.getBoundingClientRect();
     var c = Math.floor((e.clientX - rect.left - ox) / cell), r = Math.floor((e.clientY - rect.top - oy) / cell);

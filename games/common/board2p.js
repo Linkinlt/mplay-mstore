@@ -91,7 +91,7 @@ var B2 = (function () {
     else if (S.mode === "local") { title = sideName(res.winner) + " thắng!"; r = 1; }
     else if (res.winner === S.myColor) { title = "🎉 Bạn thắng!"; r = 1; }
     else { title = "Bạn thua rồi"; r = -1; }
-    setTimeout(function () { endDialog(title, res.why || "", r); }, 350);
+    setTimeout(function () { endDialog(title, res.why || "", r); }, G.endDelay ? G.endDelay() : 350);
   }
   function endDialog(title, why, result) {
     S.over = true;
@@ -341,10 +341,7 @@ var B2 = (function () {
       setupNet();
       MP.onPeerCoins = function () { if (S.st) updatePanel(); };
       try { worker = new Worker(G.workerUrl); worker.onmessage = onAi; } catch (e) { worker = null; }
-      MP.init({
-        game: G.key,
-        zoom: ["#panel"],
-        actions: {
+      var acts = {
           ai: function () { colorLabel(); MP.show("levels"); },
           local: function () { newGame("local"); },
           online: function () { MP.show("online"); MP.roomList("rooms", "onlineInfo"); },
@@ -357,8 +354,9 @@ var B2 = (function () {
           chat: MP.chatDialog,
           newgame: restart,
           menu: gameMenu,
-        },
-      });
+      };
+      if (G.extraActions) for (var ek in G.extraActions) acts[ek] = G.extraActions[ek];
+      MP.init({ game: G.key, zoom: ["#panel"], actions: acts });
       document.addEventListener("click", function (e) {
         var t = e.target;
         if (t && t.getAttribute && t.getAttribute("data-level") !== null) {
