@@ -1,0 +1,204 @@
+LỆNH TẠO HÌNH QUÂN CỜ, HIỆU ỨNG VÀ ÂM THANH CHO "CỜ TƯỚNG" VÀ "CỜ VUA" (dán vào Gemini)
+=====================================================================================
+
+PHẦN A. EM ĐỊNH LÀM NHƯ THẾ NÀO (để anh nắm, không cần dán vào Gemini)
+---------------------------------------------------------------------
+GIỮ NGUYÊN:
+- Bàn cờ giữ y như bây giờ: màu gỗ, đường kẻ, ô, chữ toạ độ, cách bấm remote. Chỉ thay quân cờ và thêm hiệu ứng.
+- Cờ tướng vẫn là quân tròn, chữ trên quân vẫn chọn được "Chữ Hán / Chữ Việt" như cũ.
+  Chữ do game tự in lên quân cho sắc nét. Gemini chỉ vẽ phần thân quân, vì Gemini hay vẽ sai chữ Hán.
+- Cờ vua vẫn là hình dáng quân quen thuộc (Vua có thập tự, Hậu có vương miện, Xe là tháp, Tượng mũ nhọn,
+  Mã đầu ngựa, Tốt tròn nhỏ). Nhìn là biết ngay quân gì.
+- Menu có thêm "Quân cờ: Mới / Cổ điển" và "Hiệu ứng: Bật / Tắt" cho TV yếu hoặc người thích kiểu cũ.
+
+MỖI QUÂN MỘT SẮC THÁI:
+Cờ tướng. Bên Đỏ viền sơn son, bên Đen viền gỗ mun. Mỗi loại quân có một màu nhấn và hoa văn riêng:
+  Tướng: vàng kim, rồng cuộn, viền dày nhất  | Sĩ: ngọc bích xanh, mây cuộn
+  Tượng: ngà voi, hoa văn voi                | Mã: đồng đỏ, ngựa phi
+  Xe: thép xanh, bánh xe chiến               | Pháo: cam lửa, ngọn lửa và đá bắn
+  Tốt: nâu đất, giáo và khiên nhỏ
+Cờ vua. Bên Trắng bằng ngà và đá cẩm thạch viền vàng, bên Đen bằng đá vỏ chai bóng viền bạc. Mỗi quân có một viên đá màu riêng:
+  Vua: đỏ ruby | Hậu: tím | Xe: xanh dương | Tượng: xanh lá | Mã: hổ phách | Tốt: không đá, mộc mạc
+
+KÍCH THƯỚC EM ĐÃ TÍNH:
+- TV 1280x720: ô cờ tướng khoảng 71 px nên quân rộng khoảng 62 px. Ô cờ vua khoảng 80 px.
+- Máy nét gấp đôi (TV 4K, điện thoại) thì quân cần khoảng 125–160 px.
+  Gemini vẽ to, em cắt ra mỗi quân 256x256 px, nén webp khoảng 10–15 KB/quân.
+  Cả 2 bộ khoảng 26 quân cộng hiệu ứng, chưa tới 1 MB, máy yếu vẫn nhẹ.
+
+HIỆU ỨNG KHI CHƠI (thời gian em tính sẵn):
+1. Chọn quân: quân nhấc lên 4 px, to hơn 8%, bóng đậm hơn, vòng sáng quanh quân xoay chậm. Có tiếng "cạch" nhẹ.
+2. Đi quân: quân trượt tới ô mới. Mỗi loại đi một kiểu:
+   Cờ tướng:
+     Xe: lao thẳng nhanh, 0,22 giây, có vệt gió.
+     Mã: nhảy vòng cung (đi chữ nhật), 0,30 giây.
+     Tượng: đi chéo chậm, chắc, 0,32 giây; đặt xuống bàn rung nhẹ.
+     Pháo: trượt thường 0,25 giây. Khi ăn quân thì bay vòng cung qua ngòi rồi nổ.
+     Tướng, Sĩ: bước ngắn 0,20 giây, có ánh vàng hoặc xanh.
+     Tốt: bước 0,18 giây.
+   Cờ vua:
+     Xe: lao thẳng.
+     Tượng: lướt chéo.
+     Mã: nhảy vòng cung.
+     Hậu: lướt nhanh, có vệt sáng tím.
+     Vua: bước chậm, uy nghi.
+     Tốt: bước ngắn. Phong cấp thì có vương miện bùng sáng.
+   Đặt xuống: bụi nhỏ, kèm tiếng riêng của từng quân.
+3. Ăn quân:
+   - Quân bị ăn chớp trắng, vỡ thành mảnh (gỗ cho cờ tướng, đá cho cờ vua) rồi tan khói, 0,45 giây.
+   - Ăn quân lớn (Xe, Pháo, Mã bên cờ tướng; Hậu, Xe bên cờ vua) thì nổ to hơn và bàn rung 0,15 giây.
+4. Chiếu tướng:
+   - Ô của Tướng/Vua nháy đỏ, sóng đỏ lan ra.
+   - Một dải mực đỏ chữ "CHIẾU!" lướt ngang màn hình trong 0,8 giây.
+   - Có tiếng trống hoặc chiêng và giọng đọc "Chiếu tướng!".
+5. Hết cờ: pháo hoa vàng, dải chữ "HẾT CỜ!" hoặc "CHIẾU HẾT!", nhạc thắng. Bên thua thì Tướng/Vua đổ nghiêng.
+6. Máy yếu (chọn Hiệu ứng: Tắt): chỉ trượt quân và phát tiếng, không mảnh vỡ, không rung.
+
+
+PHẦN B. CÁCH LÀM VỚI GEMINI
+---------------------------
+1. Mở Gemini, gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Không cần đặt tên file. Làm xong nén hết vào 1 file zip gửi em, em tự nhận ra.
+3. Ảnh dạng bảng: mỗi quân nằm trong một ô riêng, không dính nhau, đúng thứ tự (trái sang phải,
+   hàng trên rồi hàng dưới). Sai thì bảo Gemini "xếp lại đúng thứ tự, mỗi ô một hình".
+4. QUAN TRỌNG CHO CỜ TƯỚNG: giữa quân phải là một vòng tròn TRƠN, KHÔNG CÓ CHỮ. Gemini lỡ vẽ chữ vào
+   giữa thì bảo: "remove all text and characters, leave the center circle completely blank".
+5. Quân cờ dùng NỀN XÁM trơn. Hiệu ứng (phần FX) dùng NỀN ĐEN để em tách ánh sáng cho đẹp.
+6. Thứ tự ưu tiên: CT1, CT2, CV1, CV2 (quân cờ) → FX1, FX2 → ẢNH CHỮ → âm thanh.
+
+
+PHẦN C. LỆNH TẠO ẢNH
+--------------------
+
+=== CỜ TƯỚNG ===
+
+ẢNH CT1 - QUÂN BÊN ĐỎ (7 quân + 1 quân trơn)
+A 4x2 grid sheet of eight separate round Chinese chess (xiangqi) game pieces, viewed straight from the top, each alone and centered in its own cell, all exactly the same size, perfect circles, each piece filling about 85% of its cell. Every piece is a thick polished round wooden disc of light honey-colored wood with a raised outer rim lacquered in rich cinnabar red with thin gold edging. Between the rim and the center there is a carved decorative ring band, and in the middle there is a large smooth PLAIN cream-colored center circle (about 55% of the piece's diameter) that is completely EMPTY: no text, no letters, no Chinese characters, no symbols in the center. Each piece has its own accent color and carved motif in the ring band, in this exact order, left to right, top row then bottom row:
+1) General: gold leaf accents, a coiled golden dragon motif around the ring, the thickest and most ornate gold rim, a faint warm golden glow;
+2) Advisor: jade-green accents, swirling auspicious cloud motif;
+3) Elephant: ivory-white accents, small stylized elephant and tusk motif;
+4) Horse: copper-bronze accents, small galloping horse heads motif;
+5) Chariot: steel-blue accents, chariot wheel spokes motif;
+6) Cannon: fiery orange accents, flame swirls and round stone-ball motif;
+7) Soldier: earthy brown-olive accents, small crossed spears and round shields motif;
+8) a plain version of the same disc with no motif, just the red rim and the empty cream center.
+Style: premium polished 2D-3D game asset, soft studio lighting from the top-left, gentle bevel and subtle depth, crisp clean edges, rich but not too dark colors, easy to read at small size, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no shadow on the background, no text, no labels, no logo, no watermark.
+
+ẢNH CT2 - QUÂN BÊN ĐEN
+Dán lại NGUYÊN lệnh ẢNH CT1, chỉ thay câu
+"with a raised outer rim lacquered in rich cinnabar red with thin gold edging"
+bằng:
+"with a raised outer rim of glossy black ebony wood with thin silver edging"
+và thay câu số 8) "just the red rim" bằng "just the black rim".
+(Mặt gỗ sáng ở giữa vẫn giữ để chữ đen in lên vẫn rõ. Màu nhấn từng quân vẫn giữ như CT1.)
+
+=== CỜ VUA ===
+
+ẢNH CV1 - QUÂN TRẮNG (6 quân)
+A 3x2 grid sheet of six separate chess pieces of the WHITE set, front view, each standing upright alone and centered in its own cell, all at the same scale and standing on the same baseline, classic Staunton shapes so each piece is instantly recognizable. The white set is carved from polished ivory-white marble with elegant thin gold trim and a dark outline so it stays visible on light squares. Each piece has its own small colored gemstone, in this exact order, left to right, top row then bottom row:
+1) King: the tallest piece, crown topped with a gold cross, a ruby-red gem;
+2) Queen: second tallest, crown with small round points, a purple amethyst gem;
+3) Rook: a castle tower with square battlements, a sapphire-blue gem;
+4) Bishop: tall rounded mitre with the classic slit, an emerald-green gem;
+5) Knight: a proud horse head with carved mane, an amber gem in the eye area of the base;
+6) Pawn: the shortest piece, simple round head, no gem, plain and humble.
+Style: premium polished 3D game asset, soft studio lighting from the top-left, gentle reflections, crisp clean edges, easy to read at small size, high quality render, original design. Plain flat solid light grey background (#d9d9d9), no shadow on the background, no text, no labels, no logo, no watermark.
+
+ẢNH CV2 - QUÂN ĐEN
+Dán lại NGUYÊN lệnh ẢNH CV1, chỉ thay:
+"of the WHITE set" bằng "of the BLACK set"
+và "The white set is carved from polished ivory-white marble with elegant thin gold trim and a dark outline so it stays visible on light squares."
+bằng:
+"The black set is carved from glossy black obsidian stone with elegant thin silver trim and a soft bright rim light on the edges so it stays visible on dark brown squares."
+
+=== HIỆU ỨNG (NỀN ĐEN) ===
+
+FX1 - HIỆU ỨNG CỜ TƯỚNG
+A 4x2 grid sheet of eight separate game visual effects on a pure black background, each alone and centered in its own cell, glowing bright, top-down view, in this exact order, left to right, top row then bottom row:
+1) a soft golden selection glow ring, a thin circle of light with small sparkles;
+2) a small puff of light wood dust spreading outward in a circle (piece landing);
+3) a burst of splintering wooden chips and fragments flying outward (piece captured);
+4) a bright red-and-gold impact flash star with short rays;
+5) an expanding red shockwave ring with red energy sparks (check warning);
+6) a fiery cannonball streak with an orange flame trail, diagonal;
+7) a big golden firework explosion with sparkles and streamers (victory);
+8) a round puff of soft grey smoke fading out.
+Style: high quality glowing game VFX, vivid saturated colors, soft bloom, clean shapes, no text, no labels, no logo, no watermark, pure black (#000000) background.
+
+FX2 - HIỆU ỨNG CỜ VUA
+A 4x2 grid sheet of eight separate game visual effects on a pure black background, each alone and centered in its own cell, glowing bright, top-down view, in this exact order, left to right, top row then bottom row:
+1) a soft cool-blue selection glow ring, a thin circle of light with small sparkles;
+2) a short sparkling magic trail of white and pale blue light (piece moving);
+3) a burst of shattering white marble and black stone shards flying outward (piece captured);
+4) a bright white impact flash star with short sharp rays;
+5) an expanding red shockwave ring with red energy sparks (check warning);
+6) a radiant golden crown burst with light rays (pawn promotion);
+7) a big golden firework explosion with sparkles and streamers (checkmate victory);
+8) a round puff of soft grey smoke fading out.
+Style: high quality glowing game VFX, vivid saturated colors, soft bloom, clean shapes, no text, no labels, no logo, no watermark, pure black (#000000) background.
+
+=== DẢI CHỮ (game tự in chữ "CHIẾU!", "HẾT CỜ!" lên trên) ===
+
+ẢNH CHỮ - NỀN DẢI CHIẾU / HẾT CỜ
+A 1x2 grid sheet (two rows, one wide image per row) of two separate wide horizontal banner backgrounds, each alone and centered in its own row, completely EMPTY in the middle so text can be added later:
+1) top row: a bold dynamic red ink brushstroke banner in traditional East Asian calligraphy style, with splashes and dry-brush edges, slightly tilted;
+2) bottom row: an elegant royal golden ribbon banner with ornate curled ends and a soft shine.
+Style: high quality game UI art, vivid colors, crisp edges, no text, no letters, no characters, no logo, no watermark, plain flat solid light grey background (#d9d9d9).
+
+
+PHẦN D. ÂM THANH
+----------------
+Mỗi âm thanh làm riêng một file. Yêu cầu chung cho Gemini (dán kèm cuối mỗi lệnh):
+"Short game sound effect, mp3, mono, starts immediately with no silence at the beginning, clean with no background noise, no music."
+Độ dài em đã tính để không làm chậm ván cờ:
+- tiếng đi quân 0,2–0,5 giây
+- ăn quân 0,5–0,8 giây
+- chiếu tướng 1–1,5 giây
+- hết cờ 2–3 giây
+
+--- CỜ TƯỚNG: TIẾNG ĐI TỪNG QUÂN ---
+S1 Tướng: A deep solid wooden piece placed firmly on a board, followed by a soft low bronze gong tap, 0.5 seconds.
+S2 Sĩ: A light wooden piece click with a delicate jade chime, 0.3 seconds.
+S3 Tượng: A heavy wooden thud on a board, low and solid, like a heavy step, 0.4 seconds.
+S4 Mã: A wooden piece click followed by two quick horse hoof clops, 0.4 seconds.
+S5 Xe: A fast wooden slide across a board ending in a sharp clack, 0.4 seconds.
+S6 Pháo: A wooden clack with a low short war-drum thump, 0.4 seconds.
+S7 Tốt: A small light wooden tap on a board, 0.2 seconds.
+
+--- CỜ TƯỚNG: ĂN QUÂN, CHIẾU, HẾT CỜ ---
+S8 Ăn quân thường: A sharp loud wooden clack of one piece striking another, with small wood cracking, 0.5 seconds.
+S9 Pháo ăn quân: A short cannon boom with a wooden crack, punchy but not too loud, 0.7 seconds.
+S10 Chiếu tướng: A strong traditional Chinese gong hit with a quick drum roll, 1.2 seconds.
+S11 Hết cờ: A short triumphant traditional East Asian fanfare with gongs, drums and a bright flute, 2.5 seconds.
+
+--- CỜ VUA: TIẾNG ĐI TỪNG QUÂN ---
+S12 Vua: A heavy marble chess piece placed on a board with a deep soft bell tone, 0.5 seconds.
+S13 Hậu: A marble chess piece placed on a board with a bright crystal shimmer, 0.4 seconds.
+S14 Xe: A stone piece sliding across a board ending in a solid knock, 0.4 seconds.
+S15 Tượng: A smooth quick glide ending in a clear small bell ding, 0.3 seconds.
+S16 Mã: A marble piece click followed by two quick horse hoof clops, 0.4 seconds.
+S17 Tốt: A small light marble tap on a board, 0.2 seconds.
+
+--- CỜ VUA: ĂN QUÂN, CHIẾU, PHONG CẤP, HẾT CỜ ---
+S18 Ăn quân: A crisp marble crack of one stone piece knocking another off the board, 0.5 seconds.
+S19 Chiếu: A short tense orchestral brass sting, 1 second.
+S20 Phong cấp: A sparkling magical rising chime, 1 second.
+S21 Chiếu hết: A short royal victory fanfare with trumpets and timpani, 2.5 seconds.
+
+--- GIỌNG ĐỌC (nếu Gemini đọc được tiếng Việt) ---
+G1: Giọng nam trầm, dứt khoát, đọc "Chiếu tướng!"
+G2: Giọng nam trầm, hào hứng, đọc "Hết cờ!"
+G3: Giọng nam trầm, đọc "Chiếu hết!"
+(Mỗi câu một file, không nhạc nền, không khoảng lặng đầu file.)
+
+(Nếu Gemini không xuất được file âm thanh thì anh bỏ qua phần D. Em tự làm tiếng từng quân bằng code
+ như hiện giờ, vẫn đủ kiểu riêng cho mỗi quân, chỉ là không có giọng đọc thật.)
+
+
+PHẦN E. GỬI EM
+--------------
+- Gom tất cả ảnh và âm thanh vào 1 file zip gửi thẳng trong chat, hoặc chép vào:
+  D:\Lemuroid-1.17.0\Lemuroid-1.17.0\Mplay-Mstore\anh-co
+  rồi bật máy báo em.
+- Nên làm trước CT1 và CV1. Anh gửi em thử 2 ảnh đó trước, em ghép lên bàn cờ cho anh xem.
+  Anh ưng thì làm tiếp phần còn lại.
