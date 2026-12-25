@@ -53,6 +53,8 @@ server {
     location /files/ { autoindex on; }
     location /anh/ { autoindex on; autoindex_format json; }
     location /live/ { add_header Cache-Control "no-store"; add_header Access-Control-Allow-Origin "*"; }
+    # games: the TV asks every time whether a file changed (cheap), so a VPS update shows at once
+    location /games/ { add_header Cache-Control "no-cache"; try_files $uri $uri/ =404; }
     location /ws/ {
         proxy_pass http://127.0.0.1:7778;
         proxy_http_version 1.1;
