@@ -43,11 +43,30 @@ class MiniGameActivity : Activity() {
                 isFocusableInTouchMode = true
             }
         setContentView(web)
+        clearCacheOnNewVersion()
 
         val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
         val name = NetplayPending.playerName(SharedPreferencesHelper.getSharedPreferences(this))
         web.loadUrl(Uri.parse(url).buildUpon().appendQueryParameter("name", name).build().toString())
         web.requestFocus()
+    }
+
+    /**
+     * Each new Mplay version starts the games with an empty web cache, so the newest game files from the
+     * server are used even on TVs whose settings have no "clear cache" button.
+     */
+    private fun clearCacheOnNewVersion() {
+        try {
+            @Suppress("DEPRECATION")
+            val version = packageManager.getPackageInfo(packageName, 0).versionCode
+            val prefs = getSharedPreferences("mplay_minigame", Context.MODE_PRIVATE)
+            if (prefs.getInt("cache_version", -1) != version) {
+                web.clearCache(true)
+                prefs.edit().putInt("cache_version", version).apply()
+            }
+        } catch (e: Exception) {
+            // never block the game for this
+        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
