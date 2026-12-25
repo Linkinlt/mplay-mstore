@@ -131,6 +131,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Cây và Ma", "/games/vuon/", mplay.mstore.R.drawable.game_vuon),
                 WebGame("Xe tăng", "/games/tank/", mplay.mstore.R.drawable.game_tank),
                 WebGame("Thú Vương Ký", "/games/thuvuong/", mplay.mstore.R.drawable.game_thuvuong),
+                WebGame("Thẻ Hồn Việt", "/games/thehon/", mplay.mstore.R.drawable.game_thehon),
                 WebGame("Cờ tướng", CO_TUONG_PATH, mplay.mstore.R.drawable.game_cotuong),
                 WebGame("Cờ vua", "/games/covua/", mplay.mstore.R.drawable.game_covua),
                 WebGame("Cờ caro", "/games/caro/", mplay.mstore.R.drawable.game_caro),

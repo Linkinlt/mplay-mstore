@@ -4,6 +4,7 @@
     {"id": "vuon", "name": "Cây và Ma", "icon": "🌻", "path": "/games/vuon/", "cover": "/games/vuon/cover.jpg", "ready": true},
     {"id": "tank", "name": "Xe tăng", "icon": "🪖", "path": "/games/tank/", "cover": "/games/tank/cover.jpg", "ready": true},
     {"id": "thuvuong", "name": "Thú Vương Ký", "icon": "🦊", "path": "/games/thuvuong/", "cover": "/games/thuvuong/cover.jpg", "ready": true},
+    {"id": "thehon", "name": "Thẻ Hồn Việt", "icon": "🥁", "path": "/games/thehon/", "cover": "/games/thehon/cover.jpg", "ready": true},
     {"id": "cotuong", "name": "Cờ tướng", "icon": "♟", "path": "/games/cotuong/", "cover": "/games/cotuong/cover.jpg", "ready": true},
     {"id": "covua", "name": "Cờ vua", "icon": "♛", "path": "/games/covua/", "cover": "/games/covua/cover.jpg", "ready": true},
     {"id": "caro", "name": "Cờ caro", "icon": "⭕", "path": "/games/caro/", "cover": "/games/caro/cover.jpg", "ready": true},
