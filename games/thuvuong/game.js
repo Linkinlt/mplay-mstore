@@ -5,11 +5,12 @@
   "use strict";
   var $ = MP.$, store = MP.store, SK = TV.SK, CLS = TV.CLS, ITEMS = TV.ITEMS, CH = TV.CH;
   var W = 14, H = 9, MAXLV = 60, DEPLOY = 6, BEAST_SLOTS = 3;
+  var ELITE_CHANCE = 0.2; // a hard "Thú Chúa" boss joins a hunt now and then
 
   // ------------------------------------------------------------------ save data
   var S = null;
   function newSave() {
-    return { v: 1, ch: 0, gold: 150, items: { potion: 4, ether: 1 }, units: [unitRec("phong", 1), unitRec("vy", 1)], tower: 0, time: 0, seen: {} };
+    return { v: 1, ch: 0, gold: 150, items: { potion: 4, ether: 1 }, gear: {}, units: [unitRec("phong", 1), unitRec("vy", 1)], tower: 0, time: 0, seen: {} };
   }
   var uidSeq = 1;
   function unitRec(cls, lv) { return { id: "u" + Date.now().toString(36) + (uidSeq++), cls: cls, lv: lv, exp: 0, wpn: 0, arm: 0, rest: false }; }
@@ -19,7 +20,7 @@
     try { store.set(slotKey(n), JSON.stringify(S)); store.set("tvk_last", n); return true; } catch (e) { return false; }
   }
   function loadFrom(n) {
-    try { var d = JSON.parse(store.get(slotKey(n), "")); if (d && d.v) { S = d; S.items = S.items || {}; return true; } } catch (e) { /* empty slot */ }
+    try { var d = JSON.parse(store.get(slotKey(n), "")); if (d && d.v) { S = d; S.items = S.items || {}; S.gear = S.gear || {}; return true; } } catch (e) { /* empty slot */ }
     return false;
   }
   function slotInfo(n) {
@@ -41,7 +42,7 @@
     return t;
   }
   // hp, mp, atk, def, mag, res, spd
-  function stats(cls, lv, wpn, arm, boss) {
+  function stats(cls, lv, wpn, arm, boss, gear, elite) {
     var c = CLS[cls], out = [];
     for (var i = 0; i < 7; i++) out.push(Math.floor(c.base[i] + c.grow[i] * (lv - 1)));
     var tb = c.titles ? 1 + tierOf(lv) * 0.05 : 1;
@@ -49,6 +50,9 @@
     out[2] += (wpn || 0) * 3; out[4] += (wpn || 0) * (c.base[4] >= 10 ? 3 : 1);
     out[3] += (arm || 0) * 2; out[5] += (arm || 0) * 2; out[0] += (arm || 0) * 6;
     if (boss) { out[0] = Math.round(out[0] * 1.3); }
+    if (elite) { out[0] = Math.round(out[0] * 1.9); out[2] = Math.round(out[2] * 1.2); out[4] = Math.round(out[4] * 1.2); out[3] = Math.round(out[3] * 1.15); }
+    var gd = gear && TV.GEAR[gear];
+    if (gd) for (i = 0; i < 7; i++) out[i] += gd.st[i];
     return out;
   }
   function skillsOf(cls, lv) {
@@ -70,12 +74,12 @@
   function unitAt(x, y) { for (var i = 0; i < B.units.length; i++) { var u = B.units[i]; if (!u.ko && u.x === x && u.y === y) return u; } return null; }
   function mkUnit(cls, lv, side, opt) {
     opt = opt || {};
-    var st = stats(cls, lv, opt.wpn, opt.arm, opt.boss);
+    var st = stats(cls, lv, opt.wpn, opt.arm, opt.boss, opt.gear, opt.elite), gd = opt.gear && TV.GEAR[opt.gear];
     return {
-      cls: cls, lv: lv, side: side, name: CLS[cls].name, look: CLS[cls].look, beast: !!CLS[cls].beast, fly: !!CLS[cls].fly,
+      cls: cls, lv: lv, side: side, name: (opt.elite ? "Thú Chúa " : "") + CLS[cls].name, elite: !!opt.elite, look: CLS[cls].look, beast: !!CLS[cls].beast, fly: !!CLS[cls].fly,
       boss: !!opt.boss, dark: !!opt.dark, rec: opt.rec || null,
       mhp: st[0], mmp: st[1], hp: st[0], mp: st[1], atk: st[2], def: st[3], mag: st[4], res: st[5], spd: st[6],
-      mov: CLS[cls].mov, rng: CLS[cls].rng, skills: skillsOf(cls, lv), x: 0, y: 0, px: 0, py: 0,
+      mov: CLS[cls].mov + (gd && gd.mov ? gd.mov : 0), rng: CLS[cls].rng, skills: skillsOf(cls, lv), x: 0, y: 0, px: 0, py: 0,
       moved: false, acted: false, ko: false, buffA: 0, buffAT: 0, buffD: 0, buffDT: 0, stun: 0, expGain: 0, lvUps: 0,
     };
   }
@@ -111,6 +115,8 @@
       mapName = r.map;
       var base = Math.max(CH[r.ch].lv, avgLv() - 1), n = 4 + ((Math.random() * 3) | 0);
       for (var i = 0; i < n; i++) foes.push({ cls: r.beasts[(Math.random() * r.beasts.length) | 0], lv: Math.max(1, base + ((Math.random() * 3) | 0) - 1), x: 9 + ((Math.random() * 5) | 0), y: (Math.random() * H) | 0, dark: Math.random() < 0.3 });
+      if (mode.elite === undefined) mode.elite = Math.random() < ELITE_CHANCE;
+      if (mode.elite) foes.push({ cls: r.beasts[(Math.random() * r.beasts.length) | 0], lv: base + 4, x: 12, y: 4, dark: true, boss: true, elite: true });
     } else {
       var maps = Object.keys(TV.MAPS), fl = mode.floor;
       mapName = maps[fl % maps.length];
@@ -118,18 +124,22 @@
       var cnt = Math.min(8, 5 + ((fl / 5) | 0)), lvl = 24 + fl * 2;
       for (i = 0; i < cnt; i++) foes.push({ cls: pool[(Math.random() * pool.length) | 0], lv: lvl, x: 8 + ((Math.random() * 6) | 0), y: (Math.random() * H) | 0, dark: Math.random() < 0.5 });
       if (fl % 5 === 0) foes.push({ cls: ["garrot", "morvan", "zerath"][((fl / 5) | 0) % 3], lv: lvl + 2, x: 12, y: 4, boss: true });
+      else {
+        if (mode.elite === undefined) mode.elite = Math.random() < ELITE_CHANCE * 0.6;
+        if (mode.elite) foes.push({ cls: ["bear", "drake", "wolf", "unicorn"][(Math.random() * 4) | 0], lv: lvl + 3, x: 12, y: 4, dark: true, boss: true, elite: true });
+      }
     }
     B = { mode: mode, map: TV.MAPS[mapName], mapName: mapName, units: [], turn: 1, phase: "player", state: "select", cur: { x: 1, y: 4 }, auto: +store.get("tvk_auto", 0) === 1,
-      fx: [], banner: "", bannerT: 0, busy: 0, sel: null, reach: null, targets: null, gold: 0, tamed: [], log: [] };
+      fx: [], banner: "", bannerT: 0, busy: 0, sel: null, reach: null, targets: null, gold: 0, tamed: [], log: [], drops: [] };
     // party
     var starts = [];
     B.map.forEach(function (row, y) { for (var x = 0; x < W; x++) if (row[x] === "P") starts.push([x, y]); });
     deployList().forEach(function (rec, i) {
-      var u = mkUnit(rec.cls, rec.lv, "p", { wpn: rec.wpn, arm: rec.arm, rec: rec });
+      var u = mkUnit(rec.cls, rec.lv, "p", { wpn: rec.wpn, arm: rec.arm, gear: rec.gear, rec: rec });
       var s = starts[i] || starts[0] || [1, 4];
       place(u, s[0], s[1]);
     });
-    foes.forEach(function (f) { place(mkUnit(f.cls, f.lv, "e", { dark: f.dark, boss: f.boss }), f.x, f.y); });
+    foes.forEach(function (f) { place(mkUnit(f.cls, f.lv, "e", { dark: f.dark, boss: f.boss, elite: f.elite }), f.x, f.y); });
     var hero = B.units.filter(function (u) { return u.cls === "phong"; })[0];
     if (hero) { B.cur.x = hero.x; B.cur.y = hero.y; }
     buildBoard();
@@ -137,6 +147,13 @@
     resize();
     banner("Lượt 1 · Phe ta", "#7fd0ff");
     sfx("start");
+    var el = B.units.filter(function (u) { return u.elite; })[0];
+    if (el) {
+      banner("⚠ THÚ CHÚA XUẤT HIỆN!", "#ff6060");
+      MP.dialog("⚠ Thú Chúa xuất hiện!", el.name + " Lv " + el.lv + " — máu gấp đôi, đánh rất đau, không thu phục được.\n\n" +
+        "Hạ được thì nhận:\n• 🎁 Trang bị: " + TV.DROP.elite + "%\n• 🧪 Linh Đan: 100%\n• 💰 +250 vàng\n\nQuái thường rơi trang bị " + TV.DROP.normal + "%, quái nhiễm " + TV.DROP.dark + "%, trùm " + TV.DROP.boss + "%.",
+        [["⚔ Chiến!", null], ["🏃 Rút lui", function () { endBattle(false, true); }]]);
+    }
     if (B.auto) { MP.toast("🤖 Đang tự đánh — bấm OK hoặc Quay lại để tắt", 2500); later(1600, autoStep); }
   }
   function avgLv() {
@@ -236,7 +253,7 @@
       var oldT = titleOf(r.cls, r.lv - 1), newT = titleOf(r.cls, r.lv);
       var oldSk = skillsOf(r.cls, r.lv - 1), newSk = skillsOf(r.cls, r.lv).filter(function (k) { return oldSk.indexOf(k) < 0; });
       // grow in battle too
-      var st = stats(r.cls, r.lv, r.wpn, r.arm), keepHp = u.hp - u.mhp, keepMp = u.mp - u.mmp;
+      var st = stats(r.cls, r.lv, r.wpn, r.arm, false, r.gear), keepHp = u.hp - u.mhp, keepMp = u.mp - u.mmp;
       u.lv = r.lv; u.mhp = st[0]; u.mmp = st[1]; u.atk = st[2]; u.def = st[3]; u.mag = st[4]; u.res = st[5]; u.spd = st[6];
       u.hp = Math.max(1, u.mhp + keepHp); u.mp = Math.max(0, u.mmp + keepMp); u.skills = skillsOf(r.cls, r.lv);
       popup(u, "LÊN CẤP " + r.lv + "!", "#ffd54a", 0.4);
@@ -254,7 +271,17 @@
     t.ko = true; t.hp = 0;
     B.fx.push({ k: "burst", x: t.x, y: t.y, t: 0, col: t.side === "e" ? "#ff9060" : "#a0a0a0" });
     sfx(t.side === "e" ? "kill" : "down");
-    if (t.side === "e") B.gold += 8 + t.lv * 4 + (t.boss ? 150 : 0);
+    if (t.side === "e") {
+      B.gold += 8 + t.lv * 4 + (t.boss ? 150 : 0) + (t.elite ? 250 : 0);
+      var ch = t.elite ? TV.DROP.elite : t.boss ? TV.DROP.boss : t.dark ? TV.DROP.dark : TV.DROP.normal;
+      if (Math.random() * 100 < ch) {
+        var keys = Object.keys(TV.GEAR), gk = keys[(Math.random() * keys.length) | 0];
+        B.drops.push(gk);
+        popup(t, "🎁 " + TV.GEAR[gk].icon + " " + TV.GEAR[gk].name, "#ffe27a", 0.2);
+        sfx("lvup");
+      }
+      if (t.elite) B.eliteDown = true;
+    }
     if (t.side === "p" && t.cls === "phong") B.heroDown = true;
   }
   // Execute a basic attack or a skill from u onto the chosen tile (cx, cy). Calls done() when finished.
@@ -734,6 +761,9 @@
     var gold = B.gold + (mode.kind === "story" && mode.ch >= S.ch ? 100 * (mode.ch + 1) : 0) + (mode.kind === "tower" ? 80 * mode.floor : 0);
     S.gold += gold;
     var lines = ["💰 +" + gold + " vàng"];
+    S.gear = S.gear || {};
+    B.drops.forEach(function (gk) { S.gear[gk] = (S.gear[gk] || 0) + 1; lines.push("🎁 Rơi đồ: " + TV.GEAR[gk].icon + " " + TV.GEAR[gk].name + " (" + TV.GEAR[gk].info + ")"); });
+    if (B.eliteDown) { S.items.hipotion = (S.items.hipotion || 0) + 1; lines.push("👑 Hạ Thú Chúa: +1 Linh Đan"); }
     B.units.filter(function (u) { return u.side === "p" && u.rec; }).forEach(function (u) {
       if (u.expGain) lines.push(u.name + ": +" + u.expGain + " EXP" + (u.lvUps ? "  ⬆ Lv " + u.lv : ""));
     });
@@ -1364,10 +1394,11 @@
   function partyScreen() {
     var html = "";
     S.units.forEach(function (r) {
-      var c = CLS[r.cls], st = stats(r.cls, r.lv, r.wpn, r.arm), beast = !!c.beast;
-      html += '<div class="ucard btn"><canvas data-cls="' + r.cls + '" data-look="' + c.look + '" data-tier="' + (c.titles ? tierOf(r.lv) : 0) + '" data-flip="' + (beast ? 1 : 0) + '"></canvas><div class="info"><b>' + c.name + "</b> · Lv " + r.lv +
+      var c = CLS[r.cls], st = stats(r.cls, r.lv, r.wpn, r.arm, false, r.gear), beast = !!c.beast, gd = r.gear && TV.GEAR[r.gear];
+      html += '<div class="ucard btn" data-act="gearOf" data-id="' + r.id + '"><canvas data-cls="' + r.cls + '" data-look="' + c.look + '" data-tier="' + (c.titles ? tierOf(r.lv) : 0) + '" data-flip="' + (beast ? 1 : 0) + '"></canvas><div class="info"><b>' + c.name + "</b> · Lv " + r.lv +
         (c.titles ? "<br><i>" + titleOf(r.cls, r.lv) + "</i>" : beast ? "<br><i>" + (r.rest ? "🏠 Đang nghỉ" : "⚔ Ra trận") + "</i>" : "") +
-        "<br>❤" + st[0] + " 🔷" + st[1] + " ⚔" + st[2] + " 🛡" + st[3] + " ✨" + st[4] + " 👟" + c.mov +
+        "<br>❤" + st[0] + " 🔷" + st[1] + " ⚔" + st[2] + " 🛡" + st[3] + " ✨" + st[4] + " 👟" + (c.mov + (gd && gd.mov ? gd.mov : 0)) +
+        "<br><small>🎒 " + (gd ? gd.icon + " " + gd.name + " (" + gd.info + ")" : "Chưa có trang bị — bấm để đeo") + "</small>" +
         "<br><small>EXP " + r.exp + "/100 · Kỹ năng: " + skillsOf(r.cls, r.lv).map(function (k) { return SK[k].name; }).join(", ") + "</small>" +
         (c.titles ? "<br><small>Mốc tiếp: " + (c.titles.filter(function (q) { return q[0] > r.lv; })[0] ? "Lv " + c.titles.filter(function (q) { return q[0] > r.lv; })[0][0] + " → " + c.titles.filter(function (q) { return q[0] > r.lv; })[0][1] : "đã tối đa") + "</small>" : "") +
         "</div></div>";
@@ -1389,6 +1420,26 @@
     });
     ART.setDpr(dpr);
   }
+  // owned = in the bag + worn
+  function gearCount(k) { S.gear = S.gear || {}; return (S.gear[k] || 0) + S.units.filter(function (u) { return u.gear === k; }).length; }
+  function gearMenu(id) {
+    var r = S.units.filter(function (u) { return u.id === id; })[0];
+    if (!r) return;
+    S.gear = S.gear || {};
+    var cur = r.gear && TV.GEAR[r.gear], btns = [];
+    Object.keys(TV.GEAR).forEach(function (k) {
+      if (!S.gear[k] || k === r.gear) return;
+      var g = TV.GEAR[k];
+      btns.push([g.icon + " Đeo " + g.name + " ×" + S.gear[k] + " (" + g.info + ")", function () {
+        if (r.gear) S.gear[r.gear] = (S.gear[r.gear] || 0) + 1;
+        S.gear[k]--; r.gear = k; sfx("select"); autosave(); partyScreen();
+      }]);
+    });
+    if (cur) btns.push(["❌ Tháo " + cur.name, function () { S.gear[r.gear] = (S.gear[r.gear] || 0) + 1; r.gear = null; autosave(); partyScreen(); }]);
+    btns.push(["↩ Quay lại", null]);
+    MP.dialog("🎒 Trang bị · " + CLS[r.cls].name, (cur ? "Đang đeo: " + cur.icon + " " + cur.name + " (" + cur.info + ")" : "Chưa đeo gì.") +
+      (btns.length === 1 ? "\nTúi đồ trống — đánh quái để rơi đồ hoặc mua ở 🏪 Cửa hàng." : ""), btns);
+  }
   function stableScreen() {
     var beasts = S.units.filter(function (u) { return CLS[u.cls].beast; });
     var html = "";
@@ -1408,6 +1459,11 @@
       var it = ITEMS[k];
       html += '<div class="btn small item" data-act="buy" data-k="' + k + '"><img src="img/i_' + k + '.webp" alt=""><span>' + it.name + " · " + it.price + "💰 <small>" + it.info + " (có " + (S.items[k] || 0) + ")</small></span></div>";
     });
+    html += '<p class="sub" style="margin:10px 0 2px">🎒 Trang bị (mỗi người đeo 1 món · quái rơi: thường ' + TV.DROP.normal + "%, nhiễm " + TV.DROP.dark + "%, trùm " + TV.DROP.boss + "%, Thú Chúa " + TV.DROP.elite + "%)</p>";
+    Object.keys(TV.GEAR).forEach(function (k) {
+      var g = TV.GEAR[k];
+      html += '<div class="btn small item" data-act="buyGear" data-k="' + k + '"><span style="font-size:26px;width:40px;text-align:center">' + g.icon + "</span><span>" + g.name + " · " + g.price + "💰 <small>" + g.info + " (có " + gearCount(k) + ")</small></span></div>";
+    });
     $("shopList").innerHTML = html;
     $("shopGold").textContent = "💰 " + S.gold + " vàng";
     MP.show("shop");
@@ -1418,8 +1474,8 @@
     S.units.filter(function (u) { return !CLS[u.cls].beast; }).forEach(function (r) {
       var c = CLS[r.cls];
       html += '<div class="row">' +
-        '<div class="btn small" data-act="forge" data-id="' + r.id + '" data-k="wpn">⚔ ' + c.name + ": vũ khí +" + r.wpn + " → +" + (r.wpn + 1) + " · " + forgeCost(r.wpn) + "💰</div>" +
-        '<div class="btn small" data-act="forge" data-id="' + r.id + '" data-k="arm">🛡 Giáp +' + r.arm + " → +" + (r.arm + 1) + " · " + forgeCost(r.arm) + "💰</div></div>";
+        '<div class="btn small" data-act="smith" data-id="' + r.id + '" data-k="wpn">⚔ ' + c.name + ": vũ khí +" + r.wpn + " → +" + (r.wpn + 1) + " · " + forgeCost(r.wpn) + "💰</div>" +
+        '<div class="btn small" data-act="smith" data-id="' + r.id + '" data-k="arm">🛡 Giáp +' + r.arm + " → +" + (r.arm + 1) + " · " + forgeCost(r.arm) + "💰</div></div>";
     });
     $("forgeList").innerHTML = html;
     $("forgeGold").textContent = "💰 " + S.gold + " vàng · Vũ khí: +3 công (+3 phép cho người dùng phép) · Giáp: +2 thủ, +2 kháng, +6 máu";
@@ -1456,6 +1512,8 @@
       "• Bản đồ: mũi tên ◀ ▶ chuyển giữa bản đồ và menu bên phải (🏪 Cửa hàng, ⚒ Lò rèn…), ▲ ▼ chọn ải / chọn mục\n" +
       "• 2 phần, 18 ải: Phần 1 Đại lục Aren (10 ải) → Phần 2 Bắc Hải (8 ải). Phá đảo Phần 1 mở Tháp Thử Thách và Phần 2\n" +
       "• 💬 Góp ý: gửi ý kiến cho đội làm game, xem câu trả lời trong \"Góp ý của tôi\"\n" +
+      "• 🎒 Trang bị: 4 món (Nhẫn, Bùa, Giày, Ngọc), quái đánh rơi hoặc mua ở Cửa hàng; vào 👥 Đội hình, bấm vào nhân vật để đeo\n" +
+      "• ⚠ Thú Chúa: thỉnh thoảng xuất hiện khi Săn thú / leo Tháp — rất khó, rơi trang bị " + TV.DROP.elite + "% + Linh Đan\n" +
       "• Khó quá: vào 🐾 Săn thú luyện cấp, rèn vũ khí ở ⚒ Lò rèn, mua thuốc ở 🏪 Cửa hàng\n• Game tự lưu sau mỗi trận, có 3 ô lưu tay.\n\nĐiện thoại: chạm ô để chọn; chạm thanh thông tin dưới cùng = quay lại / menu.", [["OK", null]]);
   }
 
@@ -1520,7 +1578,13 @@
         S.gold -= it.price; S.items[k] = (S.items[k] || 0) + 1; sfx("select"); shopScreen();
         MP.setFocus(document.querySelector('[data-k="' + k + '"]'));
       },
-      forge: function (el) {
+      gearOf: function (el) { gearMenu(el.getAttribute("data-id")); },
+      buyGear: function (el) {
+        var k = el.getAttribute("data-k"), g = TV.GEAR[k];
+        if (S.gold < g.price) { MP.toast("Không đủ vàng", 1500); return; }
+        S.gold -= g.price; S.gear = S.gear || {}; S.gear[k] = (S.gear[k] || 0) + 1; sfx("select"); MP.toast("Đã mua " + g.name + " — vào 👥 Đội hình để đeo", 2200); shopScreen(); autosave();
+      },
+      smith: function (el) {
         var r = S.units.filter(function (u) { return u.id === el.getAttribute("data-id"); })[0], k = el.getAttribute("data-k");
         if (!r) return;
         if (r[k] >= 10) { MP.toast("Đã rèn tối đa (+10)", 1500); return; }

@@ -79,6 +79,17 @@ var TV = (function () {
     feather: { name: "Lông Phượng", price: 320, revive: 0.5, info: "Cứu đồng đội đã ngã (50% máu)" },
   };
 
+  // ------------------------------------------------------------------ equipment (one per unit; dropped by monsters or bought)
+  // st: [hp, mp, atk, def, mag, res, spd], mov: extra moves
+  var GEAR = {
+    ring: { name: "Nhẫn Lực Sĩ", icon: "💍", price: 900, st: [0, 0, 7, 0, 0, 0, 0], info: "+7 công" },
+    amulet: { name: "Bùa Hộ Thân", icon: "📿", price: 900, st: [40, 0, 0, 5, 0, 5, 0], info: "+40 máu, +5 thủ, +5 kháng" },
+    boots: { name: "Giày Phong Vân", icon: "👢", price: 1200, st: [0, 0, 0, 0, 0, 0, 4], mov: 1, info: "+1 bước đi, +4 tốc" },
+    orb: { name: "Ngọc Linh Hồn", icon: "🔮", price: 1000, st: [0, 20, 0, 0, 7, 2, 0], info: "+7 phép, +20 linh lực, +2 kháng" },
+  };
+  // chance (%) that a defeated enemy drops one piece of equipment
+  var DROP = { normal: 3, dark: 6, boss: 35, elite: 60 };
+
   // ------------------------------------------------------------------ maps (14 × 9 tiles)
   // . cỏ  , hoa  T rừng  ~ nước  # đá  = đường  s cát  b cầu  h nhà  L dung nham  r phế tích  P chỗ đứng đội mình
   var MAPS = {
@@ -449,5 +460,5 @@ var TV = (function () {
     { ch: 12, name: "Đảo Rùa Thần", map: "turtle", beasts: ["bear", "unicorn", "wolf", "boar"] },
   ];
 
-  return { SK: SK, CLS: CLS, ITEMS: ITEMS, MAPS: MAPS, CH: CH, HUNT: HUNT, PART1: 10 };
+  return { SK: SK, CLS: CLS, ITEMS: ITEMS, GEAR: GEAR, DROP: DROP, MAPS: MAPS, CH: CH, HUNT: HUNT, PART1: 10 };
 })();
