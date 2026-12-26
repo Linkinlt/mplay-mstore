@@ -102,6 +102,7 @@
 
   /* ---------------- duel board */
   body.ingame .coins { display: none; }
+  #rotHint { display: none; position: absolute; left: 0; right: 0; top: 14px; text-align: center; z-index: 5; color: #ffe2a0; font: 700 15px system-ui, sans-serif; text-shadow: 0 1px 3px #000; pointer-events: none; }
   #game { overflow: hidden; background: linear-gradient(rgba(10,5,2,.45), rgba(10,5,2,.65)), url(img/bg_hall.jpg) center / cover no-repeat, #170c05; }
   #root { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px; }
   #stage { position: absolute; left: 230px; top: 0; width: 790px; height: 600px; -webkit-perspective: 1100px; perspective: 1100px; -webkit-perspective-origin: 50% 30%; perspective-origin: 50% 30%; }
@@ -228,6 +229,22 @@
   .chap { width: 560px; max-width: 94vw; }
   .chap h3 { color: #ffcf40; margin: 6px 0 2px; font-size: 18px; }
   .chap .sub2 { color: #c8b090; font-size: 13px; margin-bottom: 4px; }
+  /* phone held upright */
+  @media (orientation: portrait) {
+    #rotHint { display: block; }
+    #coll .side { display: none; }
+    #home { padding-top: 60px; }
+    #scBox { flex-direction: column; align-items: center; left: 4%; right: 4%; }
+    #scFace { width: 120px; height: 120px; font-size: 60px; margin: 0 0 -22px; }
+    #scPanel { align-self: stretch; padding: 28px 18px 14px; }
+    #scText { font-size: 18px; }
+  }
+  /* short screens (phone held sideways): smaller card in the card dialog */
+  @media (max-height: 520px) {
+    .cdlg .card.big { zoom: .7; }
+    .cdlg .txt { max-height: 230px; font-size: 13px; }
+  }
+
 </style>
 </head>
 <body>
@@ -275,7 +292,7 @@
   <div class="note" style="margin:4px auto">Mua lá Thường đã từng gặp bằng lượng bạc. Mật mã 8 số in dưới mỗi lá: nhập đúng mã là đổi được lá đó (trừ lá Huyền thoại).</div>
   <div class="list" id="shList" style="max-width:820px;margin:0 auto;width:100%"></div></div>
 
-<div class="screen" id="game"><div id="root">
+<div class="screen" id="game"><div id="rotHint">📱 Xoay ngang điện thoại để nhìn bàn đấu to hơn</div><div id="root">
   <div id="stage"><div id="plane"><div class="mid"></div></div></div>
   <div class="panel" id="pOpp"></div>
   <div class="panel" id="pMsg"></div>

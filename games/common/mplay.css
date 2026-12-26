@@ -7,8 +7,11 @@ body { background: radial-gradient(circle at 20% 10%, #3a1d70 0%, transparent 45
                    radial-gradient(circle at 85% 90%, #0b4a73 0%, transparent 45%), #120d22; }
 .screen { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; }
 .screen.on { display: flex; }
-.menu { flex-direction: column; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-.menu > * { margin: 6px 0; }
+.menu { flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.menu > * { margin: 6px 0; -webkit-flex-shrink: 0; flex-shrink: 0; }
+/* centred when it fits, scrollable to the very top when it does not */
+.menu > :first-child { margin-top: auto; }
+.menu > :last-child { margin-bottom: auto; }
 .menu h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: 1px; text-align: center; }
 .menu h1 span { color: #ffd54a; }
 .menu .sub { color: #b9b0d8; margin: 0 0 6px; font-size: 15px; text-align: center; max-width: 560px; }
@@ -31,7 +34,7 @@ body { background: radial-gradient(circle at 20% 10%, #3a1d70 0%, transparent 45
 #mpDialog.on { display: flex; }
 #mpDialog .box { background: #221a3d; border: 1px solid rgba(255,255,255,.2); border-radius: 18px; padding: 22px 26px;
   display: flex; flex-direction: column; align-items: center; min-width: 300px; max-width: 92vw; max-height: 92vh; overflow-y: auto; }
-#mpDialog .box > * { margin: 5px 0; }
+#mpDialog .box > * { margin: 5px 0; -webkit-flex-shrink: 0; flex-shrink: 0; }
 #mpDialog .box, #mpChatBox .box { -webkit-overflow-scrolling: touch; }
 #mpDlgBtns { max-width: 720px; }
 /* phone held upright and the page turned sideways: the box must fit the short side, then scroll */
