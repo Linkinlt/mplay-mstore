@@ -220,7 +220,9 @@
   /* deck editor: two tiles across on each side, each a small card picture + its numbers */
   #dkList, #dkPool { display: flex; flex-wrap: wrap; align-content: flex-start; }
   .dk.btn { display: flex; align-items: center; box-sizing: border-box; width: calc(50% - 8px); min-width: 0; margin: 4px; padding: 5px 8px 5px 5px; text-align: left; border-radius: 12px; font-weight: 600; }
-  .dk .card { zoom: .6; flex: none; margin-right: 12px; }
+  .dk .th { position: relative; width: 60px; height: 84px; flex: none; margin-right: 12px; border-radius: 4px; background-size: 100% 100%; background-repeat: no-repeat; }
+  .dk .ta { position: absolute; left: 12%; right: 12%; top: 10.5%; height: 46%; overflow: hidden; text-align: center; font-size: 22px; line-height: 39px; }
+  .dk .ta img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .dk .inf2 { min-width: 0; font-size: 13px; line-height: 1.35; color: #ffe9c0; }
   .dk .inf2 b { display: block; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dk .inf2 .cnt { display: block; color: #ffcf40; }

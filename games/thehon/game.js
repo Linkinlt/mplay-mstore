@@ -60,7 +60,7 @@
     var t = TYPES[c.type];
     var h = '<div class="card pc ' + (FB[c.type] ? "fb" : "fa") + (o.big ? " big" : "") + (o.btn ? " btn" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.attr || "") +
       ' style="background-image:url(img/f_' + c.type + '.webp)">' +
-      '<div class="art">' + artHTML(id, o.big) + '</div><div class="rar" style="background:url(img/gem_' + c.rar + '.webp) center / contain no-repeat"></div><div class="nm">' + c.name + "</div>";
+      '<div class="art">' + (o.thumb && PIC[id] ? '<img src="img/t/c' + id + '.webp" alt="">' : artHTML(id, o.big)) + '</div><div class="rar" style="background:url(img/gem_' + c.rar + '.webp) center / contain no-repeat"></div><div class="nm">' + c.name + "</div>";
     if (c.kind === "m") {
       h += '<div class="st">' + stars(c.star) + '</div><div class="el">' + elImgs(c) + "</div>" + '<div class="ad">' + c.atk + " / " + c.def + "</div>";
       if (o.big) h += '<div class="inf">' + t.name + " · " + c.lore + "</div>";
@@ -196,7 +196,7 @@
     THV.IDS.forEach(function (id) {
       var have = S.coll[id] || 0, seen = S.seen[id];
       if (have) n++;
-      h += cardHTML(id, { btn: true, unknown: !seen, count: have, attr: ' data-act="coCard" data-id="' + id + '"', cls: have ? "" : "dimc" });
+      h += cardHTML(id, { btn: true, thumb: true, unknown: !seen, count: have, attr: ' data-act="coCard" data-id="' + id + '"', cls: have ? "" : "dimc" });
     });
     $("coGrid").innerHTML = h;
     $("coHead").textContent = "📚 Bộ sưu tập · có " + n + "/" + THV.IDS.length + " lá";
@@ -355,31 +355,42 @@
 
   // ------------------------------------------------------------------ deck editor
   var DK = null;
+  // tile: a light thumbnail (frame + picture only) with its numbers beside it; hold OK for the big card.
+  // The full card is too heavy for weak TVs when there are 100+ tiles.
+  function dkTile(act, id, count, why) {
+    var c = C[id];
+    return '<div class="dk btn' + (why ? " dim" : "") + '" data-act="' + act + '" data-id="' + id + '"><div class="th" style="background-image:url(img/t/f_' + c.type + '.webp)"><div class="ta">' + (PIC[id] ? '<img src="img/t/c' + id + '.webp" alt="">' : c.icon) + "</div></div>" +
+      '<div class="inf2"><b>' + c.name + "</b><span class=\"cnt\">" + count + "</span>" +
+      (c.kind === "m" ? '<span class="st">' + stars(c.star) + "</span>⚔ " + c.atk + " 🛡 " + c.def : TYPES[c.kind].name) +
+      (why ? '<i>' + why + "</i>" : "") + "</div></div>";
+  }
+  function dkCounts() { var cnt = {}; DK.deck.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; }); return cnt; }
+  function dkPoolTile(id, cnt) {
+    var have = S.coll[id] || 0, used = cnt[id] || 0, c = C[id], r = realm();
+    var why = used >= Math.min(3, have) ? "đã dùng hết" : c.kind === "m" && c.star > r.star ? "cần cảnh giới cao hơn" : "";
+    return dkTile("dkAdd", id, "còn " + (have - used) + "/" + have, why);
+  }
+  function dkDeckHTML(cnt) {
+    return Object.keys(cnt).map(Number).sort(sortCards).map(function (id) { return dkTile("dkRemove", id, "×" + cnt[id] + " trong bộ", ""); }).join("");
+  }
+  function dkHead() {
+    var r = realm(), stv = deckStars(DK.deck);
+    $("dkHead").innerHTML = "<b>" + DK.deck.length + "/40 lá</b> · Sao lá quái " + stv + "/" + S.hl + " (Hồn Lực) · Lá tối đa " + r.star + "★" + (DK.deck.length !== 40 ? ' <span style="color:#ff8a6a">· cần đúng 40 lá</span>' : "") + (stv > S.hl ? ' <span style="color:#ff8a6a">· quá Hồn Lực</span>' : "");
+  }
   function deckScreen() {
     if (!DK) DK = { deck: S.deck.slice() };
-    var r = realm(), cnt = {}, h = "", p = "";
-    DK.deck.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
-    var ids = Object.keys(cnt).map(Number).sort(sortCards);
-    // tile: a small picture of the card with its numbers beside it (hold OK for the big one)
-    function tile(act, id, count, why) {
-      var c = C[id];
-      return '<div class="dk btn' + (why ? " dim" : "") + '" data-act="' + act + '" data-id="' + id + '">' + cardHTML(id, {}) +
-        '<div class="inf2"><b>' + c.name + "</b><span class=\"cnt\">" + count + "</span>" +
-        (c.kind === "m" ? '<span class="st">' + stars(c.star) + "</span>⚔ " + c.atk + " 🛡 " + c.def : TYPES[c.kind].name) +
-        (why ? '<i>' + why + "</i>" : "") + "</div></div>";
-    }
-    ids.forEach(function (id) { h += tile("dkRemove", id, "×" + cnt[id] + " trong bộ", ""); });
-    Object.keys(S.coll).map(Number).sort(sortCards).forEach(function (id) {
-      var have = S.coll[id] || 0, used = cnt[id] || 0, c = C[id];
-      if (!have) return;
-      var why = used >= Math.min(3, have) ? "đã dùng hết" : c.kind === "m" && c.star > r.star ? "cần cảnh giới cao hơn" : "";
-      p += tile("dkAdd", id, "còn " + (have - used) + "/" + have, why);
-    });
-    $("dkList").innerHTML = h;
-    $("dkPool").innerHTML = p;
-    var stv = deckStars(DK.deck);
-    $("dkHead").innerHTML = "<b>" + DK.deck.length + "/40 lá</b> · Sao lá quái " + stv + "/" + S.hl + " (Hồn Lực) · Lá tối đa " + r.star + "★" + (DK.deck.length !== 40 ? ' <span style="color:#ff8a6a">· cần đúng 40 lá</span>' : "") + (stv > S.hl ? ' <span style="color:#ff8a6a">· quá Hồn Lực</span>' : "");
+    var cnt = dkCounts();
+    $("dkList").innerHTML = dkDeckHTML(cnt);
+    $("dkPool").innerHTML = Object.keys(S.coll).map(Number).filter(function (id) { return S.coll[id] > 0; }).sort(sortCards).map(function (id) { return dkPoolTile(id, cnt); }).join("");
+    dkHead();
     if (MP.current !== "deck") MP.show("deck");
+  }
+  // after adding / removing one card: redraw the deck side and only that card's tile in the pool
+  function deckUpdate(id) {
+    var cnt = dkCounts(), old = $("dkPool").querySelector('[data-id="' + id + '"]');
+    $("dkList").innerHTML = dkDeckHTML(cnt);
+    if (old) { var tmp = document.createElement("div"); tmp.innerHTML = dkPoolTile(id, cnt); old.parentNode.replaceChild(tmp.firstChild, old); }
+    dkHead();
   }
   function sortCards(a, b) {
     var x = C[a], y = C[b];
@@ -392,9 +403,9 @@
     if (used >= Math.min(3, S.coll[id] || 0)) { MP.toast(used >= 3 ? "Mỗi lá tối đa 3 bản" : "Không còn bản nào", 1500); return; }
     if (c.kind === "m" && c.star > r.star) { MP.toast("Lá " + c.star + "★ cần cảnh giới cao hơn (đang " + r.name + ", tối đa " + r.star + "★)", 2200); return; }
     if (c.kind === "m" && deckStars(DK.deck) + c.star > S.hl) { MP.toast("Quá Hồn Lực (" + S.hl + "). Thắng thêm để tăng Hồn Lực.", 2200); return; }
-    DK.deck.push(id); sfx("card"); keepFocus("dkPool", id, deckScreen);
+    DK.deck.push(id); sfx("card"); keepFocus("dkPool", id, function () { deckUpdate(id); });
   }
-  function dkRemove(id) { var i = DK.deck.indexOf(id); if (i >= 0) DK.deck.splice(i, 1); sfx("select"); keepFocus("dkList", id, deckScreen); }
+  function dkRemove(id) { var i = DK.deck.indexOf(id); if (i >= 0) DK.deck.splice(i, 1); sfx("select"); keepFocus("dkList", id, function () { deckUpdate(id); }); }
   function keepFocus(listId, id, redraw) {
     var list = $(listId), items = Array.prototype.slice.call(list.querySelectorAll(".btn")), cur = MP.focused(), idx = items.indexOf(cur);
     redraw();
