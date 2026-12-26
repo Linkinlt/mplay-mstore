@@ -452,6 +452,8 @@
     ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🪤 Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ.\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
     ["Điều khiển", "Mũi tên: di chuyển ô chọn (xem lá ở bảng bên phải).\nOK: chọn / dùng.\nỞ Bộ bài, Bộ sưu tập, Cổ Thư: GIỮ OK (hoặc nút Menu, hoặc giữ ngón tay) để xem lá.\nQuay lại: huỷ việc đang chọn, hoặc mở menu trận: Hết lượt, 🤖 Tự đánh, ⏩ Tốc độ, ✨ Hiệu ứng, Hướng dẫn, Đầu hàng.\nĐiện thoại: chạm thẳng vào lá."],
     ["Rơi bài và hạng", "Thắng trận nào cũng được 1 lá. Hạng S (≥90 điểm) mới có lá Rất hiếm, Huyền thoại.\nĐiểm cộng khi thắng nhanh, còn nhiều máu, phá được lá; hoặc dung hợp, úp lá, dùng phép bẫy.\nVào ⚔ Đấu tự do để cày, xem 🎁 Tỉ lệ rơi của từng đối thủ. Thắng S 50 lần chưa ra Huyền thoại thì lần 51 chắc chắn ra."],
+    ["Cách đạt hạng S", "Điểm = 50 + điểm Công ⚔ + điểm Mưu 🧠. Đủ 90 là S, 80–89 là A.\n⚔ CÔNG (tối đa 22): thắng trong 4 lượt của bạn +12 (trong 8 lượt +8, quá 28 lượt −12) · còn trên 7000 máu +6 (dưới 1000 máu −7) · đánh phá từ 2 lá quái trở lên +4.\n🧠 MƯU (không giới hạn): mỗi lần dung hợp +3 · mỗi phép, bẫy, trang bị dùng được +2 · mỗi lần đối thủ đánh vào lá của bạn mà thua +2 · mỗi lá úp +1 · còn dưới 8 lá trong chồng bài −5.\nĐiểm nào nhiều hơn thì là S-Công hay S-Mưu (S-Công và S-Mưu rơi lá khác nhau)."],
+    ["Mẹo lấy S", "S-MƯU (dễ hơn): ghép chuỗi dài 3–5 lá – mỗi lần ghép thành +3; đặt phép, bẫy, trang bị; úp lá cứng và để địch đánh vào mà thua; thắng trong 8 lượt, giữ máu trên 7000 là gần chắc S.\nS-CÔNG (khó): phải thắng trong 4 lượt, còn trên 7000 máu, phá từ 2 lá quái – được 22 điểm – rồi vẫn cần thêm khoảng 18 điểm Mưu, tức là mỗi lượt nên đặt một chuỗi dung hợp dài.\nĐừng kéo trận quá lâu: chồng bài còn dưới 8 lá bị trừ 5 điểm.\nCuối trận, bảng kết quả ghi rõ bạn được bao nhiêu Công, bao nhiêu Mưu."],
     ["Bộ bài và Hồn Lực", "Tổng sao các lá quái trong bộ không vượt Hồn Lực. Lá nhiều sao cần cảnh giới cao.\nThắng trận là Hồn Lực tăng (hạng S tăng nhiều nhất), lên cảnh giới mới.\nLá dung hợp ra trong trận thì không bị giới hạn – đó là cách đánh lá mạnh sớm!"],
   ];
   function help(i, back) {
@@ -567,7 +569,9 @@
   // painted portraits (img/p_<name>.webp)
   var PORT = { lac: "lac", auco: "auco", bong: "bong", langlieu: "langlieu", chu: "chu", antiem: "antiem", sontinh: "sontinh", giong: "giong", thietdien: "thietdien", dong: "dong", sen: "sen", kimquy: "kimquy",
     bachke: "bachke", caolo: "caolo", anduong: "anduong", tronglang: "tronglang", mychau: "mychau", xichlong: "xichlong",
-    lechan: "lechan", trungnhi: "trungnhi", thamlang: "thamlang", trungtrac: "trungtrac", badao: "badao", mai: "mai", thisach: "thisach" };
+    lechan: "lechan", trungnhi: "trungnhi", thamlang: "thamlang", trungtrac: "trungtrac", badao: "badao", mai: "mai", thisach: "thisach",
+    trieuquocdat: "trieuquocdat", voinga: "voinga", batrieu: "batrieu", hacklau: "hacklau", lucma: "lucma", bachlan: "bachlan",
+    phamtu: "phamtu", lybi: "lybi", quangphuc: "quangphuc", chudongtu: "chudongtu", tiendung: "tiendung", thietba: "thietba" };
   // ------------------------------------------------------------------ cursor & info panel
   function rowLen(r) { return r === 4 ? G.view.sides[0].hand.length + 1 : 5; }
   function drawCursor() {
@@ -883,6 +887,7 @@
     save(); sfx("win");
     var up = realmIdx() > r0 ? '<div style="color:#5aff8a;font-weight:800">⬆ Lên cảnh giới ' + realm().name + "! Dùng được lá " + realm().star + "★</div>" : "";
     var h = '<div style="font-size:22px;font-weight:900;color:#ffcf40">Hạng ' + sc.rank + " · " + sc.pts + " điểm · thắng bằng " + (sc.style === "pow" ? "Công ⚔" : "Mưu 🧠") + "</div>" +
+      '<div style="font-size:13px;color:#d8c8a0">50 điểm gốc · Công ⚔ ' + (sc.pow >= 0 ? "+" : "") + sc.pow + " · Mưu 🧠 +" + sc.tec + " · cần 90 để được S (xem Hướng dẫn)</div>" +
       '<div style="margin:6px 0">🪙 +' + silver + " lượng · 🔥 Hồn Lực +" + hlUp + " (" + S.hl + ")</div>" + up +
       '<div style="display:flex;align-items:center;justify-content:center;margin-top:4px"><div>' + cardHTML(id, { big: true, cls: "mid" }) + '</div><div style="text-align:left;margin-left:10px">🎁 Nhận được:<br><b style="font-size:18px">' + C[id].name + '</b><br><span style="color:' + RAR[C[id].rar].col + ';font-weight:800">' + RAR[C[id].rar].name + "</span>" +
       (S.coll[id] === 1 ? '<br><span style="color:#5aff8a">✨ Lá mới!</span>' : "<br>Đang có ×" + S.coll[id]) + "</div></div>" +
@@ -943,8 +948,8 @@
     if (delay) setTimeout(go, delay); else go();
   }
   var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
-  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip" };
-  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal" };
+  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui", swamp: "flood" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
   var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["🪨", "💥", "⛰"] };

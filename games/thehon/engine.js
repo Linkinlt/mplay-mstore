@@ -34,6 +34,9 @@ var DUEL = (function () {
     if (e === "fTan" && (type === "tl" || type === "lt" || type === "cc")) return 500;
     if (e === "fHong" && (type === "rt" || type === "ym")) return 500;
     if (e === "fCoLoa" && (type === "cb" || type === "dt")) return 500;
+    if (e === "fNua" && (type === "lt" || type === "dt")) return 400;
+    if (e === "fVanXuan") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
+    if (e === "fDaTrach") return type === "rt" || type === "tl" ? 500 : type === "bt" ? -300 : 0;
     return 0;
   }
   // a monster's numbers on the board right now (equips, rally, field)
@@ -207,6 +210,14 @@ var DUEL = (function () {
     switch (c.eff) {
       case "heal1000": heal(st, side, 1000, ev); break;
       case "heal2000": heal(st, side, 2000, ev); break;
+      case "heal2500": heal(st, side, 2500, ev); break;
+      case "roar": // every attacking enemy monster drops into defence
+        o.mz.forEach(function (m, i) { if (m && m.face === "up" && m.pos === "atk") { m.pos = "def"; ev.push({ t: "pos", side: 1 - side, zone: i, snap: clone(st) }); } });
+        break;
+      case "drum500":
+        s.mz.forEach(function (m) { if (m) m.boost += 500; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
       case "burn500": hurt(st, 1 - side, 500, ev, "spell"); break;
       case "burn1000": hurt(st, 1 - side, 1000, ev, "spell"); break;
       case "flood":
@@ -228,7 +239,7 @@ var DUEL = (function () {
         s.mz.forEach(function (m) { if (m) m.boost += 300; });
         ev.push({ t: "buff", side: side, snap: clone(st) });
         break;
-      case "fTan": case "fHong": case "fCoLoa":
+      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }
@@ -276,6 +287,7 @@ var DUEL = (function () {
       else if (eff === "stakes" && (C[a.id].type === "rt" || C[a.id].type === "bt")) hit = "destroy";
       else if (eff === "spikes" && aa <= 1500) hit = "destroy";
       else if (eff === "rocks" && aa <= 2000) hit = "destroy";
+      else if (eff === "swamp" && aa <= 2500) hit = "destroy";
       else if (eff === "turn") hit = "turn";
       else if (eff === "mask") hit = "mask";
       else if (eff === "web") hit = "web";
@@ -361,6 +373,9 @@ var DUEL = (function () {
       var mv = 0;
       if (c.eff === "heal1000" && s.lp < 4000) mv = 1500;
       if (c.eff === "heal2000" && s.lp < 5000) mv = 2200;
+      if (c.eff === "heal2500" && s.lp < 5000) mv = 2600;
+      if (c.eff === "roar") { var nro = 0; o.mz.forEach(function (m) { if (m && m.face === "up" && m.pos === "atk") nro++; }); mv = nro * 800; }
+      if (c.eff === "drum500") { var nd5 = 0; s.mz.forEach(function (m) { if (m) nd5++; }); mv = nd5 * 650; }
       if (c.eff === "burn500") mv = o.lp <= 500 ? 9999 : 700;
       if (c.eff === "burn1000") mv = o.lp <= 1000 ? 9999 : 1200;
       if (c.eff === "flood") { var n = 0; o.mz.forEach(function (m) { if (m && defOf(st, m) < 1500) n++; }); mv = n * 900; }
