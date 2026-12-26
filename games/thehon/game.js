@@ -561,7 +561,9 @@
   }
 
   // painted portraits (img/p_<name>.webp)
-  var PORT = { lac: "lac", auco: "auco", bong: "bong", langlieu: "langlieu", chu: "chu", antiem: "antiem", sontinh: "sontinh", giong: "giong", thietdien: "thietdien", dong: "dong", sen: "sen", kimquy: "kimquy" };
+  var PORT = { lac: "lac", auco: "auco", bong: "bong", langlieu: "langlieu", chu: "chu", antiem: "antiem", sontinh: "sontinh", giong: "giong", thietdien: "thietdien", dong: "dong", sen: "sen", kimquy: "kimquy",
+    bachke: "bachke", caolo: "caolo", anduong: "anduong", tronglang: "tronglang", mychau: "mychau", xichlong: "xichlong",
+    lechan: "lechan", trungnhi: "trungnhi", thamlang: "thamlang", trungtrac: "trungtrac", badao: "badao", mai: "mai", thisach: "thisach" };
   // ------------------------------------------------------------------ cursor & info panel
   function rowLen(r) { return r === 4 ? G.view.sides[0].hand.length + 1 : 5; }
   function drawCursor() {
