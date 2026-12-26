@@ -88,7 +88,7 @@ var DUEL = (function () {
         } else if (curCard) { steps.push({ k: "replace", a: curCard, b: id }); cur = mkMon(id, "atk", "up"); curCard = 0; }
         else cur = mkMon(id, "atk", "up");
       } else if (c.kind === "equip") {
-        if (cur && equipFits(id, cur.id)) { cur.boost += c.eff; cur.boostD += c.eff; steps.push({ k: "equip", a: cur.id, b: id }); }
+        if (cur && equipFits(id, cur.id) && !cur.eq) { cur.boost += c.eff; cur.boostD += c.eff; cur.eq = id; steps.push({ k: "equip", a: cur.id, b: id }); }
         else if (cur) steps.push({ k: "equipFail", a: cur.id, b: id });
         else { curCard = id; }
       } else {
@@ -157,8 +157,8 @@ var DUEL = (function () {
     // a lone equip goes onto a monster already on the field
     if (ids.length === 1 && C[ids[0]].kind === "equip") {
       var tm = s.mz[target];
-      if (tm && equipFits(ids[0], tm.id)) {
-        tm.boost += C[ids[0]].eff; tm.boostD += C[ids[0]].eff;
+      if (tm && equipFits(ids[0], tm.id) && !tm.eq) {
+        tm.boost += C[ids[0]].eff; tm.boostD += C[ids[0]].eff; tm.eq = ids[0];
         if (side === 0) st.stats.magic++;
         ev.push({ t: "equip", side: side, zone: target, id: ids[0], snap: clone(st) });
       } else ev.push({ t: "fizzle", side: side, id: ids[0], snap: clone(st) });
@@ -372,7 +372,7 @@ var DUEL = (function () {
       if (c.kind === "trap" && s.sz.indexOf(null) >= 0) mv = 600 + (level ? 200 : 0);
       if (c.kind === "equip") {
         var bz = -1, ba = -1;
-        s.mz.forEach(function (m, z) { if (m && equipFits(c.id, m.id) && atkOf(st, m) > ba) { ba = atkOf(st, m); bz = z; } });
+        s.mz.forEach(function (m, z) { if (m && !m.eq && equipFits(c.id, m.id) && atkOf(st, m) > ba) { ba = atkOf(st, m); bz = z; } });
         if (bz >= 0) { mv = c.eff * 2 + (ba + c.eff > oMax && ba <= oMax ? 1000 : 0); if (!magic || mv > magic.v) magic = { v: mv, place: [i], target: bz, zone: -1 }; continue; }
       }
       if (mv > 0 && (!magic || mv > magic.v)) magic = { v: mv, place: [i], zone: -1 };

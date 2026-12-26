@@ -360,16 +360,20 @@
     var r = realm(), cnt = {}, h = "", p = "";
     DK.deck.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
     var ids = Object.keys(cnt).map(Number).sort(sortCards);
-    ids.forEach(function (id) {
+    // tile: a small picture of the card with its numbers beside it (hold OK for the big one)
+    function tile(act, id, count, why) {
       var c = C[id];
-      h += '<div class="line btn" data-act="dkRemove" data-id="' + id + '"><span class="ic">' + c.icon + '</span><span class="nm2">' + c.name + " ×" + cnt[id] + "<small>" + (c.kind === "m" ? stars(c.star) + " " + c.atk + "/" + c.def : TYPES[c.kind].name) + "</small></span></div>";
-    });
+      return '<div class="dk btn' + (why ? " dim" : "") + '" data-act="' + act + '" data-id="' + id + '">' + cardHTML(id, {}) +
+        '<div class="inf2"><b>' + c.name + "</b><span class=\"cnt\">" + count + "</span>" +
+        (c.kind === "m" ? '<span class="st">' + stars(c.star) + "</span>⚔ " + c.atk + " 🛡 " + c.def : TYPES[c.kind].name) +
+        (why ? '<i>' + why + "</i>" : "") + "</div></div>";
+    }
+    ids.forEach(function (id) { h += tile("dkRemove", id, "×" + cnt[id] + " trong bộ", ""); });
     Object.keys(S.coll).map(Number).sort(sortCards).forEach(function (id) {
       var have = S.coll[id] || 0, used = cnt[id] || 0, c = C[id];
       if (!have) return;
       var why = used >= Math.min(3, have) ? "đã dùng hết" : c.kind === "m" && c.star > r.star ? "cần cảnh giới cao hơn" : "";
-      p += '<div class="line btn' + (why ? " dim" : "") + '" data-act="dkAdd" data-id="' + id + '"><span class="ic">' + c.icon + '</span><span class="nm2">' + c.name + " (" + (have - used) + "/" + have + ")<small>" +
-        (c.kind === "m" ? stars(c.star) + " " + c.atk + "/" + c.def : TYPES[c.kind].name) + (why ? " · " + why : "") + "</small></span></div>";
+      p += tile("dkAdd", id, "còn " + (have - used) + "/" + have, why);
     });
     $("dkList").innerHTML = h;
     $("dkPool").innerHTML = p;
@@ -582,7 +586,7 @@
   function info() {
     var st = G.view, r = ROWS[G.cur.r], c = G.cur.c, id = 0, back = false, extra = "";
     if (r === "hand") id = st.sides[0].hand[c] || 0;
-    else if (r === "mz" || r === "omz") { var m = st.sides[r === "mz" ? 0 : 1].mz[c]; if (m) { id = m.id; back = r === "omz" && m.face === "down"; if (!back) extra = "<br>Đang: " + (m.face === "down" ? "úp, " : "") + (m.pos === "atk" ? "⚔ Công" : "🛡 Thủ") + " · hành " + ELEM[m.star].icon + " " + ELEM[m.star].name + (m.boost ? " · cộng thêm " + m.boost : ""); } }
+    else if (r === "mz" || r === "omz") { var m = st.sides[r === "mz" ? 0 : 1].mz[c]; if (m) { id = m.id; back = r === "omz" && m.face === "down"; if (!back) extra = "<br>Đang: " + (m.face === "down" ? "úp, " : "") + (m.pos === "atk" ? "⚔ Công" : "🛡 Thủ") + " · hành " + ELEM[m.star].icon + " " + ELEM[m.star].name + (m.boost ? " · cộng thêm " + m.boost : "") + (m.eq ? "<br>🗡 Đã gắn: " + C[m.eq].name + " (mỗi lá 1 trang bị)" : ""); } }
     else { var t = st.sides[r === "sz" ? 0 : 1].sz[c]; if (t) { id = t.id; back = r === "osz"; } }
     var h;
     if (!id) h = r === "hand" ? '<div style="margin-top:120px;font-size:18px">⏭ Hết lượt<br><span class="small">Kết thúc lượt, đến lượt đối thủ</span></div>' : '<div style="margin-top:120px" class="small">Ô trống</div>';
@@ -632,6 +636,7 @@
       if (r !== "mz" || !me.mz[c]) return;
       var eqi = G.chain[0];
       if (!DUEL.equipFits(me.hand[eqi], me.mz[c].id)) { MP.toast("Trang bị này không hợp với lá đó", 1600); return; }
+      if (me.mz[c].eq) { MP.toast("Lá này đã có trang bị rồi – mỗi lá chỉ gắn 1 trang bị", 2000); return; }
       doPlace([eqi], -1, null, null, null, c);
       return;
     }
@@ -666,7 +671,7 @@
     if (card.kind === "spell" || card.kind === "field") b.push(["✨ Dùng phép", function () { G.chain = [i]; doPlace([i], -1); }]);
     if (card.kind === "trap") b.push(["🪤 Úp bẫy", function () { if (me.sz.indexOf(null) < 0) { MP.toast("Hết ô phép/bẫy", 1500); G.chain = []; return; } G.chain = [i]; doPlace([i], -1); }]);
     if (card.kind === "equip") b.push(["🗡 Gắn vào lá quái", function () {
-      if (!me.mz.some(function (m) { return m && DUEL.equipFits(id, m.id); })) { MP.toast("Không có lá quái hợp để gắn", 1600); return; }
+      if (!me.mz.some(function (m) { return m && !m.eq && DUEL.equipFits(id, m.id); })) { MP.toast("Không có lá quái hợp để gắn (mỗi lá chỉ gắn 1 trang bị)", 2000); return; }
       G.chain = [i]; G.mode = "equip"; G.cur = { r: 2, c: Math.max(0, me.mz.findIndex ? me.mz.findIndex(function (m) { return m; }) : 0) }; render(G.view);
     }]);
     b.push(["🔗 Chọn để dung hợp", function () { G.chain = [i]; G.mode = "chain"; render(G.view); MP.toast("Chọn thêm lá, rồi bấm OK lại vào lá đã chọn để đặt", 2400); }]);
@@ -1063,7 +1068,7 @@
           banner("DUNG HỢP!", C[s.res].name + " · " + C[s.res].atk + " / " + C[s.res].def, false, T(1100) + 200, true);
           kill(r, T(1100));
         } else if (eqp) { banner("🗡 Trang bị!", C[s.b].name + " → " + C[s.a].name, false, T(900)); sfx("spell"); }
-        else { banner(s.k === "fail" ? "Ghép hỏng" : "Thay lá", s.k === "fail" ? "Hai lá này không hợp – lá sau thay lá trước" : "", true, T(900)); sfx("fail"); }
+        else { banner(s.k === "fail" ? "Ghép hỏng" : s.k === "equipFail" ? "Không gắn được" : "Thay lá", s.k === "fail" ? "Hai lá này không hợp – lá sau thay lá trước" : s.k === "equipFail" ? "Mỗi lá chỉ gắn 1 trang bị, và phải đúng loại" : "", true, T(900)); sfx("fail"); }
         setTimeout(function () { kill(wrap, 0); one(); }, okF ? T(1100) : T(900));
       }, T(1000));
     })();
