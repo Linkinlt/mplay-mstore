@@ -1554,7 +1554,7 @@
       },
       load: function () { saveMenu(true); },
       help: help,
-      gopy: function () { MP.feedback(); },
+      gopy: function () { MP.feedback(); }, xfer: function () { MP.transfer(); },
       cine: function () { cineToggle(); $("cineBtn").textContent = "🎬 Cảnh đánh: " + cineName(cineMode()); },
       diff: function () { diffToggle(); $("diffBtn").textContent = "⚖ Độ khó: " + diffName(diffMode()); },
       sound: function () { MP.soundDialog(); },

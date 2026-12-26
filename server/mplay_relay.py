@@ -421,7 +421,7 @@ import base64
 import hashlib
 
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
-WS_MAX = 64 * 1024
+WS_MAX = 512 * 1024  # a device-transfer packet carries every game save of the device
 xq_rooms = {}  # code -> {"game", "max", "players": {slot: writer}, "names": {slot: str}, "conns": {slot: conn}}
 # Players per room for each web game (card games seat 4; the host's device plays the empty seats).
 ROOM_SIZE = {"tienlen": 4, "tala": 4, "sam": 4, "chan": 4, "tank": 4, "phaothu": 8}
@@ -443,10 +443,11 @@ async def ws_read(reader):
     if length > WS_MAX:
         raise ValueError("ws frame too big")
     mask = await reader.readexactly(4) if masked else b"\0\0\0\0"
-    data = bytearray(await reader.readexactly(length))
-    for i in range(length):
-        data[i] ^= mask[i % 4]
-    return opcode, bytes(data)
+    data = await reader.readexactly(length)
+    if masked and length:
+        m = (mask * (length // 4 + 1))[:length]
+        data = (int.from_bytes(data, "big") ^ int.from_bytes(m, "big")).to_bytes(length, "big")
+    return opcode, data
 
 
 def ws_send(writer, obj):
@@ -576,6 +577,9 @@ async def ws_handle(reader, writer):
             if not isinstance(msg, dict):
                 continue
             op = msg.get("op")
+            if isinstance(op, str) and op.startswith("xf_"):
+                ws_send(writer, xf_op(msg, conn))
+                continue
             if isinstance(op, str) and op.startswith("fb_"):
                 ans = fb_op(game, msg, conn)
                 if ans:
@@ -820,6 +824,46 @@ def fb_op(game, msg, conn):
                 fb_save()
         return {"op": "fb_all", "list": [fb_public(f, True) for f in items[::-1]]}
     return None
+
+
+# ------------------------------------------------------------------ device transfer (Chuyển thiết bị)
+# One device uploads all its game saves and gets a 6-digit code; another device enters the code
+# within 15 minutes and receives them. A code works once. Kept in memory only.
+XF_TTL = 15 * 60
+xf_store = {}  # code -> (expires, data)
+
+
+def xf_op(msg, conn):
+    op = msg.get("op")
+    now = time.time()
+    for c in [c for c, v in xf_store.items() if v[0] < now]:
+        del xf_store[c]
+    if op == "xf_put":
+        data = msg.get("data")
+        if not isinstance(data, str) or not data or len(data) > 480 * 1024:
+            return {"op": "xf_code", "err": "Dữ liệu không hợp lệ hoặc quá lớn"}
+        if now - conn.get("xf_t", 0) < 10:
+            return {"op": "xf_code", "err": "Chờ vài giây rồi thử lại nhé"}
+        conn["xf_t"] = now
+        if len(xf_store) > 2000:
+            return {"op": "xf_code", "err": "Máy chủ đang bận, thử lại sau"}
+        code = f"{random.randint(0, 999999):06d}"
+        while code in xf_store:
+            code = f"{random.randint(0, 999999):06d}"
+        xf_store[code] = (now + XF_TTL, data)
+        return {"op": "xf_code", "code": code, "ttl": XF_TTL}
+    if op == "xf_get":
+        tries = [t for t in conn.get("xf_tries", []) if now - t < 60]
+        if len(tries) >= 8:
+            return {"op": "xf_data", "err": "Nhập sai nhiều lần, chờ 1 phút rồi thử lại"}
+        tries.append(now)
+        conn["xf_tries"] = tries
+        code = "".join(ch for ch in str(msg.get("code") or "") if ch.isdigit())[:6]
+        item = xf_store.pop(code, None)
+        if not item:
+            return {"op": "xf_data", "err": "Mã sai hoặc đã hết hạn (mã dùng được 15 phút, 1 lần)"}
+        return {"op": "xf_data", "data": item[1]}
+    return {"op": "xf_err", "err": "?"}
 
 
 GOPY_PAGE = r"""<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>

@@ -539,6 +539,63 @@ var MP = (function () {
     setTimeout(function () { if (!done) MP.toast("Chưa tải được — kiểm tra mạng rồi thử lại", 3000); }, 6000);
   }
 
+  // ------------------------------------------------------------------ device transfer (Chuyển thiết bị)
+  // Every web game saves on this device (same site, so one storage). "Gửi đi" uploads all of it and shows
+  // a 6-digit code; on the other device (TV, projector, phone) "Nhận về" + the code replaces its saves.
+  function allSaves() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o[k] = localStorage.getItem(k); } } catch (e) { /* no storage */ }
+    return o;
+  }
+  MP.transfer = function () {
+    MP.dialog("📲 Chuyển thiết bị",
+      "Chơi tiếp trên máy khác (TV, máy chiếu, điện thoại) với đúng tiến trình của máy này.\n" +
+      "Máy đang chơi: chọn 📤 Gửi đi để lấy mã.\nMáy muốn chơi tiếp: chọn 📥 Nhận về rồi nhập mã.\n" +
+      "Mang theo tiến trình của tất cả game web trong Mplay.",
+      [["📤 Gửi đi (lấy mã)", xfSend], ["📥 Nhận về (nhập mã)", xfReceive], ["Đóng", null]]);
+  };
+  function xfSend() {
+    var data = JSON.stringify(allSaves());
+    if (data.length > 470 * 1024) { MP.toast("Dữ liệu quá lớn, không gửi được", 3000); return; }
+    var done = false;
+    net.on("xf_code", function (d) {
+      done = true;
+      if (d.err || !d.code) { MP.toast(d.err || "Chưa lấy được mã", 3000); return; }
+      MP.dialog("📤 Mã chuyển thiết bị",
+        '<div style="font-size:54px;font-weight:800;letter-spacing:8px;color:#ffd54a;margin:6px 0 4px">' + d.code.slice(0, 3) + " " + d.code.slice(3) + "</div>" +
+        "Trên máy kia: mở game → 📲 Chuyển thiết bị → 📥 Nhận về, rồi nhập mã này.<br>Mã dùng được <b>15 phút</b> và chỉ <b>1 lần</b>.<br>" +
+        "Máy này vẫn giữ nguyên tiến trình.",
+        [["Xong", null]], { html: true });
+    });
+    net.send({ op: "xf_put", data: data });
+    setTimeout(function () { if (!done) MP.toast("Chưa gửi được — kiểm tra mạng rồi thử lại", 3000); }, 8000);
+  }
+  function xfReceive() {
+    openChatBox("📥 Nhập mã 6 số", 7, "Mã 6 số hiện trên máy kia", function (t) {
+      var code = String(t || "").replace(/\D/g, "");
+      if (code.length !== 6) { MP.toast("Mã gồm 6 chữ số"); return; }
+      var done = false;
+      net.on("xf_data", function (d) {
+        done = true;
+        if (d.err || !d.data) { MP.toast(d.err || "Mã sai", 3500); return; }
+        var saves; try { saves = JSON.parse(d.data); } catch (e) { saves = null; }
+        if (!saves || typeof saves !== "object") { MP.toast("Dữ liệu hỏng, thử lấy mã mới", 3000); return; }
+        MP.dialog("📥 Nhận tiến trình?",
+          "Tiến trình của máy kia sẽ THAY cho tiến trình đang có trên máy này (mọi game web trong Mplay). Không hoàn tác được.",
+          [["✅ Nhận và chơi tiếp", function () {
+            try {
+              localStorage.clear();
+              for (var k in saves) if (saves.hasOwnProperty(k) && typeof saves[k] === "string") localStorage.setItem(k, saves[k]);
+            } catch (e) { MP.toast("Máy này không lưu được dữ liệu", 3000); return; }
+            MP.toast("Đã nhận! Đang mở lại game…", 2000);
+            setTimeout(function () { location.reload(); }, 500);
+          }], ["Huỷ", null]]);
+      });
+      net.send({ op: "xf_get", code: code });
+      setTimeout(function () { if (!done) MP.toast("Chưa nhận được — kiểm tra mạng rồi thử lại", 3000); }, 8000);
+    });
+  }
+
   // ------------------------------------------------------------------ keys (remote, gamepad, keyboard)
   window.mplayBack = function () {
     if (chatBoxOpen()) { closeChatBox(); return true; }

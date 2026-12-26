@@ -1150,7 +1150,7 @@
       code: codeEntry,
       settings: function () { settings(); },
       help: function () { help(0); },
-      gopy: function () { MP.feedback(); },
+      gopy: function () { MP.feedback(); }, xfer: function () { MP.transfer(); },
     },
   });
   MP.onShow = function (id) { if (id === "home") homeStat(); document.body.classList.toggle("ingame", id !== "home"); };
