@@ -12,7 +12,9 @@
   #free, #deck, #coll, #fusbook, #shop { background: linear-gradient(rgba(10,5,2,.72), rgba(10,5,2,.86)), url(img/bg_lib.jpg) center / cover no-repeat; }
   #scene.ch1 { background: url(img/bg_ch1.jpg) center / cover no-repeat; }
   #scene.ch2 { background: url(img/bg_ch2.jpg) center / cover no-repeat; }
-  #scene.ch0 { background: url(img/bg_story.jpg) center / cover no-repeat; }
+  #scene.ch0, #scene.ch3, #scene.ch4 { background: url(img/bg_story.jpg) center / cover no-repeat; }
+  #scene.ch3 { background-image: url(img/bg_ch3.jpg), url(img/bg_story.jpg); }
+  #scene.ch4 { background-image: url(img/bg_ch4.jpg), url(img/bg_story.jpg); }
   .menu h1 { font-size: 40px; color: #ffe2a0; text-shadow: 0 3px 0 #6a3a10, 0 0 22px rgba(255,180,60,.35); }
   .menu h1 span { color: #ffcf40; }
   .btn { border-color: rgba(255,207,64,.25); background: rgba(70,40,15,.55); }
@@ -74,7 +76,12 @@
   .card.pc.big .inf { font-size: 11px; line-height: 1.25; }
   .card.pc.big .rar { width: 20px; height: 20px; }
   .card.pc.big .code { left: 13%; bottom: 3%; font-size: 9px; }
-  .card.pc.big .el { bottom: 15%; top: auto; left: 14%; right: auto; }
+  .card.pc.big .el { top: 49%; bottom: auto; left: 14%; right: auto; display: flex; gap: 3px; -webkit-filter: drop-shadow(0 1px 3px #000); filter: drop-shadow(0 1px 3px #000); }
+  .card.pc.big.fb .el { top: 45%; left: 12%; }
+  .cdlg { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; align-items: flex-start; text-align: left; max-width: 660px; margin: 0 auto; }
+  .cdlg .card { position: relative; flex: none; }
+  .cdlg .txt { flex: 1; min-width: 220px; max-height: 322px; overflow: auto; font-size: 14px; line-height: 1.45; }
+  .hint2 { font-size: 12px; color: #c8b890; font-weight: normal; }
   .card.back.pc { background-image: url(img/back.webp) !important; }
   .card.back.opp.pc { background-image: url(img/back_opp.webp) !important; }
   .card.back { border-color: #8a5a18; background: radial-gradient(circle, #ffe9a0 0, #ffcf40 6%, #a8741c 7%, #c9922a 16%, #6a3a10 17%, #b9862a 27%, #5a300c 28%, #a87422 40%, #4a2608 41%, #8a5a18 55%, #3a1c06 56%, #6a3a10 100%); }
@@ -254,7 +261,7 @@
 
 <div class="screen scr" id="deck">
   <div class="top"><div id="dkHead"></div><div><div class="btn" data-act="autoDeck">🤖 Tự xếp bộ mạnh</div><div class="btn" data-act="deckDone">💾 Xong</div></div></div>
-  <div class="split"><div class="col2"><h3>Bộ bài (bấm để bỏ ra)</h3><div class="list" id="dkList"></div></div><div class="col2"><h3>Lá đang có (bấm để thêm)</h3><div class="list" id="dkPool"></div></div></div>
+  <div class="split"><div class="col2"><h3>Bộ bài (bấm để bỏ ra) <span class="hint2">· giữ OK để xem lá</span></h3><div class="list" id="dkList"></div></div><div class="col2"><h3>Lá đang có (bấm để thêm) <span class="hint2">· giữ OK để xem lá</span></h3><div class="list" id="dkPool"></div></div></div>
 </div>
 
 <div class="screen scr" id="coll"><div class="top"><h2 id="coHead" style="margin:0">📚 Bộ sưu tập</h2><div class="btn" data-act="home">◀ Về menu</div></div>

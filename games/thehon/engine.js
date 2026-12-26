@@ -33,6 +33,7 @@ var DUEL = (function () {
     var e = C[st.field].eff;
     if (e === "fTan" && (type === "tl" || type === "lt" || type === "cc")) return 500;
     if (e === "fHong" && (type === "rt" || type === "ym")) return 500;
+    if (e === "fCoLoa" && (type === "cb" || type === "dt")) return 500;
     return 0;
   }
   // a monster's numbers on the board right now (equips, rally, field)
@@ -218,7 +219,16 @@ var DUEL = (function () {
       case "wind":
         o.sz.forEach(function (x, i) { if (x) { o.sz[i] = null; ev.push({ t: "destroyST", side: 1 - side, zone: i, snap: clone(st) }); } });
         break;
-      case "fTan": case "fHong":
+      case "volley": // the weakest enemy monster falls
+        var wz = -1, wa = 1e9;
+        o.mz.forEach(function (m, i) { if (m && atkOf(st, m) < wa) { wa = atkOf(st, m); wz = i; } });
+        if (wz >= 0) { var wm = o.mz[wz]; o.mz[wz] = null; ev.push({ t: "destroy", side: 1 - side, zone: wz, id: wm.id, snap: clone(st) }); }
+        break;
+      case "drum300":
+        s.mz.forEach(function (m) { if (m) m.boost += 300; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "fTan": case "fHong": case "fCoLoa":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }
@@ -235,10 +245,17 @@ var DUEL = (function () {
     return ev;
   }
 
+  // the element of a monster that has just landed (a fusion result is chosen after it shows)
+  function setStar(st, side, zone, e) {
+    var m = st.sides[side].mz[zone];
+    if (!m || !m.newTurn || st.act !== side || C[m.id].el.indexOf(e) < 0) return false;
+    m.star = e;
+    return true;
+  }
   // ------------------------------------------------------------------ battle
   function canAttack(st, side, zone) {
     var m = st.sides[side].mz[zone];
-    return !!(m && !st.over && st.act === side && !m.att && m.pos === "atk" && m.face === "up" && !(st.turn === 1 && side === 0) && !st.stopAttacks && !m.posChanged);
+    return !!(m && !st.over && st.act === side && !m.att && m.pos === "atk" && m.face === "up" && !(st.turn === 1 && side === 0) && !st.stopAttacks);
   }
   // target: enemy zone, or -1 for a direct hit (only when the enemy has no monster)
   function attack(st, side, zone, target) {
@@ -258,6 +275,8 @@ var DUEL = (function () {
       if (eff === "ambush" && aa >= 2000) hit = "destroy";
       else if (eff === "stakes" && (C[a.id].type === "rt" || C[a.id].type === "bt")) hit = "destroy";
       else if (eff === "spikes" && aa <= 1500) hit = "destroy";
+      else if (eff === "rocks" && aa <= 2000) hit = "destroy";
+      else if (eff === "turn") hit = "turn";
       else if (eff === "mask") hit = "mask";
       else if (eff === "web") hit = "web";
       if (!hit) continue;
@@ -266,6 +285,7 @@ var DUEL = (function () {
       ev.push({ t: "trap", side: 1 - side, zone: i, id: tr.id, snap: clone(st) });
       if (hit === "destroy") { s.mz[zone] = null; ev.push({ t: "destroy", side: side, zone: zone, id: a.id, snap: clone(st) }); return ev; }
       if (hit === "mask") { st.stopAttacks = true; ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
+      if (hit === "turn") { a.pos = "def"; ev.push({ t: "pos", side: side, zone: zone, snap: clone(st) }); ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
       if (hit === "web") { a.boost -= 700; ev.push({ t: "buff", side: side, snap: clone(st) }); }
       break;
     }
@@ -345,6 +365,8 @@ var DUEL = (function () {
       if (c.eff === "burn1000") mv = o.lp <= 1000 ? 9999 : 1200;
       if (c.eff === "flood") { var n = 0; o.mz.forEach(function (m) { if (m && defOf(st, m) < 1500) n++; }); mv = n * 900; }
       if (c.eff === "rally") { var nr = 0; s.mz.forEach(function (m) { if (m && (C[m.id].type === "cb" || C[m.id].type === "dt")) nr++; }); mv = nr * 700; }
+      if (c.eff === "volley") { var wa2 = -1; o.mz.forEach(function (m) { if (m) { var x = m.face === "up" ? atkOf(st, m) : 1000; if (wa2 < 0 || x < wa2) wa2 = x; } }); mv = wa2 < 0 ? 0 : 600 + wa2 / 2; }
+      if (c.eff === "drum300") { var nd = 0; s.mz.forEach(function (m) { if (m) nd++; }); mv = nd * 400; }
       if (c.eff === "wind") { var nw = 0; o.sz.forEach(function (x) { if (x) nw++; }); mv = nw * 800; }
       if (c.kind === "field" && st.field !== c.id) { var nf = 0; s.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf++; }); o.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf--; }); mv = nf * 700; }
       if (c.kind === "trap" && s.sz.indexOf(null) >= 0) mv = 600 + (level ? 200 : 0);
@@ -389,6 +411,14 @@ var DUEL = (function () {
     });
     return best;
   }
+  // defenders strong enough to win a fight stand up and attack (one change per turn)
+  function planRaise(st, side, level) {
+    var s = st.sides[side], o = st.sides[1 - side], oMax = 0, out = [];
+    if (!level || (st.turn === 1 && side === 0)) return out;
+    o.mz.forEach(function (m) { if (m) oMax = Math.max(oMax, m.face === "up" ? (m.pos === "atk" ? atkOf(st, m) : defOf(st, m)) : 1300); });
+    s.mz.forEach(function (m, z) { if (m && m.pos === "def" && !m.posChanged && !m.att && atkOf(st, m) >= 1000 && atkOf(st, m) > oMax + 100) out.push(z); });
+    return out;
+  }
   // weak attackers hide in defence
   function planGuard(st, side) {
     var s = st.sides[side], o = st.sides[1 - side], oMax = 0, out = [];
@@ -413,6 +443,6 @@ var DUEL = (function () {
   return {
     LP0: LP0, create: create, startTurn: startTurn, endTurn: endTurn, place: place, flip: flip, attack: attack, canAttack: canAttack,
     atkOf: atkOf, defOf: defOf, beats: beats, fuseResult: fuseResult, foldChain: foldChain, equipFits: equipFits,
-    planPlace: planPlace, planAttack: planAttack, planGuard: planGuard, pickStar: pickStar, score: score, clone: clone, shuffle: shuffle,
+    setStar: setStar, planPlace: planPlace, planAttack: planAttack, planGuard: planGuard, planRaise: planRaise, pickStar: pickStar, score: score, clone: clone, shuffle: shuffle,
   };
 })();

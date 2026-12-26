@@ -233,6 +233,68 @@
     $("coSide").innerHTML = h;
   }
 
+  // full card view in a dialog (OK in the collection; hold OK / Menu / long touch in the deck, collection and shop)
+  function cardInfoHTML(id) {
+    var seen = S.seen[id] || S.coll[id], h = '<div class="cdlg">' + cardHTML(id, { big: true, unknown: !seen, code: !!seen }) + '<div class="txt">';
+    if (!seen) return h + "Chưa gặp lá này. Đánh các đối thủ để thấy nó.</div></div>";
+    h += cardText(id) + "<br>Đang có: <b>" + (S.coll[id] || 0) + "</b>";
+    if (MP.current === "deck" && DK) h += " · trong bộ: <b>" + DK.deck.filter(function (x) { return x === id; }).length + "</b>";
+    var w = whereDrops(id), f = fusionsInto(id);
+    if (w.length) h += "<br><b>Rơi từ:</b><br>" + w.join("<br>");
+    if (f.length) h += "<br><b>Dung hợp ra từ:</b><br>" + f.join("<br>");
+    return h + "</div></div>";
+  }
+  function cardDialog(id) {
+    var prev = MP.focused(), back = function () { if (prev && document.body.contains(prev)) MP.setFocus(prev); }, b = [];
+    if (MP.current === "deck" && DK) {
+      if (S.coll[id]) b.push(["➕ Thêm vào bộ", function () { back(); dkAdd(id); }]);
+      if (DK.deck.indexOf(id) >= 0) b.push(["➖ Bỏ khỏi bộ", function () { back(); dkRemove(id); }]);
+    }
+    if (MP.current === "shop" && C[id].rar === "T" && S.seen[id]) b.push(["🪙 Mua (" + priceOf(id) + " lượng)", function () { back(); buy(id); }]);
+    b.push(["Đóng", back]);
+    sfx("select");
+    MP.dialog(C[id].icon + " " + C[id].name, cardInfoHTML(id), b, { html: true, onCancel: back });
+  }
+  // hold OK = look at the card (a short press keeps its normal job)
+  var HOLD = { el: null, t: 0, fired: false, last: 0, touch: null, eat: false };
+  function holdScreen() { var cb = document.getElementById("mpChatBox"); return (MP.current === "deck" || MP.current === "coll" || MP.current === "shop") && !MP.dialogOpen() && !(cb && cb.classList.contains("on")); }
+  function isOk(e) { return e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23 || e.key === " "; }
+  window.addEventListener("keydown", function (e) {
+    if (!isOk(e)) return;
+    var now = Date.now(), again = e.repeat || (HOLD.el && now - HOLD.last < 300);
+    HOLD.last = now;
+    if (HOLD.el && again) { e.preventDefault(); e.stopPropagation(); return; } // keep eating the repeats
+    HOLD.el = null; clearTimeout(HOLD.t);
+    var f = MP.focused();
+    if (!holdScreen() || !f || !f.getAttribute("data-id")) return;
+    e.preventDefault(); e.stopPropagation();
+    HOLD.el = f; HOLD.fired = false;
+    HOLD.t = setTimeout(function () { HOLD.fired = true; cardDialog(+f.getAttribute("data-id")); }, 550);
+  }, true);
+  window.addEventListener("keyup", function (e) {
+    if (!isOk(e) || !HOLD.el) return;
+    var el = HOLD.el; HOLD.el = null; clearTimeout(HOLD.t);
+    e.preventDefault();
+    if (!HOLD.fired) el.click();
+  }, true);
+  function touchEl(e) { var t = e.target; while (t && t !== document.body) { if (t.getAttribute && t.getAttribute("data-id") && t.classList.contains("btn")) return t; t = t.parentNode; } return null; }
+  ["touchstart", "mousedown"].forEach(function (n) {
+    document.addEventListener(n, function (e) {
+      var el = touchEl(e);
+      if (!el || !holdScreen()) return;
+      clearTimeout(HOLD.touch);
+      HOLD.touch = setTimeout(function () { HOLD.eat = true; MP.setFocus(el); cardDialog(+el.getAttribute("data-id")); }, 550);
+    }, true);
+  });
+  ["touchend", "touchmove", "mouseup", "touchcancel"].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(HOLD.touch); if (HOLD.eat) setTimeout(function () { HOLD.eat = false; }, 450); }, true); });
+  document.addEventListener("click", function (e) { if (HOLD.eat) { HOLD.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("contextmenu", function (e) { if (touchEl(e)) e.preventDefault(); }, true);
+  MP.onMenuKey = function () {
+    var f = MP.focused();
+    if (holdScreen() && f && f.getAttribute("data-id")) { cardDialog(+f.getAttribute("data-id")); return true; }
+    return false;
+  };
+
   // ------------------------------------------------------------------ fusion book
   function fusbook() {
     var h = "<h3 style=\"color:#ffcf40;margin:4px 0\">Dạng ghép theo hệ (chung)</h3>";
@@ -379,12 +441,12 @@
   var HELP = [
     ["Mục tiêu", "Mỗi bên có 8000 máu và bộ bài 40 lá. Đưa máu đối thủ về 0 là thắng. Bên nào đến lượt rút mà hết bài cũng thua."],
     ["Một lượt chơi", "Đầu lượt rút cho đủ 5 lá trên tay.\nMỗi lượt được ĐẶT 1 LẦN: một lá, hoặc một chuỗi dung hợp.\nĐặt xong mới tấn công. Lượt đầu tiên của trận chưa được đánh.\nXong thì chọn ⏭ Hết lượt (ô cuối hàng bài trên tay)."],
-    ["Đặt lá quái", "Chọn lá trên tay → ▶ Đặt lá này → chọn ô trống.\nChọn ⚔ Công (đánh được), 🛡 Thủ (chịu đòn) hoặc 🂠 Úp (đối thủ không biết lá gì).\nRồi chọn 1 trong 2 hành in trên lá."],
+    ["Đặt lá quái", "Chọn lá trên tay → ▶ Đặt lá này → chọn ô trống.\nChọn ⚔ Công (đánh được), 🛡 Thủ (chịu đòn) hoặc 🂠 Úp (đối thủ không biết lá gì).\nRồi chọn 1 trong 2 hành in trên lá (lá dung hợp: chọn hành sau khi lá hiện ra).\nLá đang Thủ đổi sang Công thì đánh được ngay trong lượt đó."],
     ["Ngũ Hành", "Kim ⚙ khắc Mộc 🌳 · Mộc khắc Thổ ⛰ · Thổ khắc Thủy 💧 · Thủy khắc Hỏa 🔥 · Hỏa khắc Kim.\nKhi hai lá đánh nhau, hành của bên nào khắc bên kia thì bên đó +500. Chọn hành lúc đặt lá là chỗ tính toán quan trọng nhất!"],
     ["Tấn công", "Chọn lá quái của mình đang Công → ⚔ Tấn công → chọn lá đối thủ.\nĐánh lá đang Công: lá thua bị phá, chủ của nó mất máu bằng phần chênh.\nĐánh lá đang Thủ: công lớn hơn thủ thì phá được (không mất máu); nhỏ hơn thì bên đánh mất máu.\nĐối thủ không còn lá quái thì đánh thẳng vào máu."],
     ["Dung hợp", "Chọn lá → 🔗 Chọn để dung hợp, rồi bấm thêm các lá khác theo thứ tự, cuối cùng ▶ Đặt chuỗi.\nHai lá hợp hệ ghép thành lá mới mạnh hơn. Ghép hỏng thì lá sau thay lá trước.\nĐặt chuỗi lên ô có sẵn lá quái của mình là ghép luôn với lá đó.\nXem gợi ý ở 🔥 Sổ dung hợp. Có vài công thức đặc biệt ra lá Huyền thoại!"],
     ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🪤 Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ.\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
-    ["Điều khiển", "Mũi tên: di chuyển ô chọn (xem lá ở bảng bên phải).\nOK: chọn / dùng.\nQuay lại: huỷ việc đang chọn, hoặc mở menu trận: Hết lượt, 🤖 Tự đánh, ⏩ Tốc độ, ✨ Hiệu ứng, Hướng dẫn, Đầu hàng.\nĐiện thoại: chạm thẳng vào lá."],
+    ["Điều khiển", "Mũi tên: di chuyển ô chọn (xem lá ở bảng bên phải).\nOK: chọn / dùng.\nỞ Bộ bài, Bộ sưu tập, Cổ Thư: GIỮ OK (hoặc nút Menu, hoặc giữ ngón tay) để xem lá.\nQuay lại: huỷ việc đang chọn, hoặc mở menu trận: Hết lượt, 🤖 Tự đánh, ⏩ Tốc độ, ✨ Hiệu ứng, Hướng dẫn, Đầu hàng.\nĐiện thoại: chạm thẳng vào lá."],
     ["Rơi bài và hạng", "Thắng trận nào cũng được 1 lá. Hạng S (≥90 điểm) mới có lá Rất hiếm, Huyền thoại.\nĐiểm cộng khi thắng nhanh, còn nhiều máu, phá được lá; hoặc dung hợp, úp lá, dùng phép bẫy.\nVào ⚔ Đấu tự do để cày, xem 🎁 Tỉ lệ rơi của từng đối thủ. Thắng S 50 lần chưa ra Huyền thoại thì lần 51 chắc chắn ra."],
     ["Bộ bài và Hồn Lực", "Tổng sao các lá quái trong bộ không vượt Hồn Lực. Lá nhiều sao cần cảnh giới cao.\nThắng trận là Hồn Lực tăng (hạng S tăng nhiều nhất), lên cảnh giới mới.\nLá dung hợp ra trong trận thì không bị giới hạn – đó là cách đánh lá mạnh sớm!"],
   ];
@@ -458,7 +520,7 @@
   function render(st) {
     G.view = st;
     var me = st.sides[0], op = st.sides[1], d = DL[G.key];
-    $("pOpp").innerHTML = '<div class="pf"><div class="face" style="background-image:url(img/p_' + (PORT[G.key] || "linh") + '.webp)"></div><div class="who">' + d.name + "<small>Bài: " + op.deck.length + " · Tay: " + op.hand.length + "</small></div></div>" +
+    $("pOpp").innerHTML = '<div class="pf"><div class="face"' + (PORT[G.key] ? ' style="background-image:url(img/p_' + PORT[G.key] + '.webp)">' : ">" + d.icon) + '</div><div class="who">' + d.name + "<small>Bài: " + op.deck.length + " · Tay: " + op.hand.length + "</small></div></div>" +
       '<div class="lpbar"><i style="width:' + Math.min(100, op.lp / 80) + '%"></i></div><div class="lpnum">' + op.lp + "</div>";
     $("pMe").innerHTML = '<div class="pf"><div class="face" style="background-image:url(img/p_dong.webp)"></div><div class="who">Đồng (bạn)<small>Bài: ' + me.deck.length + " · " + realm().name + "</small></div></div>" +
       '<div class="lpbar"><i style="width:' + Math.min(100, me.lp / 80) + '%"></i></div><div class="lpnum">' + me.lp + "</div>";
@@ -637,11 +699,25 @@
     var hint = function (e) { var b = ELEM[e]; return b.icon + " " + b.name + " (khắc " + ELEM[b.beats].name + ")" + (e === best ? " ✓ nên chọn" : ""); };
     if (!G.chain.length) return;
     var ids = G.chain.map(function (x) { return G.st.sides[0].hand[x]; }), single = ids.length === 1 && !G.st.sides[0].mz[zone];
-    if (!single) { doPlace(G.chain, zone, pos, face, null); return; } // a fusion result gets its first element
-    MP.dialog("Chọn hành hộ mệnh", "Hành khắc hành đối thủ thì +500 khi đánh nhau.", [
+    if (!single) { G.askStar = true; doPlace(G.chain, zone, pos, face, null); return; } // a fusion result: chosen once it shows
+    MP.dialog("Chọn hành cho " + c.icon + " " + c.name, "Lá có 2 hành. Hành khắc hành của đối thủ thì +500 khi đánh nhau.", [
       [hint(c.el[0]), function () { doPlace(G.chain, zone, pos, face, c.el[0]); }],
       [hint(c.el[1]), function () { doPlace(G.chain, zone, pos, face, c.el[1]); }],
     ], { onCancel: cancelMode });
+  }
+  // after a chain lands, pick the element of the new monster
+  function askStarAfter() {
+    var st = G.st, me = st.sides[0], z = -1;
+    me.mz.forEach(function (m, i) { if (m && m.newTurn && m.face === "up" && G.landed === i) z = i; });
+    if (z < 0) return false;
+    var m = me.mz[z], c = C[m.id], best = DUEL.pickStar(st, 0, m.id);
+    var hint = function (e) { var b = ELEM[e]; return b.icon + " " + b.name + " (khắc " + ELEM[b.beats].name + ")" + (e === best ? " ✓ nên chọn" : ""); };
+    G.busy = true;
+    MP.dialog("Chọn hành cho " + c.icon + " " + c.name, "Lá có 2 hành. Hành khắc hành của đối thủ thì +500 khi đánh nhau.", [
+      [hint(c.el[0]), function () { DUEL.setStar(st, 0, z, c.el[0]); G.busy = false; render(st); afterEvents(); }],
+      [hint(c.el[1]), function () { DUEL.setStar(st, 0, z, c.el[1]); G.busy = false; render(st); afterEvents(); }],
+    ], { onCancel: function () { G.busy = false; render(st); afterEvents(); } });
+    return true;
   }
   function doPlace(idx, zone, pos, face, star, target) {
     var list = idx.slice();
@@ -659,7 +735,7 @@
       G.cur = { r: 1, c: t }; render(G.view);
     }]);
     if (!m.att && !m.posChanged) b.push([m.face === "down" ? "🔄 Lật ngửa (sang Công)" : m.pos === "atk" ? "🛡 Đổi sang Thủ" : "⚔ Đổi sang Công", function () { act(DUEL.flip(st, 0, z)); }]);
-    if (!b.length) { MP.toast(st.turn === 1 ? "Lượt đầu chưa được tấn công" : m.att ? "Lá này đã đánh lượt này" : "Lá đang Thủ – đổi sang Công ở lượt sau", 1800); return; }
+    if (!b.length) { MP.toast(st.turn === 1 ? "Lượt đầu chưa được tấn công" : m.att ? "Lá này đã đánh lượt này" : "Lá này đã đổi thế trong lượt này", 1800); return; }
     b.push(["✖ Huỷ", null]);
     MP.dialog(C[m.id].icon + " " + C[m.id].name, DUEL.atkOf(st, m) + " / " + DUEL.defOf(st, m) + (st.turn === 1 ? "\n(Lượt đầu chưa được tấn công)" : ""), b);
   }
@@ -674,6 +750,9 @@
   // play what the player did, then hand control back
   function act(ev) {
     if (!ev.length) { render(G.st); return; }
+    G.landed = -1;
+    ev.forEach(function (e) { if (e.t === "summon" && e.side === 0) G.landed = e.zone; });
+    if (G.landed < 0) G.askStar = false;
     G.busy = true; drawCursor();
     playEvents(ev, afterEvents);
   }
@@ -684,6 +763,7 @@
     if (st.act === 1) { later(T(450), aiTurn); return; }
     if (G.auto) { later(T(350), function () { aiTurn(true); }); return; }
     G.busy = false;
+    if (G.askStar) { G.askStar = false; if (askStarAfter()) return; }
     if (G.wantMenu) { G.wantMenu = false; duelMenu(); }
     if (G.mode === "idle") {
       var can = st.sides[0].mz.some(function (m, c) { return DUEL.canAttack(st, 0, c); });
@@ -714,6 +794,7 @@
     if (p) steps.push(function (next) { playEvents(DUEL.place(st, side, p.place, p.zone, p.pos, p.face, p.star, p.target), next); });
     steps.push(function (next) {
       var ev = [];
+      DUEL.planRaise(st, side, lv).forEach(function (z) { ev = ev.concat(DUEL.flip(st, side, z)); });
       DUEL.planGuard(st, side).forEach(function (z) { ev = ev.concat(DUEL.flip(st, side, z)); });
       playEvents(ev, next);
     });
@@ -855,8 +936,8 @@
     if (delay) setTimeout(go, delay); else go();
   }
   var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
-  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field" };
-  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip" };
+  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
   var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["🪨", "💥", "⛰"] };
@@ -1060,7 +1141,7 @@
       autoDeck: autoDeck,
       deckDone: deckDone,
       coll: collScreen,
-      coCard: function (el) { collSide(+el.getAttribute("data-id")); },
+      coCard: function (el) { collSide(+el.getAttribute("data-id")); cardDialog(+el.getAttribute("data-id")); },
       fusbook: fusbook,
       shop: shopScreen,
       buy: function (el) { buy(+el.getAttribute("data-id")); },
@@ -1072,5 +1153,5 @@
   });
   MP.onShow = function (id) { if (id === "home") homeStat(); document.body.classList.toggle("ingame", id !== "home"); };
   showHome();
-  if (MP.param("test")) window.THVT = { S: function () { return S; }, G: function () { return G; }, setS: function (s) { S = s; }, startDuel: startDuel, newSave: newSave, save: save, finish: finish };
+  if (MP.param("test")) window.THVT = { S: function () { return S; }, G: function () { return G; }, render: function () { render(G.st); }, setS: function (s) { S = s; }, startDuel: startDuel, newSave: newSave, save: save, finish: finish };
 })();
