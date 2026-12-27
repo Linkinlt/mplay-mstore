@@ -783,7 +783,7 @@ var THV = (function () {
 
   // ------------------------------------------------------------------ story (chương 1–2)
   // scene lines: [who, text] — who: "" narrator, "dong", "sen", "kimquy" or a duelist key
-  var PEOPLE = { dong: { name: "Đồng", icon: "🥁" }, sen: { name: "Tiểu Sen", icon: "🌸" }, kimquy: { name: "Kim Quy", icon: "🐢" }, mai: { name: "Tiểu Mai", icon: "🌼" }, thisach: { name: "Thi Sách", icon: "📜" }, bachlan: { name: "Bạch Lan", icon: "🕊️" }, tiendung: { name: "Tiên Dung", icon: "🪷" }, laongu: { name: "Lão Ngư", icon: "🎣" }, duongvannga: { name: "Dương Vân Nga", icon: "👸" }, longdo: { name: "Thần Long Đỗ", icon: "🏯" }, levanthinh: { name: "Lê Văn Thịnh", icon: "🎓" }, lephutran: { name: "Lê Phụ Trần", icon: "🪵" } };
+  var PEOPLE = { dong: { name: "Đồng", icon: "🥁" }, sen: { name: "Tiểu Sen", icon: "🌸" }, kimquy: { name: "Kim Quy", icon: "🐢" }, mai: { name: "Tiểu Mai", icon: "🌼" }, thisach: { name: "Thi Sách", icon: "📜" }, bachlan: { name: "Bạch Lan", icon: "🕊️" }, tiendung: { name: "Tiên Dung", icon: "🪷" }, laongu: { name: "Lão Ngư", icon: "🎣" }, duongvannga: { name: "Dương Vân Nga", icon: "👸" }, longdo: { name: "Thần Long Đỗ", icon: "🏯" }, levanthinh: { name: "Lê Văn Thịnh", icon: "🎓" }, lephutran: { name: "Lê Phụ Trần", icon: "🪵" }, lythaito: { name: "Lý Thái Tổ", icon: "👑" }, lythanhtong: { name: "Lý Thánh Tông", icon: "🖌️" } };
   var CHAPTERS = [
     { n: 1, name: "Con Rồng Cháu Tiên", sub: "Khởi nguồn", steps: [
       { pre: [["", "Thuở hồng hoang, giữa mặt trống đồng có một ngôi sao. Từ ngôi sao ấy, một linh hồn ra đời."], ["lac", "Con là Đồng, Hồn của Trống. Ta sẽ dạy con cách gọi hồn các lá bài."], ["dong", "Dạ! Con sẵn sàng rồi ạ!"]],
@@ -930,7 +930,7 @@ var THV = (function () {
       { pre: [["thieuchu", "Lại là ngươi, Hồn Trống! Ta đã đóng đinh sắt khắp nơi. Long mạch đứt rồi, kinh đô này sẽ không bao giờ thành!"], ["bachlan", "Hắc Hồn Thiếu Chủ! Lần này hắn mạnh hơn hẳn!"],
         ["dong", "Không gì ếm được đất nước này!", "angry"]],
         duel: "thieuchu", post: [["", "Thiếu Chủ bỏ chạy, đinh yểm bùa vỡ vụn. Một con ngựa trắng hiện ra, đi một vòng in vết chân. Dân theo đó mà đắp, thành không lở nữa."],
-          ["", "Thuyền vua cập bến thì thấy rồng vàng bay vút lên trời. Vua mừng, đổi tên thành là Thăng Long – rồng bay lên."],
+          ["", "Thuyền vua cập bến thì thấy rồng vàng bay vút lên trời."], ["lythaito", "Rồng vàng hiện lên là điềm lành! Từ nay thành này gọi là Thăng Long – rồng bay lên."],
           ["kimquy", "Kinh đô Thăng Long đứng vững nghìn năm từ đây. Nhưng Thiếu Chủ chưa bỏ cuộc đâu, con ạ."]] },
     ] },
     { n: 10, name: "Tứ Đại Khí", sub: "Thiền sư và nền học nhà Lý", steps: [
@@ -944,7 +944,7 @@ var THV = (function () {
       { pre: [["", "BOONG… Tiếng chuông vang xa tới tận phương Bắc. Ở bên ấy, một con trâu vàng tưởng mẹ gọi, chạy ào sang."], ["trauvang", "Mẹ ơi! Mẹ ở đâu? Ò… ò…"],
         ["dong", "Trâu ơi, đừng giẫm nát ruộng của dân!"]],
         duel: "trauvang", post: [["", "Đồng chặn được trâu vàng. Thiền sư thả quả chuông xuống hồ cho yên. Trâu vàng lặn theo tìm mẹ, từ đó hồ có tên là hồ Kim Ngưu."]] },
-      { pre: [["", "Năm 1069, vua Lý Thánh Tông đi đánh xa. Ở nhà, nguyên phi Ỷ Lan thay vua trông coi việc nước."],
+      { pre: [["", "Năm 1069, vua Lý Thánh Tông đi đánh xa."], ["lythanhtong", "Ta đi đánh xa, việc nước ở nhà giao cả cho nàng."], ["", "Ở nhà, nguyên phi Ỷ Lan thay vua trông coi việc nước."],
         ["ylan", "Ngày xưa ta chỉ là cô gái hái dâu ở làng Thổ Lỗi. Trị nước cũng như nuôi tằm: phải chăm từng chút một. Đấu mưu với ta nào!"]],
         duel: "ylan", post: [["ylan", "Con giỏi lắm. Dân no ấm rồi, giờ phải lo cho dân có chữ."], ["", "Năm 1070, Văn Miếu được dựng ở Thăng Long. Nhưng có một bóng đen lẻn vào trong đêm…"]] },
       { pre: [["amsu", "Hê hê… Chỉ cần đốt hết sách, người Việt sẽ quên chữ, quên luôn mình là ai."], ["dong", "Ám Sứ! Ngươi đừng hòng!", "angry"]],

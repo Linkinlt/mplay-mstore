@@ -586,7 +586,7 @@
     vanhanh: "vanhanh", lycongtuan: "lycongtuan", quanhoalu: "quanhoalu", thuyquai: "thuyquai", longdo: "longdo", thieuchu: "thieuchu",
     tudaohanh: "tudaohanh", minhkhong: "minhkhong", trauvang: "trauvang", ylan: "ylan", amsu: "amsu", levanthinh: "levanthinh",
     thancanhphuc: "thancanhphuc", tongdan: "tongdan", ungthanh: "ungthanh", lythuongkiet: "lythuongkiet", thietkypho: "thietkypho", thietkyns: "thietkyns",
-    lychieuhoang: "lychieuhoang", tranthaitong: "tranthaitong", tranthudo: "tranthudo", tienquan: "tienquan", langtuong: "langtuong", lephutran: "lephutran",
+    lychieuhoang: "lychieuhoang", tranthaitong: "tranthaitong", tranthudo: "tranthudo", tienquan: "tienquan", langtuong: "langtuong", lephutran: "lephutran", lythaito: "lythaito", lythanhtong: "lythanhtong",
     duongdinhnghe: "duongdinhnghe", kieucongtien: "kieucongtien", ngoquyen: "ngoquyen", hacpham: "hacpham", haithaitu: "haithaitu", laongu: "laongu",
     dinhbolinh: "dinhbolinh", docanhthac: "docanhthac", dinhtienhoang: "dinhtienhoang", lehoan: "lehoan", duongvannga: "duongvannga", hauho: "hauho" };
   // ------------------------------------------------------------------ cursor & info panel
