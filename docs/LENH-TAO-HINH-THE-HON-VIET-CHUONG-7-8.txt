@@ -1,0 +1,131 @@
+LỆNH TẠO HÌNH THẺ HỒN VIỆT – CHƯƠNG 7 VÀ 8 (dán vào Gemini)
+==========================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Nền xám trơn cho lá bài và chân dung. Nền màn hình thì vẽ kín.
+4. Lỡ có chữ trong ảnh thì bảo Gemini: "remove all text".
+5. Cần làm 12 ảnh: 8 ảnh lá bài (L32–L39, đủ 48 lá), 2 ảnh chân dung (C8, C9), 2 nền chương (N10, N11).
+   Lưu ý lần trước có 1 ảnh bị trùng – anh xem lại giúp em là đủ 12 ảnh KHÁC NHAU nhé.
+6. Xong gom vào 1 file zip gửi em.
+
+Chương 7 – Bạch Đằng (Ngô Quyền, năm 938)
+Chương 8 – Hoa Lư (Đinh Bộ Lĩnh dẹp loạn 12 sứ quân, Lê Hoàn đánh giặc năm 981)
+
+
+TRANH LÁ BÀI (48 lá, 8 ảnh)
+---------------------------
+ẢNH L32 (#186 Thủy Binh Bạch Đằng, #187 Thợ Đẽo Cọc, #188 Thuyền Nhẹ Dụ Địch, #189 Dương Đình Nghệ, #190 Kiều Công Tiễn, #191 Ngô Quyền)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a Vietnamese river marine with an oar and a short spear standing on a boat;
+2) a strong villager sharpening a tall ironwood stake with an axe;
+3) a small fast boat with two rowers looking back, luring enemies;
+4) a stern veteran lord general in bronze-red armor holding a long spear;
+5) a shifty traitor lord in dark green robes hiding a dagger behind his back;
+6) a heroic general in dark blue and gold armor pointing a sword forward, river behind him;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L33 (#192 Ngô Quyền Trận Bạch Đằng, #193 Cá Sấu Cửa Biển, #194 Hải Âu Bão Tố, #195 Thủy Quái Bạch Đằng, #196 Thần Sông Bạch Đằng, #197 Lính Hải Long)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) the hero general standing on a war boat at ebb tide, rows of sharp wooden stakes rising from the water, enemy ships breaking, golden light;
+2) a huge estuary crocodile with open jaws;
+3) a seagull flying through a storm, wings spread;
+4) a giant river serpent monster with fins, rising from a whirlpool;
+5) a calm river god with a long beard, robes made of waves, holding a jade staff;
+6) an invader marine with a curved sword and a dragon-scale shield (fantasy, not any real nation);
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L34 (#198 Lâu Thuyền Hải Long, #199 Hắc Phàm Tướng, #200 Thái Tử Hải Long, #201 Đội Thuyền Cọc Nhọn, #202 Lão Ngư Bạch Đằng, #203 Ma Biển Đêm)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a big invader tower ship with dragon-head prow (fantasy);
+2) an invader admiral in black armor under black sails, holding a glaive (fantasy);
+3) an arrogant invader prince in sea-green dragon armor with a jeweled crown and a long sword (fantasy);
+4) a squad of Vietnamese boats carrying sharpened stakes, men ready to plant them;
+5) a wise old fisherman with a conical hat and a fishing net, reading the river;
+6) a ghostly sea phantom made of mist and seaweed with glowing eyes;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L35 (#204 Bãi Cọc Bạch Đằng, #205 Thủy Triều Rút, #206 Thủy Triều Lên, #207 Cọc Lim Bịt Sắt, #208 Thuyền Mồi Nhử, #209 Kiếm Ngô Vương)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) rows of iron-tipped wooden stakes hidden under the water, revealed at low tide;
+2) a river at low tide, water rushing away and exposing a muddy bed;
+3) a small scene of a high-tide river mouth with waves covering everything;
+4) a single tall ironwood stake with a sharp iron tip;
+5) an empty small boat with a flag drifting as bait;
+6) a royal sword with a gold hilt and wave patterns on the blade;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L36 (#210 Trẻ Chăn Trâu Cờ Lau, #211 Quân Cờ Lau, #212 Đinh Bộ Lĩnh, #213 Đinh Tiên Hoàng, #214 Đỗ Cảnh Thạc, #215 Sứ Quân Cát Cứ)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) village kids riding buffaloes and waving reed flags as a game of war;
+2) a young soldier with a reed-flower banner and a bamboo spear;
+3) a bold boy leader on a water buffalo raising a reed-flower flag;
+4) a strong emperor in red-gold armor with a crown, sword at his side;
+5) a fierce one-eyed warlord with a big halberd and patched armor;
+6) a warlord's soldier with mismatched armor and a crude banner;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L37 (#216 Lê Hoàn, #217 Lê Đại Hành Phá Giặc, #218 Dương Vân Nga, #219 Trâu Đen Hoa Lư, #220 Báo Đen Tràng An, #221 Rồng Đá Tràng An)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a clever general in gold armor with a red cape, holding a commander's baton;
+2) the general king on a war horse leading the charge, golden imperial robe over armor, banners;
+3) a dignified queen mother in royal robes holding a folded golden dragon robe;
+4) a big black water buffalo with wide horns;
+5) a black panther crouching on a limestone rock;
+6) a dragon made of limestone and moss rising from a karst river;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L38 (#222 Dê Núi Hoa Lư, #223 Phượng Hoàng Cố Đô, #224 Lính Hầu Hổ, #225 Kỵ Binh Thiết Giáp Bắc, #226 Hầu Hổ Tướng, #227 Bóng Ma Loạn Sứ Quân)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a mountain goat standing on a steep limestone cliff;
+2) a phoenix with red-gold feathers above an old capital gate;
+3) an invader soldier with a tiger-head shield and a spear (fantasy, not any real nation);
+4) an armored invader cavalryman on a barded horse (fantasy);
+5) a huge invader marshal with a tiger-shaped helmet and twin axes (fantasy);
+6) a dark spirit of civil war made of torn banners and smoke;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L39 (#228 Cờ Lau Tập Trận, #229 Kinh Đô Hoa Lư, #230 Áo Long Cổn, #231 Núi Đá Vôi Hiểm Trở, #232 Mưu Kế Trá Hàng, #233 Thống Nhất Sơn Hà)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a field of reed flowers swaying like many battle flags;
+2) a small scene of an ancient capital between limestone mountains and a river;
+3) a golden imperial dragon robe, glowing;
+4) jagged limestone cliffs with a narrow pass and falling rocks;
+5) a white surrender flag on a spear, with hidden soldiers' shadows behind;
+6) many warlord banners falling, one great golden banner rising over mountains and rivers;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+CHÂN DUNG NHÂN VẬT
+------------------
+
+ẢNH C8 - NHÂN VẬT CHƯƠNG 7 (Bạch Đằng)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Ngô Quyền: a heroic Vietnamese general in his forties, dark blue and gold helmet, short beard, calm determined eyes;
+2) Dương Đình Nghệ: a stern veteran lord in his fifties, bronze-red helmet, grey beard;
+3) Kiều Công Tiễn: a shifty middle-aged lord with a thin moustache, dark green official hat, nervous sly eyes;
+4) Lão Ngư: a kind old fisherman with a wrinkled smiling face and a conical hat;
+5) Hắc Phàm Tướng: an invader admiral with a black helmet and a scar, harsh eyes (fantasy, not any real nation);
+6) Thái Tử Hải Long: an arrogant young invader prince with a jeweled sea-green crown (fantasy, not any real nation).
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH C9 - NHÂN VẬT CHƯƠNG 8 (Hoa Lư)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Đinh Bộ Lĩnh as a boy about 12: a bold buffalo-herder boy with a reed flower behind his ear, cheeky confident smile;
+2) Đinh Tiên Hoàng: the same man grown up, about 40, an emperor with a red-gold crown and a strong jaw;
+3) Đỗ Cảnh Thạc: a fierce one-eyed warlord with an eye patch and a scarred face;
+4) Lê Hoàn: a clever general in his thirties, gold helmet, sharp eyes, slight smile;
+5) Dương Vân Nga: a dignified queen mother in her thirties, royal phoenix headdress, gentle but strong;
+6) Hầu Hổ Tướng: a huge invader marshal with a tiger-shaped helmet and a thick beard (fantasy, not any real nation).
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+NỀN CHƯƠNG (16:9, vẽ kín)
+-------------------------
+Cuối mỗi lệnh dán thêm câu:
+"Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark."
+
+N10 - Chương 7 (Bạch Đằng): A wide river mouth at dawn during ebb tide, rows of sharp wooden stakes rising out of the water, broken enemy ships in the distance, Vietnamese boats in the reeds.
+N11 - Chương 8 (Hoa Lư): An ancient capital nestled between green limestone karst mountains and a calm river, red-roofed palaces, reed flowers in the foreground.
