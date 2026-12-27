@@ -75,7 +75,7 @@
     var c = C[id], t = TYPES[c.type];
     if (c.kind === "m") return "<b>" + c.name + "</b><br>" + t.icon + " " + t.name + " · " + stars(c.star) + " · " + RAR[c.rar].name +
       "<br>Hành: " + ELEM[c.el[0]].icon + " " + ELEM[c.el[0]].name + " / " + ELEM[c.el[1]].icon + " " + ELEM[c.el[1]].name +
-      "<br>⚔ " + c.atk + "   🛡 " + c.def + "<br><i>" + c.lore + "</i>";
+      "<br>⚔ " + c.atk + "   🛡 " + c.def + (THV.eqMax(id) > 1 ? "<br>🗡 <b>Gắn được " + THV.eqMax(id) + " trang bị</b> (lá thường chỉ 1)" : "") + "<br><i>" + c.lore + "</i>";
     return "<b>" + c.name + "</b><br>" + t.icon + " " + t.name + " · " + RAR[c.rar].name + "<br>" + c.info;
   }
 
@@ -460,7 +460,7 @@
     ["Ngũ Hành", "Kim ⚙ khắc Mộc 🌳 · Mộc khắc Thổ ⛰ · Thổ khắc Thủy 💧 · Thủy khắc Hỏa 🔥 · Hỏa khắc Kim.\nKhi hai lá đánh nhau, hành của bên nào khắc bên kia thì bên đó +500. Chọn hành lúc đặt lá là chỗ tính toán quan trọng nhất!"],
     ["Tấn công", "Chọn lá quái của mình đang Công → ⚔ Tấn công → chọn lá đối thủ.\nĐánh lá đang Công: lá thua bị phá, chủ của nó mất máu bằng phần chênh.\nĐánh lá đang Thủ: công lớn hơn thủ thì phá được (không mất máu); nhỏ hơn thì bên đánh mất máu.\nĐối thủ không còn lá quái thì đánh thẳng vào máu."],
     ["Dung hợp", "Chọn lá → 🔗 Chọn để dung hợp, rồi bấm thêm các lá khác theo thứ tự, cuối cùng ▶ Đặt chuỗi.\nHai lá hợp hệ ghép thành lá mới mạnh hơn. Ghép hỏng thì lá sau thay lá trước.\nĐặt chuỗi lên ô có sẵn lá quái của mình là ghép luôn với lá đó.\nXem gợi ý ở 🔥 Sổ dung hợp. Có vài công thức đặc biệt ra lá Huyền thoại!"],
-    ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🪤 Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ.\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
+    ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🪤 Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ. Mỗi lá gắn 1 trang bị; riêng lá anh hùng như Thánh Gióng gắn được tới 3 (ví dụ 3 Roi Sắt).\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
     ["Điều khiển", "Mũi tên: di chuyển ô chọn (xem lá ở bảng bên phải).\nOK: chọn / dùng.\nỞ Bộ bài, Bộ sưu tập, Cổ Thư: GIỮ OK (hoặc nút Menu, hoặc giữ ngón tay) để xem lá.\nQuay lại: huỷ việc đang chọn, hoặc mở menu trận: Hết lượt, 🤖 Tự đánh, ⏩ Tốc độ, ✨ Hiệu ứng, Hướng dẫn, Đầu hàng.\nĐiện thoại: chạm thẳng vào lá."],
     ["Rơi bài và hạng", "Thắng trận nào cũng được 1 lá. Hạng S (≥90 điểm) mới có lá Rất hiếm, Huyền thoại.\nĐiểm cộng khi thắng nhanh, còn nhiều máu, phá được lá; hoặc dung hợp, úp lá, dùng phép bẫy.\nVào ⚔ Đấu tự do để cày, xem 🎁 Tỉ lệ rơi của từng đối thủ. Thắng S 50 lần chưa ra Huyền thoại thì lần 51 chắc chắn ra."],
     ["Cách đạt hạng S", "Điểm = 50 + điểm Công ⚔ + điểm Mưu 🧠. Đủ 90 là S, 80–89 là A.\n⚔ CÔNG (tối đa 22): thắng trong 4 lượt của bạn +12 (trong 8 lượt +8, quá 28 lượt −12) · còn trên 7000 máu +6 (dưới 1000 máu −7) · đánh phá từ 2 lá quái trở lên +4.\n🧠 MƯU (không giới hạn): mỗi lần dung hợp +3 · mỗi phép, bẫy, trang bị dùng được +2 · mỗi lần đối thủ đánh vào lá của bạn mà thua +2 · mỗi lá úp +1 · còn dưới 8 lá trong chồng bài −5.\nĐiểm nào nhiều hơn thì là S-Công hay S-Mưu (S-Công và S-Mưu rơi lá khác nhau)."],
@@ -604,7 +604,7 @@
   function info() {
     var st = G.view, r = ROWS[G.cur.r], c = G.cur.c, id = 0, back = false, extra = "";
     if (r === "hand") id = st.sides[0].hand[c] || 0;
-    else if (r === "mz" || r === "omz") { var m = st.sides[r === "mz" ? 0 : 1].mz[c]; if (m) { id = m.id; back = r === "omz" && m.face === "down"; if (!back) extra = "<br>Đang: " + (m.face === "down" ? "úp, " : "") + (m.pos === "atk" ? "⚔ Công" : "🛡 Thủ") + " · hành " + ELEM[m.star].icon + " " + ELEM[m.star].name + (m.boost ? " · cộng thêm " + m.boost : "") + (m.eq ? "<br>🗡 Đã gắn: " + (m.eqs || [m.eq]).map(function (q) { return C[q].name; }).join(", ") : ""); } }
+    else if (r === "mz" || r === "omz") { var m = st.sides[r === "mz" ? 0 : 1].mz[c]; if (m) { id = m.id; back = r === "omz" && m.face === "down"; if (!back) extra = "<br>Đang: " + (m.face === "down" ? "úp, " : "") + (m.pos === "atk" ? "⚔ Công" : "🛡 Thủ") + " · hành " + ELEM[m.star].icon + " " + ELEM[m.star].name + (m.boost ? " · cộng thêm " + m.boost : "") + (m.eq ? "<br>🗡 Đã gắn: " + (m.eqs || [m.eq]).map(function (q) { return C[q].name; }).join(", ") + " (" + (m.eqs || [m.eq]).length + "/" + THV.eqMax(m.id) + ")" : ""); } }
     else { var t = st.sides[r === "sz" ? 0 : 1].sz[c]; if (t) { id = t.id; back = r === "osz"; } }
     var h;
     if (!id) h = r === "hand" ? '<div style="margin-top:120px;font-size:18px">⏭ Hết lượt<br><span class="small">Kết thúc lượt, đến lượt đối thủ</span></div>' : '<div style="margin-top:120px" class="small">Ô trống</div>';
@@ -654,6 +654,7 @@
       if (r !== "mz" || !me.mz[c]) return;
       var eqi = G.chain[0];
       if (!DUEL.equipFits(me.hand[eqi], me.mz[c].id)) { MP.toast("Trang bị này không hợp với lá đó", 1600); return; }
+      if (!DUEL.eqRoom(me.mz[c])) { MP.toast(THV.eqMax(me.mz[c].id) > 1 ? "Lá này đã gắn đủ " + THV.eqMax(me.mz[c].id) + " trang bị" : "Lá này đã có trang bị rồi – mỗi lá chỉ gắn 1 (trừ lá anh hùng như Thánh Gióng)", 2400); return; }
       doPlace([eqi], -1, null, null, null, c);
       return;
     }
@@ -694,7 +695,7 @@
     if (card.kind === "spell" || card.kind === "field") b.push(["✨ Dùng phép", function () { G.chain = [i]; doPlace([i], -1); }]);
     if (card.kind === "trap") b.push(["🪤 Úp bẫy", function () { if (me.sz.indexOf(null) < 0) { MP.toast("Hết ô phép/bẫy", 1500); G.chain = []; return; } G.chain = [i]; doPlace([i], -1); }]);
     if (card.kind === "equip") b.push(["🗡 Gắn vào lá quái", function () {
-      if (!me.mz.some(function (m) { return m && DUEL.equipFits(id, m.id); })) { MP.toast("Không có lá quái hợp để gắn", 2000); return; }
+      if (!me.mz.some(function (m) { return m && DUEL.equipFits(id, m.id) && DUEL.eqRoom(m); })) { MP.toast("Không có lá quái hợp để gắn (mỗi lá gắn 1 trang bị, Thánh Gióng gắn được 3)", 2400); return; }
       G.chain = [i]; G.mode = "equip"; G.cur = { r: 2, c: Math.max(0, me.mz.findIndex ? me.mz.findIndex(function (m) { return m; }) : 0) }; render(G.view);
     }]);
     if (me.mz.some(function (m) { return m; }) && (card.kind === "m" || card.kind === "equip")) b.push(["🧬 Ghép với lá trên sân", function () {
@@ -1096,7 +1097,7 @@
           banner("DUNG HỢP!", C[s.res].name + " · " + C[s.res].atk + " / " + C[s.res].def, false, T(1100) + 200, true);
           kill(r, T(1100));
         } else if (eqp) { banner("🗡 Trang bị!", C[s.b].name + " → " + C[s.a].name, false, T(900)); sfx("spell"); }
-        else { banner(s.k === "fail" ? "Ghép hỏng" : s.k === "equipFail" ? "Không gắn được" : "Thay lá", s.k === "fail" ? "Hai lá này không hợp – lá sau thay lá trước" : s.k === "equipFail" ? "Trang bị này không hợp với loại của lá đó" : "", true, T(900)); sfx("fail"); }
+        else { banner(s.k === "fail" ? "Ghép hỏng" : s.k === "equipFail" ? "Không gắn được" : "Thay lá", s.k === "fail" ? "Hai lá này không hợp – lá sau thay lá trước" : s.k === "equipFail" ? "Trang bị không hợp loại, hoặc lá đã gắn đủ trang bị" : "", true, T(900)); sfx("fail"); }
         setTimeout(function () { kill(wrap, 0); one(); }, okF ? T(1100) : T(900));
       }, T(1000));
     })();

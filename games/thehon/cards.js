@@ -705,5 +705,8 @@ var THV = (function () {
   ];
   var START_DECK = [[1, 3], [2, 3], [3, 2], [4, 2], [5, 2], [8, 2], [10, 3], [13, 1], [17, 3], [20, 2], [21, 2], [23, 2], [25, 2], [27, 3], [28, 2], [71, 2], [73, 2], [80, 1], [87, 1]];
 
-  return { TYPES: TYPES, ELEM: ELEM, RAR: RAR, CARDS: CARDS, IDS: IDS, FUSIONS: FUSIONS, selName: selName, DUELISTS: D, PEOPLE: PEOPLE, CHAPTERS: CHAPTERS, REALMS: REALMS, START_DECK: START_DECK };
+  // heroes that can carry several equips (everyone else: 1)
+  var MULTI_EQ = { 43: 3, 65: 3 };
+  function eqMax(id) { return MULTI_EQ[id] || 1; }
+  return { MULTI_EQ: MULTI_EQ, eqMax: eqMax, TYPES: TYPES, ELEM: ELEM, RAR: RAR, CARDS: CARDS, IDS: IDS, FUSIONS: FUSIONS, selName: selName, DUELISTS: D, PEOPLE: PEOPLE, CHAPTERS: CHAPTERS, REALMS: REALMS, START_DECK: START_DECK };
 })();
