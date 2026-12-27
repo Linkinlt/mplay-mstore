@@ -1,0 +1,185 @@
+LỆNH TẠO HÌNH THẺ HỒN VIỆT – CHƯƠNG 9 VÀ 10 (dán vào Gemini)
+==========================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Nền xám trơn cho lá bài và chân dung. Nền màn hình thì vẽ kín.
+4. Lỡ có chữ trong ảnh thì bảo Gemini: "remove all text".
+5. Cần làm 12 ảnh: 8 ảnh lá bài (L40–L47, đủ 48 lá), 2 ảnh chân dung (C10, C11), 2 nền chương (N12, N13).
+   Anh xem lại giúp em là đủ 12 ảnh KHÁC NHAU nhé.
+6. Xong gom vào 1 file zip gửi em.
+
+Chương 9 – Rồng Bay Thăng Long (Lý Công Uẩn dời đô, 1009–1010)
+Chương 10 – Tứ Đại Khí (thiền sư Minh Không, Từ Đạo Hạnh, Ỷ Lan, Văn Miếu)
+Hắc Hồn Thiếu Chủ và Ám Sứ dùng lại chân dung cũ, không cần vẽ.
+
+
+TRANH LÁ BÀI (48 lá, 8 ảnh)
+---------------------------
+ẢNH L40 (#234 Cấm Quân Điện Tiền, #235 Tiểu Sa Di Lục Tổ, #236 Sư Vạn Hạnh, #237 Lý Công Uẩn, #238 Rồng Vàng Thăng Long, #239 Quan Giữ Hoa Lư)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a palace guard soldier in a red uniform with a bronze helmet and a long halberd;
+2) a cheerful young novice monk with a shaved head, holding a broom and prayer beads;
+3) an old wise Zen master leaning on a bamboo staff, a small glowing light of prophecy floating above his open palm;
+4) a noble commander in yellow and gold robes over armor, holding a rolled royal scroll, standing on a dragon boat;
+5) a magnificent golden dragon soaring upward out of the clouds above an ancient citadel and a wide red river;
+6) an old court official in dark red robes and a black official hat, hugging a bundle of scrolls, unwilling to leave;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L41 (#240 Ngựa Trắng Long Đỗ, #241 Thần Long Đỗ, #242 Thuyền Rồng Ngự, #243 Thủy Quái Sông Hồng, #244 Cá Chép Vượt Vũ Môn, #245 Hạc Trắng Thăng Long)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a glowing white horse walking in a circle, leaving shining hoofprints on the ground;
+2) a guardian god of an ancient capital, white-bearded, in white and silver robes, with a misty white horse beside him;
+3) a royal dragon boat with a golden dragon-head prow and rowers in yellow;
+4) a river monster with silt-red scales and long whiskers rising from muddy red water;
+5) a golden carp leaping up a waterfall, its fins starting to turn into dragon fins;
+6) an elegant white crane flying with wings fully spread;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L42 (#246 Thợ Đắp Thành, #247 Nghê Đá Hoàng Thành, #248 Quỷ Bùn Ếm Đất, #249 Hồn Ếm Long Mạch, #250 Hộ Vệ Hắc Hồn, #251 Hắc Hồn Thiếu Chủ)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a sturdy worker carrying two baskets of earth on a shoulder pole to build a city wall;
+2) a Vietnamese stone guardian beast (nghê) with curly mane, sitting proudly;
+3) a mud demon made of black earth with glowing red cracks;
+4) a dark spirit hammering a black iron spike into the ground, purple cursed light spreading;
+5) a shadow guard in black and purple armor with a smoky curved blade;
+6) a proud young dark prince with black hair and a dark headband, in purple and black robes with silver swirl patterns, raising a glowing dark talisman, purple flames around him;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L43 (#252 Chiếu Dời Đô, #253 Long Mạch Thăng Long, #254 Tường Thành Đại La, #255 Phá Bùa Yểm, #256 Ấn Ngọc Lý Triều, #257 Đinh Sắt Trấn Yểm)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a golden royal edict scroll unrolling in the sky above a new capital city;
+2) a glowing golden dragon vein running under the earth through mountains and rivers;
+3) a tall ancient earthen city wall with a wooden gate tower;
+4) a dark cursed talisman burning away in white holy light;
+5) a royal jade seal with a dragon knob, glowing softly;
+6) black iron spikes driven into the ground with purple curse marks;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L44 (#258 Chú Tễu Rối Nước, #259 Rối Gỗ Chiến Binh, #260 Rối Rồng Phun Lửa, #261 Từ Đạo Hạnh, #262 Thiền Sư Minh Không, #263 Tứ Đại Khí An Nam)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a funny wooden water puppet jester with a round belly and a big smile, standing in pond water;
+2) a painted wooden water puppet soldier with a spear, rising from pond water;
+3) a red and gold wooden water puppet dragon spraying fire above the water;
+4) a Zen master with a magic aura pulling strings of wooden puppets on a pond;
+5) a serene monk holding a small cloth bag from which a river of bronze flows out;
+6) a monk master surrounded by four giant bronze treasures: a tall tower, a huge bell, a great seated statue and a giant cauldron, golden light;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L45 (#264 Tượng Đồng Quỳnh Lâm, #265 Trâu Vàng, #266 Nghé Vàng, #267 Nguyên Phi Ỷ Lan, #268 Cô Gái Hái Dâu, #269 Lý Thánh Tông)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a giant ancient bronze statue seated in a temple hall, shining softly;
+2) a golden buffalo charging across rice fields, ears raised as if hearing a bell;
+3) a cute golden buffalo calf;
+4) a wise royal consort in elegant green and gold robes holding a court report scroll;
+5) a village girl with a basket picking mulberry leaves, leaning on a tree;
+6) a kind king in yellow dragon robes and a crown, holding a writing brush;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L46 (#270 Nho Sinh Văn Miếu, #271 Lê Văn Thịnh, #272 Rùa Đá Đội Bia, #273 Bóng Mực Đen, #274 Quỷ Lửa Đốt Sách, #275 Ám Sứ)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a young scholar in a blue robe carrying books and a brush;
+2) the first top scholar in a scholar's hat and red robe, holding a scroll with pride;
+3) a stone turtle carrying a tall stone stele on its back;
+4) a creature made of spilled black ink, erasing letters as it moves;
+5) a fire demon holding burning books, sparks flying;
+6) a hooded dark envoy in black robes with silver trim and a sly smile, holding a black scroll, shadows swirling;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L47 (#276 Văn Miếu Quốc Tử Giám, #277 Chuông Quy Điền, #278 Vạc Phổ Minh, #279 Tháp Báo Thiên, #280 Túi Càn Khôn, #281 Múa Rối Nước)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an ancient temple of literature: a red two-roof pavilion with a round window, stone steles on stone turtles, a square pond;
+2) a huge bronze bell ringing, golden sound waves spreading out;
+3) a giant bronze cauldron with dragon handles;
+4) a tall slender ancient tower with a golden spire touching the clouds;
+5) a small magic cloth bag swallowing a whole pile of bronze, swirling light;
+6) a water puppet stage pavilion on a pond, puppets dancing on the water;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+CHÂN DUNG NHÂN VẬT (2 ảnh)
+--------------------------
+ẢNH C10 - NHÂN VẬT CHƯƠNG 9 (Thăng Long)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Sư Vạn Hạnh: an old wise Zen master in his seventies, shaved head, long white eyebrows, kind knowing smile, brown robe;
+2) Lý Công Uẩn: a calm noble commander in his thirties, gold-trimmed helmet, thin moustache, gentle but firm eyes;
+3) Lý Thái Tổ: the same man as an emperor, in yellow dragon robes and a royal crown, looking far ahead;
+4) Quan Giữ Hoa Lư: a stubborn old court official with a long grey beard and a black official hat, worried frown;
+5) Thủy Quái Sông Hồng: the head and neck of a river monster with silt-red scales, long whiskers and amber eyes;
+6) Thần Long Đỗ: a guardian god with a long white beard, silver headdress, calm glowing eyes, a white horse's head beside him.
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH C11 - NHÂN VẬT CHƯƠNG 10 (Tứ Đại Khí)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Từ Đạo Hạnh: a lively Zen master in his forties with a mischievous smile, holding puppet strings;
+2) Minh Không: a serene thin monk in his fifties with a gentle face and a small cloth bag on his shoulder;
+3) Trâu Vàng: the head of a golden buffalo with big curved horns and surprised eyes, ears raised;
+4) Ỷ Lan: a wise young royal consort in her twenties, green and gold headdress, bright clever eyes;
+5) Lý Thánh Tông: a kind king in his forties in yellow robes and a crown, warm smile;
+6) Lê Văn Thịnh: a proud young scholar in his twenties wearing a black scholar's hat and a red robe.
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+NỀN CHƯƠNG (16:9, vẽ kín)
+-------------------------
+Cuối mỗi lệnh dán thêm câu:
+"Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark."
+
+N12 - Chương 9 (Thăng Long): An ancient earthen citadel beside a wide red river at sunrise, royal dragon boats arriving, and a golden dragon shape rising through the clouds above the city.
+N13 - Chương 10 (Tứ Đại Khí): A temple courtyard with a lotus pond and a red water-puppet pavilion on the water, a huge bronze bell hanging under a roof, a tall slender tower in the distance, mulberry fields beyond.
+
+
+DANH SÁCH LÁ (để anh đối chiếu, không dán vào Gemini)
+----------------------------------------------------
+#234 Cấm Quân Điện Tiền – Chiến Binh, 1300/1100, Thường
+#235 Tiểu Sa Di Lục Tổ – Đạo Sĩ, 1000/1300, Thường
+#236 Sư Vạn Hạnh – Thần Linh, 1800/2500, Rất hiếm
+#237 Lý Công Uẩn – Danh Tướng, 2600/2200, Rất hiếm
+#238 Rồng Vàng Thăng Long – Rồng · Thủy Tộc, 3500/2900, Huyền thoại
+#239 Quan Giữ Hoa Lư – Danh Tướng, 1500/1900, Hiếm
+#240 Ngựa Trắng Long Đỗ – Linh Thú, 1900/1700, Hiếm
+#241 Thần Long Đỗ – Thần Linh, 2300/2400, Rất hiếm
+#242 Thuyền Rồng Ngự – Chiến Binh, 1700/1500, Thường
+#243 Thủy Quái Sông Hồng – Rồng · Thủy Tộc, 2200/1700, Hiếm
+#244 Cá Chép Vượt Vũ Môn – Rồng · Thủy Tộc, 1200/1000, Thường
+#245 Hạc Trắng Thăng Long – Chim Muông, 1300/900, Thường
+#246 Thợ Đắp Thành – Chiến Binh, 1000/1500, Thường
+#247 Nghê Đá Hoàng Thành – Linh Thú, 1700/1900, Thường
+#248 Quỷ Bùn Ếm Đất – Yêu Ma, 1500/1200, Thường
+#249 Hồn Ếm Long Mạch – Yêu Ma, 1900/1500, Hiếm
+#250 Hộ Vệ Hắc Hồn – Yêu Ma, 1600/1300, Thường
+#251 Hắc Hồn Thiếu Chủ – Yêu Ma, 3200/2600, Huyền thoại
+#252 Chiếu Dời Đô – Địa hình, Hiếm: Địa hình: Danh Tướng và Rồng · Thủy Tộc +500.
+#253 Long Mạch Thăng Long – Phép, Rất hiếm: Rồng · Thủy Tộc và Thần Linh của mình +700 công.
+#254 Tường Thành Đại La – Bẫy, Hiếm: Bẫy: chặn đòn đánh, lá tấn công −500 công.
+#255 Phá Bùa Yểm – Phép, Hiếm: Phá mọi lá bẫy úp của đối thủ, hồi 500 máu.
+#256 Ấn Ngọc Lý Triều – Trang bị, Rất hiếm: Trang bị: +900 công và thủ cho Danh Tướng, Thần Linh.
+#257 Đinh Sắt Trấn Yểm – Bẫy, Thường: Bẫy: lá tấn công −700 công.
+#258 Chú Tễu Rối Nước – Chiến Binh, 1100/1000, Thường
+#259 Rối Gỗ Chiến Binh – Chiến Binh, 1400/1100, Thường
+#260 Rối Rồng Phun Lửa – Rồng · Thủy Tộc, 1700/1300, Hiếm
+#261 Từ Đạo Hạnh – Đạo Sĩ, 1700/1900, Hiếm
+#262 Thiền Sư Minh Không – Thần Linh, 2000/2400, Rất hiếm
+#263 Tứ Đại Khí An Nam – Thần Linh, 3200/3400, Huyền thoại
+#264 Tượng Đồng Quỳnh Lâm – Thần Linh, 2300/2700, Rất hiếm
+#265 Trâu Vàng – Linh Thú, 2100/1800, Hiếm
+#266 Nghé Vàng – Linh Thú, 1200/1000, Thường
+#267 Nguyên Phi Ỷ Lan – Danh Tướng, 1500/2400, Rất hiếm
+#268 Cô Gái Hái Dâu – Chiến Binh, 800/1300, Thường
+#269 Lý Thánh Tông – Danh Tướng, 2400/2100, Rất hiếm
+#270 Nho Sinh Văn Miếu – Đạo Sĩ, 1200/1400, Thường
+#271 Lê Văn Thịnh – Đạo Sĩ, 1900/1800, Hiếm
+#272 Rùa Đá Đội Bia – Linh Thú, 1300/2200, Thường
+#273 Bóng Mực Đen – Yêu Ma, 1500/1200, Thường
+#274 Quỷ Lửa Đốt Sách – Yêu Ma, 1900/1500, Hiếm
+#275 Ám Sứ – Yêu Ma, 2500/2000, Rất hiếm
+#276 Văn Miếu Quốc Tử Giám – Địa hình, Hiếm: Địa hình: Danh Tướng và Đạo Sĩ +400.
+#277 Chuông Quy Điền – Bẫy, Rất hiếm: Bẫy: chặn đòn đánh, mọi lá quái của đối thủ về thế Thủ.
+#278 Vạc Phổ Minh – Trang bị, Hiếm: Trang bị: +700 công và thủ cho Thần Linh, Đạo Sĩ, Danh Tướng.
+#279 Tháp Báo Thiên – Phép, Hiếm: Mọi lá quái của mình +600 thủ, hồi 500 máu.
+#280 Túi Càn Khôn – Phép, Rất hiếm: Phá 2 lá quái yếu nhất của đối thủ có công từ 1500 trở xuống.
+#281 Múa Rối Nước – Phép, Thường: Chiến Binh và Rồng · Thủy Tộc của mình +400 công.
+
+Ghép đặc biệt: Lý Công Uẩn + Rồng Đá Tràng An → #238; Minh Không + Từ Đạo Hạnh → #263.
