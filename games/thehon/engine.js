@@ -38,6 +38,10 @@ var DUEL = (function () {
     if (e === "fVanXuan") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
     if (e === "fDaTrach") return type === "rt" || type === "tl" ? 500 : type === "bt" ? -300 : 0;
     if (e === "fTrieu" && (type === "cb" || type === "rt")) return 400;
+    if (e === "fDoiDo" && (type === "dt" || type === "rt")) return 500;
+    if (e === "fVanMieu" && (type === "dt" || type === "ds")) return 400;
+    if (e === "fNhuNguyet") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
+    if (e === "fDongA" && (type === "cb" || type === "dt")) return 400;
     if (e === "fHoaLu") return type === "dt" ? 500 : type === "lt" ? 300 : type === "bt" ? -300 : 0;
     return 0;
   }
@@ -120,6 +124,7 @@ var DUEL = (function () {
   function startTurn(st) {
     var ev = [];
     st.placed = false; st.attacked = false; st.stopAttacks = false;
+    if (st.noAtk === st.act) { st.stopAttacks = true; st.noAtk = -1; } // Nam Quốc Sơn Hà: this side may not attack this turn
     st.sides[st.act].mz.forEach(function (m) { if (m) { m.att = false; m.posChanged = false; m.newTurn = false; } });
     ev.push({ t: "turn", side: st.act, snap: clone(st) });
     draw(st, st.act, ev);
@@ -256,7 +261,45 @@ var DUEL = (function () {
         ev.push({ t: "buff", side: side, snap: clone(st) });
         heal(st, side, 1000, ev);
         break;
-      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu":
+      case "longmach":
+        s.mz.forEach(function (m) { if (m && (C[m.id].type === "rt" || C[m.id].type === "tl")) m.boost += 700; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "puppet":
+        s.mz.forEach(function (m) { if (m && (C[m.id].type === "cb" || C[m.id].type === "rt")) m.boost += 400; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "thudo":
+        s.mz.forEach(function (m) { if (m && C[m.id].type === "dt") { m.boost += 800; m.boostD += 800; } });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "counter":
+        o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") m.boost -= 700; });
+        ev.push({ t: "buff", side: 1 - side, snap: clone(st) });
+        break;
+      case "tower":
+        s.mz.forEach(function (m) { if (m) m.boostD += 600; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        heal(st, side, 500, ev);
+        break;
+      case "unseal": case "strike":
+        o.sz.forEach(function (x, i) { if (x && C[x.id].kind === "trap") { o.sz[i] = null; ev.push({ t: "destroyST", side: 1 - side, zone: i, snap: clone(st) }); } });
+        if (c.eff === "unseal") heal(st, side, 500, ev); else hurt(st, 1 - side, 800, ev, "spell");
+        break;
+      case "bag": // the two weakest enemy monsters with 1500 attack or less go into the bag
+        for (var bi = 0; bi < 2; bi++) {
+          var bz = -1, ba2 = 1e9;
+          o.mz.forEach(function (m, i) { if (m && atkOf(st, m) <= 1500 && atkOf(st, m) < ba2) { ba2 = atkOf(st, m); bz = i; } });
+          if (bz < 0) break;
+          var bm = o.mz[bz]; o.mz[bz] = null; ev.push({ t: "destroy", side: 1 - side, zone: bz, id: bm.id, snap: clone(st) });
+        }
+        break;
+      case "nqsh": // the enemy may not attack on its next turn; own monsters +300
+        st.noAtk = 1 - side;
+        s.mz.forEach(function (m) { if (m) m.boost += 300; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu": case "fDoiDo": case "fVanMieu": case "fNhuNguyet": case "fDongA":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }
@@ -307,6 +350,10 @@ var DUEL = (function () {
       else if (eff === "swamp" && aa <= 2500) hit = "destroy";
       else if (eff === "bachdang") hit = C[a.id].type === "bt" ? "destroy2" : "destroy";
       else if (eff === "feign" && C[a.id].type === "bt") hit = "destroy";
+      else if (eff === "bridge" && C[a.id].type === "bt" && aa <= 2500) hit = "destroy";
+      else if (eff === "wall") hit = "wall";
+      else if (eff === "bell") hit = "bell";
+      else if (eff === "retreat") hit = "retreat";
       else if (eff === "turn") hit = "turn";
       else if (eff === "mask") hit = "mask";
       else if (eff === "web") hit = "web";
@@ -322,6 +369,12 @@ var DUEL = (function () {
         return ev;
       }
       if (hit === "destroy") { s.mz[zone] = null; ev.push({ t: "destroy", side: side, zone: zone, id: a.id, snap: clone(st) }); return ev; }
+      if (hit === "wall") { a.boost -= 500; ev.push({ t: "buff", side: side, snap: clone(st) }); ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
+      if (hit === "retreat") { ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); heal(st, 1 - side, 500, ev); return ev; }
+      if (hit === "bell") { // the bell rings: the attack stops and every attacker's monster drops into defence
+        s.mz.forEach(function (m, k) { if (m && m.face === "up" && m.pos === "atk") { m.pos = "def"; ev.push({ t: "pos", side: side, zone: k, snap: clone(st) }); } });
+        ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev;
+      }
       if (hit === "mask") { st.stopAttacks = true; ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
       if (hit === "turn") { a.pos = "def"; ev.push({ t: "pos", side: side, zone: zone, snap: clone(st) }); ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
       if (hit === "web") { a.boost -= 700; ev.push({ t: "buff", side: side, snap: clone(st) }); }
@@ -410,6 +463,14 @@ var DUEL = (function () {
       if (c.eff === "ebb") { var ne = 0; o.mz.forEach(function (m) { if (m) ne++; }); mv = ne * 600; }
       if (c.eff === "reed") { var nre = 0; s.mz.forEach(function (m) { if (m && C[m.id].type === "cb") nre++; }); mv = nre * 750; }
       if (c.eff === "unite") { var nu = 0; s.mz.forEach(function (m) { if (m) nu++; }); mv = nu * 650 + (s.lp < 5000 ? 900 : 300); }
+      if (c.eff === "longmach") { var nl = 0; s.mz.forEach(function (m) { if (m && (C[m.id].type === "rt" || C[m.id].type === "tl")) nl++; }); mv = nl * 850; }
+      if (c.eff === "puppet") { var np = 0; s.mz.forEach(function (m) { if (m && (C[m.id].type === "cb" || C[m.id].type === "rt")) np++; }); mv = np * 500; }
+      if (c.eff === "thudo") { var nt = 0; s.mz.forEach(function (m) { if (m && C[m.id].type === "dt") nt++; }); mv = nt * 1000; }
+      if (c.eff === "counter") { var nc = 0; o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") nc++; }); mv = nc * 850; }
+      if (c.eff === "tower") { var ntw = 0; s.mz.forEach(function (m) { if (m) ntw++; }); mv = ntw * 300 + (s.lp < 4000 ? 700 : 200); }
+      if (c.eff === "unseal" || c.eff === "strike") { var nu2 = 0; o.sz.forEach(function (x) { if (x && C[x.id].kind === "trap") nu2++; }); mv = nu2 * 800 + (c.eff === "strike" ? 800 : 300); }
+      if (c.eff === "bag") { var nb = 0; o.mz.forEach(function (m) { if (m && atkOf(st, m) <= 1500) nb++; }); mv = Math.min(2, nb) * 1100; }
+      if (c.eff === "nqsh") { var nq = 0, nf = 0; o.mz.forEach(function (m) { if (m && m.pos === "atk") nq++; }); s.mz.forEach(function (m) { if (m) nf++; }); mv = nq * 700 + nf * 300; }
       if (c.eff === "drum300") { var nd = 0; s.mz.forEach(function (m) { if (m) nd++; }); mv = nd * 400; }
       if (c.eff === "wind") { var nw = 0; o.sz.forEach(function (x) { if (x) nw++; }); mv = nw * 800; }
       if (c.kind === "field" && st.field !== c.id) { var nf = 0; s.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf++; }); o.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf--; }); mv = nf * 700; }

@@ -122,7 +122,7 @@
       });
       h += "</div>";
     });
-    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 9 – Rồng Bay Thăng Long sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
+    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 13 – Hịch Tướng Sĩ sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
     $("chapList").innerHTML = h;
     MP.show("story");
     var cur = document.querySelector('#chapList [data-i="' + Math.min(S.prog, STEPS.length - 1) + '"]');
@@ -583,6 +583,10 @@
     lechan: "lechan", trungnhi: "trungnhi", thamlang: "thamlang", trungtrac: "trungtrac", badao: "badao", mai: "mai", thisach: "thisach",
     trieuquocdat: "trieuquocdat", voinga: "voinga", batrieu: "batrieu", hacklau: "hacklau", lucma: "lucma", bachlan: "bachlan",
     phamtu: "phamtu", lybi: "lybi", quangphuc: "quangphuc", chudongtu: "chudongtu", tiendung: "tiendung", thietba: "thietba",
+    vanhanh: "vanhanh", lycongtuan: "lycongtuan", quanhoalu: "quanhoalu", thuyquai: "thuyquai", longdo: "longdo", thieuchu: "thieuchu",
+    tudaohanh: "tudaohanh", minhkhong: "minhkhong", trauvang: "trauvang", ylan: "ylan", amsu: "amsu", levanthinh: "levanthinh",
+    thancanhphuc: "thancanhphuc", tongdan: "tongdan", ungthanh: "ungthanh", lythuongkiet: "lythuongkiet", thietkypho: "thietkypho", thietkyns: "thietkyns",
+    lychieuhoang: "lychieuhoang", tranthaitong: "tranthaitong", tranthudo: "tranthudo", tienquan: "tienquan", langtuong: "langtuong", lephutran: "lephutran",
     duongdinhnghe: "duongdinhnghe", kieucongtien: "kieucongtien", ngoquyen: "ngoquyen", hacpham: "hacpham", haithaitu: "haithaitu", laongu: "laongu",
     dinhbolinh: "dinhbolinh", docanhthac: "docanhthac", dinhtienhoang: "dinhtienhoang", lehoan: "lehoan", duongvannga: "duongvannga", hauho: "hauho" };
   // ------------------------------------------------------------------ cursor & info panel
@@ -802,8 +806,8 @@
     if (G.wantMenu) { G.wantMenu = false; duelMenu(); }
     if (G.mode === "idle") {
       var can = st.sides[0].mz.some(function (m, c) { return DUEL.canAttack(st, 0, c); });
-      msg(st.placed ? (can ? "Chọn lá quái có <b>chấm xanh</b> để tấn công, hoặc <b>⏭ Hết lượt</b>." : "Hết việc lượt này: chọn <b>⏭ Hết lượt</b>.") :
-        "Lượt " + st.turn + " · <b>đến lượt bạn</b>.<br>Chọn lá trên tay để đặt (hoặc dung hợp).");
+      msg((st.stopAttacks && !st.attacked ? "📯 <b>Lượt này không tấn công được</b> (Nam Quốc Sơn Hà).<br>" : "") + (st.placed ? (can ? "Chọn lá quái có <b>chấm xanh</b> để tấn công, hoặc <b>⏭ Hết lượt</b>." : "Hết việc lượt này: chọn <b>⏭ Hết lượt</b>.") :
+        "Lượt " + st.turn + " · <b>đến lượt bạn</b>.<br>Chọn lá trên tay để đặt (hoặc dung hợp)."));
       // put the cursor where the next step is: new turn → the hand; after placing → an attacker, or ⏭ Hết lượt
       var stepKey = st.turn + ":" + (st.placed ? 1 : 0) + ":" + (st.attacked ? 1 : 0);
       if (G.stepKey !== stepKey || G.cur.r !== 4 && G.cur.r !== 2) {
@@ -972,8 +976,8 @@
     if (delay) setTimeout(go, delay); else go();
   }
   var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
-  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field" };
-  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui", swamp: "flood", bachdang: "spikes", feign: "shield" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field", fDoiDo: "field", fVanMieu: "field", fNhuNguyet: "field", fDongA: "field", longmach: "equip", puppet: "equip", thudo: "equip", counter: "curse", tower: "heal", unseal: "wind", strike: "sam", bag: "vortex", nqsh: "shield" };
+  var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui", swamp: "flood", bachdang: "spikes", feign: "shield", bridge: "flood", wall: "shield", bell: "wind", retreat: "shield" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
   var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["🪨", "💥", "⛰"] };
