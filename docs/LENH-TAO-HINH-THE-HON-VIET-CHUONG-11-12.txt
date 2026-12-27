@@ -1,0 +1,184 @@
+LỆNH TẠO HÌNH THẺ HỒN VIỆT – CHƯƠNG 11 VÀ 12 (dán vào Gemini)
+============================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Nền xám trơn cho lá bài và chân dung. Nền màn hình thì vẽ kín.
+4. Lỡ có chữ trong ảnh thì bảo Gemini: "remove all text".
+5. Cần làm 12 ảnh: 8 ảnh lá bài (L48–L55, đủ 48 lá), 2 ảnh chân dung (C12, C13), 2 nền chương (N14, N15).
+   Anh xem lại giúp em là đủ 12 ảnh KHÁC NHAU nhé.
+6. Xong gom vào 1 file zip gửi em. Anh có thể gửi chung với ảnh chương 9–10 hoặc gửi riêng đều được.
+
+Chương 11 – Như Nguyệt (Lý Thường Kiệt, 1075–1077)
+Chương 12 – Hào Khí Đông A (nhà Trần mở đầu, đánh lui quân thảo nguyên năm 1258)
+
+
+TRANH LÁ BÀI (48 lá, 8 ảnh)
+---------------------------
+ẢNH L48 (#282 Dân Binh Lạng Châu, #283 Thân Cảnh Phúc, #284 Tông Đản, #285 Lý Thường Kiệt, #286 Lý Thường Kiệt – Nam Quốc Sơn Hà, #287 Thần Như Nguyệt)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a mountain militia man with an indigo turban and a crossbow;
+2) a noble mountain-region lord general in leather and bronze armor standing among rocks and forest;
+3) a brave highland general with an indigo headscarf, a big crossbow on his shoulder;
+4) a mighty grand marshal in red armor standing on a riverside rampart, sword drawn;
+5) the grand marshal raising his sword at night, a beam of golden light flying from a riverside temple over the dark river;
+6) two brother river gods in flowing blue robes standing together in night mist above a river;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L49 (#288 Lính Chiến Lũy, #289 Nỏ Thủ Đại Việt, #290 Voi Chiến Lý Triều, #291 Thủy Quân Lý Triều, #292 Ngựa Núi Lạng Sơn, #293 Chim Cắt Biên Ải)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a soldier with a long spear behind a sharpened wooden palisade;
+2) a kneeling crossbowman aiming carefully, quiver of bolts on his back;
+3) an armored war elephant with a small tower on its back;
+4) a navy soldier on a war boat with a hooked spear;
+5) a sturdy small mountain horse on a rocky slope;
+6) a fierce falcon diving with talons out;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L50 (#294 Thiết Kỵ Binh, #295 Công Binh Cầu Phao, #296 Thủ Tướng Ung Thành, #297 Thiết Kỵ Phó Tướng, #298 Thiết Kỵ Nguyên Soái, #299 Quỷ Sương Sông Cầu)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an invader iron-armored cavalryman with a lance (fantasy, not any real nation);
+2) an invader engineer carrying planks and ropes for a floating bridge (fantasy);
+3) an invader fortress commander with a huge tower shield, stone walls behind him (fantasy);
+4) an invader vice-general in iron armor on a black warhorse, holding a long glaive (fantasy);
+5) an invader supreme marshal in heavy iron armor with a horned helmet, war banners and iron cavalry behind him (fantasy);
+6) a ghost made of cold river mist with long thin arms;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L51 (#300 Nam Quốc Sơn Hà, #301 Phòng Tuyến Như Nguyệt, #302 Tiên Phát Chế Nhân, #303 Cầu Phao Gãy, #304 Kiếm Thái Úy, #305 Chông Tre Bờ Sông)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a small riverside temple glowing with golden light in the middle of the night;
+2) a long line of sharpened wooden palisades along a river bank;
+3) soldiers setting fire to enemy grain storehouses at night, flames rising;
+4) a floating bridge of boats and planks breaking apart and falling into the river;
+5) a grand marshal's long sword with a red tassel and gold guard;
+6) sharp bamboo spikes hidden in the mud of a river bank;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L52 (#306 Lý Chiêu Hoàng, #307 Trần Thái Tông, #308 Trần Thủ Độ, #309 Trần Thủ Độ – Đầu Thần Chưa Rơi, #310 Dũng Sĩ Đông A, #311 Thuyền Chiến Đông A)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a little empress girl in royal yellow robes holding out a folded dragon robe with both hands;
+2) a young king in red and gold armor riding a horse into battle;
+3) a stern grand tutor in dark robes, both hands resting on a sword planted in front of him;
+4) the stern grand tutor standing firm in front of the king like a wall, battle fire behind them;
+5) a brave soldier with a red headband and a sabre, fierce shout;
+6) a war boat with red sails painted with fire patterns and rowers;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L53 (#312 Voi Ngự Trần Triều, #313 Gia Binh Vương Hầu, #314 Phượng Lửa Đông A, #315 Hổ Lửa Thiên Trường, #316 Trần Quốc Tuấn Thời Trẻ, #317 Lê Phụ Trần)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a royal war elephant with red and gold armor and a canopy on its back;
+2) a loyal household soldier of a noble lord with a round shield and a spear;
+3) a phoenix made of red and orange flames, wings wide open;
+4) a tiger with stripes of glowing fire, roaring;
+5) a young general in his twenties in red armor, studying a battle map;
+6) a loyal general holding up a big wooden board as a shield, arrows stuck in it;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L54 (#318 Bạch Lang Kỵ Xạ, #319 Sói Trắng Thảo Nguyên, #320 Thảo Nguyên Tiền Quân, #321 Ưng Săn Thảo Nguyên, #322 Thảo Nguyên Lang Tướng, #323 Ma Gió Bấc)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a steppe horse archer under a white wolf banner, shooting backward from a galloping horse (fantasy, not any real nation);
+2) a big white steppe wolf howling;
+3) a steppe vanguard commander in a wolf-fur helmet with a curved sabre (fantasy, not any real nation);
+4) a large steppe hunting eagle with spread wings;
+5) a huge steppe wolf-general in white wolf-fur armor on a giant warhorse, white wolf banners behind him (fantasy, not any real nation);
+6) a cold north wind spirit with a pale face and swirling icy robes;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L55 (#324 Đầu Thần Chưa Rơi, #325 Hào Khí Đông A, #326 Rút Quân Bảo Toàn, #327 Phản Công Đông Bộ Đầu, #328 Tấm Ván Che Vua, #329 Giáo Sắt Đông A)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a sword planted in the ground in front of an empty throne, flames and banners behind;
+2) red banners with fire patterns flying over a fortress at dawn;
+3) soldiers retreating in good order across a misty plain, rear guard holding shields;
+4) a night counter-attack at a river wharf, torches and boats rushing forward;
+5) a thick wooden board used as a shield, many arrows stuck in it;
+6) an iron spear with a red tassel;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+CHÂN DUNG NHÂN VẬT (2 ảnh)
+--------------------------
+ẢNH C12 - NHÂN VẬT CHƯƠNG 11 (Như Nguyệt)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Thân Cảnh Phúc: a calm mountain-region lord in his forties, bronze helmet, short beard, kind but tough eyes;
+2) Tông Đản: a brave highland general in his thirties with an indigo headscarf and a confident grin;
+3) Lý Thường Kiệt: a mighty grand marshal in his sixties, red helmet with gold trim, white beard, fierce determined eyes;
+4) Thủ Tướng Ung Thành: an invader fortress commander with a square iron helmet and a worried stiff face (fantasy, not any real nation);
+5) Thiết Kỵ Phó Tướng: an invader vice-general with a black iron helmet and a cruel thin moustache (fantasy, not any real nation);
+6) Thiết Kỵ Nguyên Soái: an invader supreme marshal with a horned iron helmet and a thick black beard, cold proud eyes (fantasy, not any real nation).
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH C13 - NHÂN VẬT CHƯƠNG 12 (Hào Khí Đông A)
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Lý Chiêu Hoàng: a little empress girl about 7 years old with a small golden crown, sweet but serious face;
+2) Trần Thái Tông: a king in his forties with a red and gold crown, brave and warm eyes;
+3) Trần Thủ Độ: a stern grand tutor in his sixties with a black official hat, sharp eyes and a grey beard, unshakable;
+4) Lê Phụ Trần: a loyal general in his thirties with a dented helmet and a scar on his cheek, steady eyes;
+5) Thảo Nguyên Tiền Quân: a steppe vanguard commander with a wolf-fur hat and braided hair (fantasy, not any real nation);
+6) Thảo Nguyên Lang Tướng: a huge steppe wolf-general wearing a white wolf-head helmet, scarred face, wild grin (fantasy, not any real nation).
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+NỀN CHƯƠNG (16:9, vẽ kín)
+-------------------------
+Cuối mỗi lệnh dán thêm câu:
+"Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark."
+
+N14 - Chương 11 (Như Nguyệt): A wide river at night with a long line of sharpened wooden palisades along the bank, a small riverside temple glowing golden, mist over the water, enemy campfires on the far shore.
+N15 - Chương 12 (Hào Khí Đông A): A misty open plain at dawn with red fire-pattern banners and war elephants in the distance, an ancient capital on the horizon, storm clouds coming from the north.
+
+
+DANH SÁCH LÁ (để anh đối chiếu, không dán vào Gemini)
+----------------------------------------------------
+#282 Dân Binh Lạng Châu – Chiến Binh, 1200/1100, Thường
+#283 Thân Cảnh Phúc – Danh Tướng, 1900/1700, Hiếm
+#284 Tông Đản – Danh Tướng, 2000/1700, Hiếm
+#285 Lý Thường Kiệt – Danh Tướng, 2800/2300, Rất hiếm
+#286 Lý Thường Kiệt – Nam Quốc Sơn Hà – Danh Tướng, 3600/3000, Huyền thoại · gắn được 3 trang bị
+#287 Thần Như Nguyệt – Thần Linh, 2300/2600, Rất hiếm
+#288 Lính Chiến Lũy – Chiến Binh, 1400/1500, Thường
+#289 Nỏ Thủ Đại Việt – Chiến Binh, 1500/1000, Thường
+#290 Voi Chiến Lý Triều – Linh Thú, 2100/1900, Hiếm
+#291 Thủy Quân Lý Triều – Chiến Binh, 1600/1300, Thường
+#292 Ngựa Núi Lạng Sơn – Linh Thú, 1300/1000, Thường
+#293 Chim Cắt Biên Ải – Chim Muông, 1400/900, Thường
+#294 Thiết Kỵ Binh – Bắc Triều, 1500/1300, Thường
+#295 Công Binh Cầu Phao – Bắc Triều, 1200/1400, Thường
+#296 Thủ Tướng Ung Thành – Bắc Triều, 1900/2100, Hiếm
+#297 Thiết Kỵ Phó Tướng – Bắc Triều, 2300/1900, Rất hiếm
+#298 Thiết Kỵ Nguyên Soái – Bắc Triều, 3300/2800, Huyền thoại
+#299 Quỷ Sương Sông Cầu – Yêu Ma, 1700/1400, Thường
+#300 Nam Quốc Sơn Hà – Phép, Rất hiếm: Đối thủ không tấn công được 1 lượt, quái của mình +300 công.
+#301 Phòng Tuyến Như Nguyệt – Địa hình, Hiếm: Địa hình: Chiến Binh +500, Bắc Triều −300.
+#302 Tiên Phát Chế Nhân – Phép, Hiếm: Gây 800 sát thương và phá mọi lá bẫy úp của đối thủ.
+#303 Cầu Phao Gãy – Bẫy, Hiếm: Bẫy: phá lá Bắc Triều vừa tấn công nếu công từ 2500 trở xuống.
+#304 Kiếm Thái Úy – Trang bị, Rất hiếm: Trang bị: +800 công và thủ cho Danh Tướng.
+#305 Chông Tre Bờ Sông – Bẫy, Thường: Bẫy: lá tấn công −700 công.
+#306 Lý Chiêu Hoàng – Danh Tướng, 1300/2000, Hiếm
+#307 Trần Thái Tông – Danh Tướng, 2500/2100, Rất hiếm
+#308 Trần Thủ Độ – Danh Tướng, 2700/2400, Rất hiếm
+#309 Trần Thủ Độ – Đầu Thần Chưa Rơi – Danh Tướng, 3500/3200, Huyền thoại · gắn được 3 trang bị
+#310 Dũng Sĩ Đông A – Chiến Binh, 1500/1200, Thường
+#311 Thuyền Chiến Đông A – Chiến Binh, 1700/1400, Thường
+#312 Voi Ngự Trần Triều – Linh Thú, 2200/1900, Hiếm
+#313 Gia Binh Vương Hầu – Chiến Binh, 1300/1300, Thường
+#314 Phượng Lửa Đông A – Chim Muông, 2000/1500, Hiếm
+#315 Hổ Lửa Thiên Trường – Linh Thú, 1800/1400, Thường
+#316 Trần Quốc Tuấn Thời Trẻ – Danh Tướng, 2100/1800, Hiếm
+#317 Lê Phụ Trần – Danh Tướng, 1900/1800, Hiếm · gắn được 2 trang bị
+#318 Bạch Lang Kỵ Xạ – Bắc Triều, 1600/1100, Thường
+#319 Sói Trắng Thảo Nguyên – Linh Thú, 1500/1100, Thường
+#320 Thảo Nguyên Tiền Quân – Bắc Triều, 2200/1800, Rất hiếm
+#321 Ưng Săn Thảo Nguyên – Chim Muông, 1300/900, Thường
+#322 Thảo Nguyên Lang Tướng – Bắc Triều, 3400/2800, Huyền thoại
+#323 Ma Gió Bấc – Yêu Ma, 1800/1500, Hiếm
+#324 Đầu Thần Chưa Rơi – Phép, Rất hiếm: Danh Tướng của mình +800 công và thủ.
+#325 Hào Khí Đông A – Địa hình, Hiếm: Địa hình: Chiến Binh và Danh Tướng +400.
+#326 Rút Quân Bảo Toàn – Bẫy, Hiếm: Bẫy: chặn đòn đánh, hồi 500 máu.
+#327 Phản Công Đông Bộ Đầu – Phép, Hiếm: Mọi lá Bắc Triều của đối thủ −700 công.
+#328 Tấm Ván Che Vua – Trang bị, Rất hiếm: Trang bị: +800 công và thủ cho Danh Tướng.
+#329 Giáo Sắt Đông A – Trang bị, Hiếm: Trang bị: +500 công và thủ cho Chiến Binh, Danh Tướng, Linh Thú.
+
+Ghép đặc biệt: Lý Thường Kiệt + Thần Như Nguyệt → #286; Trần Thủ Độ + Trần Thái Tông → #309.
