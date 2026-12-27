@@ -37,6 +37,8 @@ var DUEL = (function () {
     if (e === "fNua" && (type === "lt" || type === "dt")) return 400;
     if (e === "fVanXuan") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
     if (e === "fDaTrach") return type === "rt" || type === "tl" ? 500 : type === "bt" ? -300 : 0;
+    if (e === "fTrieu" && (type === "cb" || type === "rt")) return 400;
+    if (e === "fHoaLu") return type === "dt" ? 500 : type === "lt" ? 300 : type === "bt" ? -300 : 0;
     return 0;
   }
   // a monster's numbers on the board right now (equips, rally, field)
@@ -239,7 +241,20 @@ var DUEL = (function () {
         s.mz.forEach(function (m) { if (m) m.boost += 300; });
         ev.push({ t: "buff", side: side, snap: clone(st) });
         break;
-      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach":
+      case "ebb": // the tide runs out: every enemy monster weakens
+        o.mz.forEach(function (m) { if (m) { m.boost -= 500; m.boostD -= 500; } });
+        ev.push({ t: "buff", side: 1 - side, snap: clone(st) });
+        break;
+      case "reed":
+        s.mz.forEach(function (m) { if (m && C[m.id].type === "cb") m.boost += 600; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "unite":
+        s.mz.forEach(function (m) { if (m) { m.boost += 500; m.boostD += 500; } });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        heal(st, side, 1000, ev);
+        break;
+      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }
@@ -288,6 +303,8 @@ var DUEL = (function () {
       else if (eff === "spikes" && aa <= 1500) hit = "destroy";
       else if (eff === "rocks" && aa <= 2000) hit = "destroy";
       else if (eff === "swamp" && aa <= 2500) hit = "destroy";
+      else if (eff === "bachdang") hit = C[a.id].type === "bt" ? "destroy2" : "destroy";
+      else if (eff === "feign" && C[a.id].type === "bt") hit = "destroy";
       else if (eff === "turn") hit = "turn";
       else if (eff === "mask") hit = "mask";
       else if (eff === "web") hit = "web";
@@ -295,6 +312,13 @@ var DUEL = (function () {
       o.sz[i] = null;
       if (1 - side === 0) st.stats.magic++;
       ev.push({ t: "trap", side: 1 - side, zone: i, id: tr.id, snap: clone(st) });
+      if (hit === "destroy2") { // the stakes catch the attacker and the weakest ship behind it
+        s.mz[zone] = null; ev.push({ t: "destroy", side: side, zone: zone, id: a.id, snap: clone(st) });
+        var wz2 = -1, wa3 = 1e9;
+        s.mz.forEach(function (m, k) { if (m && atkOf(st, m) < wa3) { wa3 = atkOf(st, m); wz2 = k; } });
+        if (wz2 >= 0) { var w2 = s.mz[wz2]; s.mz[wz2] = null; ev.push({ t: "destroy", side: side, zone: wz2, id: w2.id, snap: clone(st) }); }
+        return ev;
+      }
       if (hit === "destroy") { s.mz[zone] = null; ev.push({ t: "destroy", side: side, zone: zone, id: a.id, snap: clone(st) }); return ev; }
       if (hit === "mask") { st.stopAttacks = true; ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
       if (hit === "turn") { a.pos = "def"; ev.push({ t: "pos", side: side, zone: zone, snap: clone(st) }); ev.push({ t: "blocked", side: side, zone: zone, snap: clone(st) }); return ev; }
@@ -381,6 +405,9 @@ var DUEL = (function () {
       if (c.eff === "flood") { var n = 0; o.mz.forEach(function (m) { if (m && defOf(st, m) < 1500) n++; }); mv = n * 900; }
       if (c.eff === "rally") { var nr = 0; s.mz.forEach(function (m) { if (m && (C[m.id].type === "cb" || C[m.id].type === "dt")) nr++; }); mv = nr * 700; }
       if (c.eff === "volley") { var wa2 = -1; o.mz.forEach(function (m) { if (m) { var x = m.face === "up" ? atkOf(st, m) : 1000; if (wa2 < 0 || x < wa2) wa2 = x; } }); mv = wa2 < 0 ? 0 : 600 + wa2 / 2; }
+      if (c.eff === "ebb") { var ne = 0; o.mz.forEach(function (m) { if (m) ne++; }); mv = ne * 600; }
+      if (c.eff === "reed") { var nre = 0; s.mz.forEach(function (m) { if (m && C[m.id].type === "cb") nre++; }); mv = nre * 750; }
+      if (c.eff === "unite") { var nu = 0; s.mz.forEach(function (m) { if (m) nu++; }); mv = nu * 650 + (s.lp < 5000 ? 900 : 300); }
       if (c.eff === "drum300") { var nd = 0; s.mz.forEach(function (m) { if (m) nd++; }); mv = nd * 400; }
       if (c.eff === "wind") { var nw = 0; o.sz.forEach(function (x) { if (x) nw++; }); mv = nw * 800; }
       if (c.kind === "field" && st.field !== c.id) { var nf = 0; s.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf++; }); o.mz.forEach(function (m) { if (m && fieldBonus({ field: c.id }, C[m.id].type)) nf--; }); mv = nf * 700; }
