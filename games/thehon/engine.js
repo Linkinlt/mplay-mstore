@@ -533,9 +533,11 @@ var DUEL = (function () {
   }
 
   // ------------------------------------------------------------------ scoring (rank decides the drop table)
+  function turnBonus(t) { return t <= 6 ? 28 - 3 * Math.max(2, t) : t === 7 ? 8 : t === 8 ? 6 : t <= 12 ? 3 : t > 28 ? -12 : 0; }
   function score(st) {
     var s = st.sides[0], x = st.stats, pow = 0, tec = 0, t = st.stats.firstWinTurn || st.turn;
-    if (t <= 4) pow += 12; else if (t <= 8) pow += 8; else if (t > 28) pow -= 12;
+    // the fewer turns it takes to win, the bigger the Công bonus: turn 2 +22, 3 +19, 4 +16, 5 +13, 6 +10, 7 +8, 8 +6, 9–12 +3
+    pow += turnBonus(t);
     if (s.lp > 7000) pow += 6; else if (s.lp < 1000) pow -= 7;
     if (x.kills >= 2) pow += 4;
     // every successful fusion adds to both Công and Mưu; a fusion that fails takes from both
@@ -544,7 +546,7 @@ var DUEL = (function () {
     if (s.deck.length < 8) tec -= 5;
     var pts = 50 + pow + tec;
     var rank = pts >= 90 ? "S" : pts >= 80 ? "A" : pts >= 70 ? "B" : pts >= 60 ? "C" : "D";
-    return { pts: pts, rank: rank, style: pow >= tec ? "pow" : "tec", pow: pow, tec: tec, fus: x.fusions, fail: x.fusionFail };
+    return { pts: pts, rank: rank, style: pow >= tec ? "pow" : "tec", pow: pow, tec: tec, fus: x.fusions, fail: x.fusionFail, turns: t, tb: turnBonus(t) };
   }
 
   return {
