@@ -236,7 +236,12 @@ var MP = (function () {
     songs.urls = urls; MP.ownMusic = true;
     if (!songs.timer) songs.timer = setInterval(songTick, 500);
   };
-  MP.song = function (name) { songs.want = name; songTick(); };
+  MP.song = function (name, fromStart) {
+    if (fromStart && songs.el[name]) { try { songs.el[name].currentTime = 0; } catch (e) { /* not loaded yet */ } }
+    songs.want = name; songTick();
+  };
+  // Lower the music for a while (e.g. while a voice reads a question): MP.duck(0.25) … MP.duck(1).
+  MP.duck = function (v) { songs.duck = v; songTick(); };
   function songTick() {
     var w = songs.want, lv = snd.musicLevel, el, k;
     for (k in songs.el) if (k !== w && !songs.el[k].paused) songs.el[k].pause();
@@ -247,7 +252,7 @@ var MP = (function () {
       el.onerror = function () { songs.bad[w] = 1; MP.ownMusic = false; };
     }
     MP.ownMusic = true;
-    el.volume = Math.min(1, LV[lv] * 0.5);
+    el.volume = Math.min(1, LV[lv] * 0.5 * (songs.duck == null ? 1 : songs.duck));
     if (lv === 0 || document.hidden) { if (!el.paused) el.pause(); return; }
     if (el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () { /* waits for a key press */ }); }
   }
@@ -671,8 +676,7 @@ var MP = (function () {
       var act = t.getAttribute("data-act"), fn = opts.actions && opts.actions[act];
       if (fn) fn(t);
     });
-    coins.render();
-    coins.daily();
+    if (!opts.noCoins) { coins.render(); coins.daily(); }
     var first = document.querySelector(".screen");
     MP.show(first.id);
     // Opened from a room in the Mplay / mkodi room list: ask that room's host right away.

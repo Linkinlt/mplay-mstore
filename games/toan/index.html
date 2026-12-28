@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bé Na Học Toán · Mplay</title>
+<link rel="stylesheet" href="../common/mplay.css">
+<style>
+  html, body { background: #ffd9e8; }
+  body { font-family: "Segoe UI", Roboto, "Noto Sans", sans-serif; color: #4a2450; }
+  html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+  #mpCoins { display: none !important; }
+  #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    background: #ffe6f0 center / cover no-repeat; }
+  .screen { background: center / cover no-repeat; }
+  .abs { position: absolute; }
+  /* buttons */
+  #stage .btn { min-width: 0; padding: 10px 18px; border-radius: 22px; border: 3px solid #fff; color: #fff; font-size: 24px; font-weight: 800;
+    background: -webkit-linear-gradient(top, #ff8fc0, #e8559a); background: linear-gradient(180deg, #ff8fc0, #e8559a);
+    box-shadow: 0 5px 0 #b3306e, 0 8px 16px rgba(120,20,70,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  #stage .btn.blue { background: -webkit-linear-gradient(top, #7cc8ff, #3d8fe0); background: linear-gradient(180deg, #7cc8ff, #3d8fe0); box-shadow: 0 5px 0 #24639f, 0 8px 16px rgba(20,60,120,.25); }
+  #stage .btn.green { background: -webkit-linear-gradient(top, #8de07a, #3fae3a); background: linear-gradient(180deg, #8de07a, #3fae3a); box-shadow: 0 5px 0 #2a7a26, 0 8px 16px rgba(20,90,20,.25); }
+  #stage .btn.purple { background: -webkit-linear-gradient(top, #c79bff, #8a55e0); background: linear-gradient(180deg, #c79bff, #8a55e0); box-shadow: 0 5px 0 #5c3399, 0 8px 16px rgba(60,20,120,.25); }
+  #stage .btn.white { background: #fff; color: #c2367a; text-shadow: none; border-color: #ffc2dc; box-shadow: 0 4px 0 #f0a8c8; }
+  #stage .btn.focus { background: -webkit-linear-gradient(top, #fff59a, #ffc61a); background: linear-gradient(180deg, #fff59a, #ffc61a); color: #6b3a00; text-shadow: none;
+    border-color: #fff; box-shadow: 0 5px 0 #c98a00, 0 0 0 5px rgba(255,255,255,.9), 0 0 24px 6px rgba(255,200,40,.8);
+    -webkit-transform: scale(1.06); transform: scale(1.06); }
+  #stage .btn.sel { box-shadow: 0 5px 0 #b3306e, 0 0 0 5px #7a2bd6; }
+  #stage .btn.sel:after { content: " ✔"; }
+  .panel { background: rgba(255,255,255,.88); border: 4px solid #fff; border-radius: 28px; box-shadow: 0 10px 30px rgba(150,40,100,.25); }
+  .pill { background: rgba(255,255,255,.92); border: 3px solid #ffc0dc; border-radius: 30px; padding: 6px 18px; font-size: 26px; font-weight: 800; color: #c2367a; }
+  h1.logo { margin: 0; font-size: 64px; color: #fff; letter-spacing: 1px; text-align: center; line-height: 1.05;
+    text-shadow: 0 4px 0 #e0438c, 3px 3px 0 #e0438c, -3px 3px 0 #e0438c, 0 -2px 0 #e0438c, 0 10px 20px rgba(160,30,90,.4); }
+  h1.logo span { color: #ffe14d; }
+  h2.t { margin: 0; font-size: 40px; color: #fff; text-shadow: 0 3px 0 #e0438c, 2px 2px 0 #e0438c, -2px 2px 0 #e0438c, 0 -2px 0 #e0438c; text-align: center; }
+  /* the girl */
+  .girl { position: absolute; }
+  .girl img { position: absolute; display: block; }
+  .sway { -webkit-animation: sway 1.1s ease-in-out infinite alternate; animation: sway 1.1s ease-in-out infinite alternate; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+  @-webkit-keyframes sway { from { -webkit-transform: rotate(-4deg) translateY(0); } to { -webkit-transform: rotate(4deg) translateY(-6px); } }
+  @keyframes sway { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-6px); } }
+  .bob { -webkit-animation: bob 2.2s ease-in-out infinite alternate; animation: bob 2.2s ease-in-out infinite alternate; }
+  @-webkit-keyframes bob { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(-10px); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  /* home */
+  #home { background-image: url(img/home.jpg); }
+  #homeMenu { position: absolute; left: 430px; top: 40px; width: 470px; text-align: center; }
+  #homeMenu .btn { display: block; margin: 0 auto 14px; width: 360px; font-size: 28px; padding: 12px 10px; }
+  #homeMenu .row2 { display: flex; justify-content: center; }
+  #homeMenu .row2 .btn { width: 176px; margin: 0 6px; font-size: 20px; display: block; white-space: nowrap; padding: 12px 4px; }
+  #stats { position: absolute; right: 22px; top: 22px; width: 300px; padding: 14px 18px; font-size: 23px; font-weight: 700; }
+  #stats .r { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 2px dashed #ffd0e4; }
+  #stats .r:last-child { border-bottom: 0; }
+  #stats .r b { color: #c2367a; }
+  #stats .rank { text-align: center; font-size: 22px; color: #fff; background: #b26be8; border-radius: 16px; padding: 4px 8px; margin: 0 0 8px; }
+  /* pick */
+  #pick { background-image: url(img/home.jpg); flex-direction: column; align-items: center; justify-content: center; }
+  #pick .panel { padding: 26px 40px 30px; text-align: center; }
+  #pick .lab { font-size: 28px; font-weight: 800; margin: 10px 0 10px; color: #8a2d6b; }
+  #pick .rw { display: flex; justify-content: center; }
+  #pick .rw .btn { margin: 0 10px; width: 290px; font-size: 26px; display: block; }
+  #pick #goQuiz { margin: 26px auto 0; width: 360px; font-size: 32px; display: block; }
+  /* quiz */
+  #quiz { background-image: url(img/home.jpg); }
+  #quiz:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255,240,248,.45); }
+  #qTop { position: absolute; left: 330px; right: 24px; top: 18px; display: flex; justify-content: space-between; align-items: center; }
+  #qDots span { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #ffb3d4; margin: 0 4px; vertical-align: middle; }
+  #qDots span.ok { background: #4cc24a; border-color: #fff; }
+  #qDots span.bad { background: #ff6b6b; border-color: #fff; }
+  #qDots span.now { background: #ffd54a; border-color: #fff; -webkit-transform: scale(1.25); transform: scale(1.25); }
+  #qBoard { position: absolute; left: 330px; right: 24px; top: 80px; height: 400px; padding: 14px 20px; text-align: center; }
+  #qExpr { font-size: 104px; font-weight: 900; color: #7a2bd6; letter-spacing: 4px; line-height: 1.1; margin-top: 4px; }
+  #qExpr .op { color: #e8559a; padding: 0 8px; }
+  #qExpr .q { color: #fff; background: #ffb020; border-radius: 22px; padding: 0 22px; text-shadow: 0 2px 0 #c47a00; }
+  #qPics { margin-top: 10px; height: 160px; display: flex; justify-content: center; align-items: center; }
+  #qPics .grp { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; background: rgba(255,230,242,.8); border-radius: 20px; padding: 6px; }
+  #qPics .grp img { display: block; margin: 2px; }
+  #qPics .sop { font-size: 56px; font-weight: 900; color: #e8559a; margin: 0 8px; }
+  #qPics .grp.minus { background: rgba(255,200,200,.7); }
+  #qHint { margin-top: 8px; min-height: 60px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+  #qHint .dot { width: 40px; height: 40px; border-radius: 50%; margin: 3px; position: relative; border: 3px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  #qHint .dot.x:after { content: "✖"; position: absolute; left: 0; right: 0; top: -6px; text-align: center; font-size: 38px; color: #c00; }
+  #qHint .dot.x { opacity: .45; }
+  #qAns { position: absolute; left: 330px; right: 24px; top: 500px; display: flex; justify-content: center; }
+  #qAns .btn { width: 190px; height: 128px; margin: 0 16px; font-size: 84px; line-height: 100px; padding: 0; border-radius: 30px; display: block; }
+  #qAns .btn.right { background: -webkit-linear-gradient(top, #8de07a, #3fae3a); background: linear-gradient(180deg, #8de07a, #3fae3a); color: #fff; }
+  #qAns .btn.wrong { background: -webkit-linear-gradient(top, #ff9a9a, #e04848); background: linear-gradient(180deg, #ff9a9a, #e04848); color: #fff; opacity: .8; }
+  #qTools { position: absolute; left: 330px; right: 24px; bottom: 16px; display: flex; justify-content: center; }
+  #qTools .btn { margin: 0 12px; font-size: 22px; padding: 8px 18px; display: block; }
+  #qNa { position: absolute; left: 10px; bottom: 10px; width: 310px; height: 520px; }
+  #qNa img { position: absolute; bottom: 0; left: 50%; height: 440px; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+  #qSay { position: absolute; left: 20px; top: 20px; width: 290px; padding: 14px 16px; font-size: 26px; font-weight: 800; text-align: center; color: #7a2bd6;
+    background: #fff; border-radius: 24px; border: 4px solid #ffc0dc; display: none; }
+  #qSay:after { content: ""; position: absolute; left: 130px; bottom: -22px; border: 12px solid transparent; border-top: 12px solid #fff; }
+  /* house */
+  #house .bar { position: absolute; left: 0; right: 0; top: 12px; display: flex; justify-content: center; align-items: center; z-index: 5; }
+  #live .bar { position: absolute; right: 18px; bottom: 16px; z-index: 31; }
+  #house .bar .btn { margin: 0 6px; font-size: 21px; padding: 7px 13px; display: block; }
+  .roomItems { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+  .roomItems img { position: absolute; display: block; }
+  #houseInfo { position: absolute; left: 14px; bottom: 12px; font-size: 21px; padding: 4px 14px; z-index: 5; }
+  #houseStars { position: absolute; right: 14px; bottom: 12px; font-size: 21px; padding: 4px 14px; z-index: 5; }
+  /* shop & closet */
+  #shop, #closet { background-image: url(img/home.jpg); }
+  #shop:before, #closet:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255,240,248,.55); }
+  #shopCats { position: absolute; left: 18px; top: 90px; width: 250px; }
+  #shopCats .btn { display: block; width: 240px; margin: 0 0 10px; font-size: 21px; padding: 8px 10px; text-align: left; }
+  .gridWrap { position: absolute; top: 84px; right: 18px; bottom: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 6px; }
+  #shopGrid { left: 286px; }
+  .grid { display: flex; flex-wrap: wrap; align-content: flex-start; }
+  #stage .icard { width: 228px; height: 232px; margin: 0 8px 14px; padding: 6px; border-radius: 22px; display: block; text-shadow: none; color: #6b2a55;
+    background: #fff; border: 4px solid #ffd0e4; box-shadow: 0 4px 0 #f3a9cb; font-size: 19px; position: relative; }
+  #stage .icard .pic { height: 140px; display: flex; align-items: center; justify-content: center; }
+  #stage .icard .pic img { max-width: 200px; max-height: 136px; display: block; }
+  #stage .icard .nm { font-weight: 800; height: 26px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #stage .icard .pr { font-weight: 800; color: #e0438c; margin-top: 4px; }
+  #stage .icard .pr i { font-style: normal; color: #8a55e0; margin-left: 10px; }
+  #stage .icard.own { background: #f1fff0; border-color: #a8e6a0; box-shadow: 0 4px 0 #8cd384; }
+  #stage .icard.own .pr { color: #3a9a35; }
+  #stage .icard.wear { border-color: #8a55e0; box-shadow: 0 4px 0 #6a3dc0; background: #f6efff; }
+  #stage .icard.poor .pic { opacity: .55; }
+  #stage .icard.focus { background: #fffbe0; border-color: #ffc61a; color: #6b2a55; }
+  .scrTitle { position: absolute; left: 24px; top: 16px; }
+  .scrStars { position: absolute; right: 24px; top: 16px; }
+  /* closet */
+  #closetNa { position: absolute; left: 20px; top: 70px; width: 360px; height: 600px; }
+  #closetTabs { position: absolute; left: 400px; right: 18px; top: 84px; display: flex; flex-wrap: wrap; }
+  #closetTabs .btn { margin: 0 7px 8px 0; font-size: 19px; padding: 7px 11px; display: block; white-space: nowrap; }
+  #closetGrid { left: 400px; top: 150px; }
+  #closetGlam { position: absolute; left: 60px; bottom: 18px; }
+  /* live */
+  #live { overflow: hidden; }
+  #liveTop { position: absolute; left: 18px; top: 16px; display: flex; align-items: center; z-index: 30; }
+  #liveTop .tag { background: #ff2d55; color: #fff; font-weight: 900; font-size: 24px; padding: 4px 14px; border-radius: 10px; margin-right: 10px; }
+  #liveTop .pill { font-size: 24px; margin-right: 10px; }
+  #liveTime { position: absolute; right: 18px; top: 16px; z-index: 30; }
+  #liveCount { position: absolute; right: 18px; top: 80px; width: 170px; z-index: 30; padding: 10px 14px; font-size: 24px; font-weight: 800; }
+  #liveCount div { padding: 2px 0; }
+  #liveCmts { position: absolute; left: 18px; bottom: 100px; width: 420px; height: 290px; overflow: hidden; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; }
+  #liveCmts div { background: rgba(60,20,60,.55); color: #fff; font-size: 22px; padding: 6px 14px; border-radius: 18px; margin-top: 6px; align-self: flex-start; max-width: 410px; }
+  #liveCmts b { color: #ffd54a; margin-right: 8px; }
+  #liveFx { position: absolute; right: 190px; bottom: 90px; width: 160px; height: 560px; z-index: 29; pointer-events: none; }
+  #liveFx img { position: absolute; bottom: 0; width: 64px; -webkit-animation: floatUp 2.6s ease-out forwards; animation: floatUp 2.6s ease-out forwards; }
+  @-webkit-keyframes floatUp { 0% { -webkit-transform: translate(0, 0) scale(.5); opacity: 0; } 12% { opacity: 1; -webkit-transform: translate(0, -40px) scale(1); }
+    100% { -webkit-transform: translate(-30px, -500px) scale(1.1); opacity: 0; } }
+  @keyframes floatUp { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 12% { opacity: 1; transform: translate(0, -40px) scale(1); }
+    100% { transform: translate(-30px, -500px) scale(1.1); opacity: 0; } }
+  #liveGift { position: absolute; left: 50%; top: 120px; z-index: 31; -webkit-transform: translateX(-50%); transform: translateX(-50%); display: none;
+    background: rgba(255,255,255,.95); border: 4px solid #ffd54a; border-radius: 26px; padding: 8px 20px; font-size: 26px; font-weight: 800; color: #c2367a; white-space: nowrap; }
+  #live .bar .btn { margin: 0 8px; font-size: 22px; padding: 8px 16px; display: block; }
+  #liveVeil { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255,180,220,.12); z-index: 3; pointer-events: none; }
+  /* confetti */
+  .cf { position: absolute; top: -20px; width: 14px; height: 20px; z-index: 50; -webkit-animation: fall 1.8s linear forwards; animation: fall 1.8s linear forwards; }
+  @-webkit-keyframes fall { to { -webkit-transform: translateY(780px) rotate(720deg); } }
+  @keyframes fall { to { transform: translateY(780px) rotate(720deg); } }
+  #mpDialog .box { background: #fff4fa; border: 4px solid #ffc0dc; color: #6b2a55; }
+  #mpDialog .title { color: #c2367a; }
+  #mpDialog .msg { color: #6b2a55; font-size: 18px; }
+  #mpDialog .btn { background: #ffe1ef; color: #8a2d6b; border-color: #ffb3d4; }
+  #mpDialog .btn.focus { background: #ffc61a; color: #5a3200; border-color: #fff; }
+  #mpToast { background: rgba(255,255,255,.96); color: #8a2d6b; border: 3px solid #ff8fc0; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="screen" id="home">
+    <div class="girl bob" id="homeNa"></div>
+    <div id="homeMenu">
+      <h1 class="logo">Bé Na<br><span>Học Toán</span></h1>
+      <div style="height:16px"></div>
+      <div class="btn" data-act="pick">📚 Học toán</div>
+      <div class="btn blue" data-act="house">🏠 Nhà của Na</div>
+      <div class="btn purple" data-act="closet">👗 Tủ đồ</div>
+      <div class="btn green" data-act="liveAsk">📺 Livestream</div>
+      <div class="row2"><div class="btn white" data-act="sound">🔊 Âm thanh</div><div class="btn white" data-act="transfer">📲 Chuyển máy</div></div>
+    </div>
+    <div class="panel" id="stats"></div>
+  </div>
+
+  <div class="screen" id="pick">
+    <div class="panel">
+      <h2 class="t">📚 Chọn bài học</h2>
+      <div class="lab">Phép tính</div>
+      <div class="rw" id="pickMode">
+        <div class="btn" data-act="mode" data-v="add">➕ Cộng</div>
+        <div class="btn blue" data-act="mode" data-v="sub">➖ Trừ</div>
+        <div class="btn purple" data-act="mode" data-v="mix">➕➖ Cộng trừ lẫn</div>
+      </div>
+      <div class="lab">Mức độ</div>
+      <div class="rw" id="pickLvl">
+        <div class="btn green" data-act="lvl" data-v="0">😊 Dễ · 2 số</div>
+        <div class="btn blue" data-act="lvl" data-v="1">🙂 Vừa · 3 số</div>
+        <div class="btn purple" data-act="lvl" data-v="2">😎 Khó · 4 số</div>
+      </div>
+      <div class="btn" id="goQuiz" data-act="start">▶ Bắt đầu học</div>
+    </div>
+    <div class="pill scrStars" id="pickStars"></div>
+  </div>
+
+  <div class="screen" id="quiz">
+    <div id="qNa"><img id="qNaImg" src="img/na_think.webp" alt=""><div id="qSay"></div></div>
+    <div id="qTop"><div class="pill" id="qNum"></div><div id="qDots"></div><div class="pill" id="qStars"></div></div>
+    <div class="panel" id="qBoard"><div id="qExpr"></div><div id="qPics"></div><div id="qHint"></div></div>
+    <div id="qAns"></div>
+    <div id="qTools">
+      <div class="btn blue" data-act="hint">💡 Gợi ý</div>
+      <div class="btn purple" data-act="say">🔊 Nghe lại</div>
+      <div class="btn white" data-act="quitQuiz">✖ Thôi học</div>
+    </div>
+  </div>
+
+  <div class="screen" id="house">
+    <div class="roomItems" id="houseItems"></div>
+    <div class="pill" id="houseInfo"></div>
+    <div class="pill" id="houseStars"></div>
+    <div class="bar" id="houseBar"></div>
+  </div>
+
+  <div class="screen" id="shop">
+    <h2 class="t scrTitle">🛍 Cửa hàng</h2>
+    <div class="pill scrStars" id="shopStars"></div>
+    <div id="shopCats"></div>
+    <div class="gridWrap" id="shopGrid"><div class="grid" id="shopList"></div></div>
+  </div>
+
+  <div class="screen" id="closet">
+    <h2 class="t scrTitle">👗 Tủ đồ của Na</h2>
+    <div class="pill scrStars" id="closetStars"></div>
+    <div id="closetNa"><div class="girl" id="closetGirl"></div></div>
+    <div class="pill" id="closetGlam"></div>
+    <div id="closetTabs"></div>
+    <div class="gridWrap" id="closetGrid"><div class="grid" id="closetList"></div></div>
+  </div>
+
+  <div class="screen" id="live">
+    <div class="roomItems" id="liveItems"></div>
+    <div id="liveVeil"></div>
+    <div id="liveTop"><span class="tag">● LIVE</span><span class="pill" id="liveView"></span><span class="pill" id="liveRank"></span></div>
+    <div class="pill" id="liveTime"></div>
+    <div class="panel" id="liveCount"></div>
+    <div id="liveCmts"></div>
+    <div id="liveFx"></div>
+    <div id="liveGift"></div>
+    <div class="bar"><div class="btn" data-act="liveStop">⏹ Kết thúc live</div></div>
+  </div>
+</div>
+<script src="../common/mplay.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

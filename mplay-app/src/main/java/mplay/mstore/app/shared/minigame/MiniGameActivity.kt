@@ -7,14 +7,17 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import mplay.mstore.app.shared.netplay.NetplayPending
 import mplay.mstore.lib.preferences.SharedPreferencesHelper
+import java.util.Locale
 
 /**
  * Mplay "Khu game": a web game from the Mplay server (Cờ tướng…) on the whole screen.
@@ -22,6 +25,54 @@ import mplay.mstore.lib.preferences.SharedPreferencesHelper
  */
 class MiniGameActivity : Activity() {
     private lateinit var web: WebView
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
+    /**
+     * Lets web games read text aloud with the device's own text-to-speech (Google TTS on most TVs):
+     * window.MplayTTS.speak("Ba cộng hai bằng mấy?"). Each sentence starts after a short silence, so weak
+     * TVs that wake their audio slowly don't swallow the first word.
+     */
+    inner class TtsBridge {
+        @JavascriptInterface
+        fun available(): Boolean = ttsReady
+
+        @JavascriptInterface
+        fun speak(text: String) {
+            val t = tts ?: return
+            if (!ttsReady) return
+            runOnUiThread {
+                t.playSilentUtterance(450, TextToSpeech.QUEUE_FLUSH, "mplay_pad")
+                t.speak(text.take(300), TextToSpeech.QUEUE_ADD, null, "mplay_say")
+            }
+        }
+
+        @JavascriptInterface
+        fun speaking(): Boolean = tts?.isSpeaking == true
+
+        @JavascriptInterface
+        fun stop() {
+            runOnUiThread { tts?.stop() }
+        }
+    }
+
+    private fun startTts() {
+        try {
+            tts =
+                TextToSpeech(this) { status ->
+                    val t = tts
+                    if (status == TextToSpeech.SUCCESS && t != null) {
+                        val vi = Locale("vi", "VN")
+                        val ok = t.isLanguageAvailable(vi)
+                        if (ok >= TextToSpeech.LANG_AVAILABLE) t.language = vi
+                        t.setSpeechRate(0.9f)
+                        ttsReady = true
+                    }
+                }
+        } catch (e: Exception) {
+            // no speech engine on this device: games just show the text
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,8 +93,10 @@ class MiniGameActivity : Activity() {
                 isFocusable = true
                 isFocusableInTouchMode = true
             }
+        web.addJavascriptInterface(TtsBridge(), "MplayTTS")
         setContentView(web)
         clearCacheOnNewVersion()
+        startTts()
 
         val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
         val name = NetplayPending.playerName(SharedPreferencesHelper.getSharedPreferences(this))
@@ -114,6 +167,12 @@ class MiniGameActivity : Activity() {
     }
 
     override fun onDestroy() {
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (e: Exception) {
+            // ignore
+        }
         web.destroy()
         super.onDestroy()
     }
@@ -132,6 +191,7 @@ class MiniGameActivity : Activity() {
                 WebGame("Xe tăng", "/games/tank/", mplay.mstore.R.drawable.game_tank),
                 WebGame("Thú Vương Ký", "/games/thuvuong/", mplay.mstore.R.drawable.game_thuvuong),
                 WebGame("Thẻ Hồn Việt", "/games/thehon/", mplay.mstore.R.drawable.game_thehon),
+                WebGame("Bé Na Học Toán", "/games/toan/", mplay.mstore.R.drawable.game_toan),
                 WebGame("Cờ tướng", CO_TUONG_PATH, mplay.mstore.R.drawable.game_cotuong),
                 WebGame("Cờ vua", "/games/covua/", mplay.mstore.R.drawable.game_covua),
                 WebGame("Cờ caro", "/games/caro/", mplay.mstore.R.drawable.game_caro),
