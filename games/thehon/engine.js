@@ -538,11 +538,13 @@ var DUEL = (function () {
     if (t <= 4) pow += 12; else if (t <= 8) pow += 8; else if (t > 28) pow -= 12;
     if (s.lp > 7000) pow += 6; else if (s.lp < 1000) pow -= 7;
     if (x.kills >= 2) pow += 4;
-    tec += x.defWins * 2 + x.faceDown * 1 + x.fusions * 3 + x.magic * 2;
+    // every successful fusion adds to both Công and Mưu; a fusion that fails takes from both
+    pow += x.fusions * 2 - x.fusionFail * 2;
+    tec += x.defWins * 2 + x.faceDown * 1 + x.fusions * 4 + x.magic * 2 - x.fusionFail * 2;
     if (s.deck.length < 8) tec -= 5;
     var pts = 50 + pow + tec;
     var rank = pts >= 90 ? "S" : pts >= 80 ? "A" : pts >= 70 ? "B" : pts >= 60 ? "C" : "D";
-    return { pts: pts, rank: rank, style: pow >= tec ? "pow" : "tec", pow: pow, tec: tec };
+    return { pts: pts, rank: rank, style: pow >= tec ? "pow" : "tec", pow: pow, tec: tec, fus: x.fusions, fail: x.fusionFail };
   }
 
   return {
