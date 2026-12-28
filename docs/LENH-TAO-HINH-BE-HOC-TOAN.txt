@@ -1,0 +1,342 @@
+LỆNH TẠO HÌNH VÀ NHẠC CHO GAME "BÉ NA HỌC TOÁN" (dán vào Gemini)
+================================================================
+
+PHẦN A. Ý TƯỞNG GAME (để anh đọc, không dán vào Gemini)
+--------------------------------------------------------
+Tên tạm: "Bé Na Học Toán" (anh muốn tên khác thì bảo em). Nhân vật chính là bé Na, cô bé 6 tuổi, vẽ kiểu 3D dễ thương.
+Chơi bằng điều khiển TV hoặc chạm trên điện thoại, như các game khác trong Mplay.
+
+1. HỌC TOÁN (lớp 1, trong phạm vi 10)
+   - Chọn phép: Cộng / Trừ (thêm mục "Cộng trừ lẫn" để bé ôn, anh không thích thì em bỏ).
+   - Chọn mức:
+       Dễ: 2 số          (ví dụ 3 + 4 = ?,   9 − 5 = ?)
+       Trung bình: 3 số  (ví dụ 2 + 3 + 4 = ?,   9 − 2 − 3 = ?)
+       Khó: 4 số         (ví dụ 1 + 2 + 3 + 4 = ?,   10 − 1 − 2 − 3 = ?)
+     Mọi kết quả, kể cả kết quả giữa chừng, đều từ 0 đến 10, không bao giờ ra số âm.
+   - Mỗi lượt học 10 câu. Câu hỏi hiện chữ số to, kèm hình đồ vật (táo, kẹo, vịt con...) để bé đếm.
+   - Bé chọn 1 trong 4 đáp án to (dễ bấm bằng điều khiển). Có nút "Gợi ý" hiện chấm tròn để đếm.
+   - Giọng đọc: dùng Google TTS có sẵn trên máy. Màn hình hiện câu hỏi xong chờ khoảng 1 giây rồi mới đọc,
+     lần đọc đầu tiên có đọc "mồi" một tiếng rất ngắn để TV không nuốt mất chữ đầu.
+     Ví dụ đọc: "Ba cộng hai bằng mấy?", "Chín trừ hai trừ ba bằng mấy?". Nhạc nền tự nhỏ lại khi đang đọc.
+   - Đúng: khen ("Giỏi quá!", "Chính xác!", "Bé thông minh quá!"...), pháo giấy, +1 sao.
+   - Sai: "Chưa đúng rồi, đáp án là năm nhé", −1 sao (sao không xuống dưới 0), rồi sang câu tiếp.
+   - Hết 10 câu: bảng kết quả, số sao kiếm được, nhạc khen.
+
+2. NHÀ CỦA BÉ NA (4 phòng: phòng ngủ, phòng khách, phòng tắm, nhà bếp)
+   - Ban đầu mỗi phòng gần như trống. Bé dùng sao mua đồ trong Cửa hàng, đồ mua về tự đặt vào đúng chỗ trong phòng.
+   - Cửa hàng chia mục: Phòng ngủ, Phòng khách, Phòng tắm, Nhà bếp, Đồ chơi, Quần áo, Phụ kiện, Đồ livestream.
+   - Có 24 bộ quần áo, 48 đồ trong nhà, 12 đồ chơi, 12 phụ kiện, 6 đồ livestream (tất cả 102 món), giá từ 5 đến 180 sao.
+     Mỗi món có "độ sang" (từ 1 đến 14), món càng đắt càng sang.
+   - Tủ đồ: chọn bộ quần áo cho bé Na mặc, đeo thêm phụ kiện (mỗi chỗ 1 món: trên đầu, ở cổ, cầm tay, sau lưng, thú cưng đứng cạnh).
+
+3. LIVESTREAM
+   - Bé Na mặc đồ đã chọn, đứng trong phòng bé chọn, trước điện thoại trên giá đỡ.
+   - Mỗi lần live phát ngẫu nhiên 1 trong 8 bài nhạc, khoảng 1 phút, bé Na lắc lư theo nhạc.
+   - Người xem tăng dần, bay lên tim, like, hoa hồng, vỗ tay, quà, cùng các bình luận dễ thương
+     ("Bé Na xinh quá!", "Váy đẹp ghê!", "Thả tim nè!"...).
+   - Điểm sang = độ sang bộ quần áo + phụ kiện + đồ livestream + một nửa đồ trang trí trong phòng.
+     Càng sang thì càng nhiều người xem, nhiều like, nhiều hoa.
+   - Live không ra sao: sao chỉ kiếm được bằng học toán, để bé vẫn phải học.
+   - Danh hiệu theo tổng like: Bé Mới Live → Idol Nhí → Ngôi Sao Nhỏ → Siêu Sao Nhí.
+
+4. THỐNG KÊ (góc trên bên phải màn hình chính)
+   ⭐ sao đang có · ✔ câu đúng · ✖ câu sai · 📺 số lần live · 👀 người xem cao nhất · ❤ tổng like · 🌹 tổng hoa hồng.
+
+5. Lưu tiến độ trên máy như các game khác, chuyển máy được bằng mã "Chuyển thiết bị".
+   Game chưa phát hành, đợi anh gửi đủ ảnh và nhạc em mới làm và đưa vào Mplay một lần.
+
+PHẦN B. CÁCH LÀM VỚI GEMINI
+---------------------------
+1. Ảnh: gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Ảnh bé Na mặc đồ (Q1–Q4): bé đứng thẳng, nhìn thẳng, cùng một tư thế ở cả 4 ảnh, để em ghép phụ kiện lên cho khớp.
+4. Lỡ có chữ trong ảnh thì bảo Gemini: "remove all text".
+5. Nhạc: dùng công cụ tạo nhạc của Gemini, chọn KHÔNG LỜI.
+6. Tổng cộng 25 ảnh và 12 bản nhạc. Làm xong nén hết vào 1 file zip gửi em, không cần đặt tên file.
+   Nếu nhiều quá thì anh có thể gửi làm 2–3 lần, mỗi lần ghi rõ là ảnh nào.
+
+
+PHẦN C. LỆNH TẠO ẢNH (25 ảnh)
+-----------------------------
+== Nhân vật bé Na ==
+ẢNH NA – Bé Na các cảm xúc (dùng khi học toán)
+A 3x2 grid sheet of six full-body poses of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, wearing a simple pink t-shirt and blue shorts, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) Na standing and smiling, waving hello;
+2) Na clapping happily with sparkles;
+3) Na thinking with a finger on her chin, a small question mark bubble with no text;
+4) Na looking a little sad but encouraging, hands together;
+5) Na jumping with joy, arms up;
+6) Na holding a big golden star with both hands.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+== Bé Na mặc 24 bộ quần áo (cùng 1 tư thế đứng thẳng, nhìn thẳng, tay buông xuôi, KHÔNG đội mũ) ==
+ẢNH Q1 – Quần áo rẻ (mặc thường ngày)
+A 3x2 grid sheet of six full-body front views of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, standing straight facing the viewer with arms relaxed at her sides, exactly the same pose, size and position in every cell, no hats, each wearing a different outfit, in this exact order, left to right, top row then bottom row:
+1) pink polka-dot pajamas;
+2) a white t-shirt with blue denim overalls;
+3) a white shirt school uniform with a navy skirt;
+4) a pink and white sporty tracksuit;
+5) a yellow raincoat with small yellow rain boots;
+6) a cute flowery summer dress with white sandals.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH Q2 – Quần áo đẹp
+A 3x2 grid sheet of six full-body front views of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, standing straight facing the viewer with arms relaxed at her sides, exactly the same pose, size and position in every cell, no hats, each wearing a different outfit, in this exact order, left to right, top row then bottom row:
+1) a red Vietnamese áo dài for children with white trousers;
+2) a strawberry-print pinafore dress;
+3) a navy and white sailor outfit;
+4) a short lilac party dress with a big bow;
+5) a cozy knitted sweater with a scarf and a short skirt;
+6) a pink ballet tutu with ballet shoes.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH Q3 – Quần áo sang
+A 3x2 grid sheet of six full-body front views of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, standing straight facing the viewer with arms relaxed at her sides, exactly the same pose, size and position in every cell, no hats, each wearing a different outfit, in this exact order, left to right, top row then bottom row:
+1) a fairy dress with sheer butterfly-wing sleeves;
+2) a blue sparkly evening gown;
+3) a shiny silver singer stage outfit with a sequin jacket;
+4) a mermaid-style dress in teal and pearl colors;
+5) a little wizard robe in purple with stars;
+6) a traditional Vietnamese royal-style children's outfit in gold and red.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH Q4 – Quần áo siêu sang
+A 3x2 grid sheet of six full-body front views of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, standing straight facing the viewer with arms relaxed at her sides, exactly the same pose, size and position in every cell, no hats, each wearing a different outfit, in this exact order, left to right, top row then bottom row:
+1) a huge pink princess ball gown with layers of ruffles;
+2) an icy blue crystal gown with snowflake sparkles;
+3) a rainbow unicorn gown with pastel colors and a little glitter;
+4) a golden royal gown with jewels;
+5) a night-sky gown with twinkling stars;
+6) a cherry-blossom ball gown with pink petals.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+== Nền 4 căn phòng (phòng gần như trống, chừa chỗ đặt đồ) ==
+ẢNH P1 – Phòng ngủ
+A cute child's bedroom seen from the front, pastel pink walls, a window with soft daylight, wooden floor, almost empty with plenty of free floor and wall space for furniture to be added later. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, warm cozy light, no people, no text, no letters, no logo, no watermark, original design.
+
+ẢNH P2 – Phòng khách
+A cute living room seen from the front, warm cream walls, a big window, wooden floor, almost empty with plenty of free floor and wall space for furniture to be added later. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, warm cozy light, no people, no text, no letters, no logo, no watermark, original design.
+
+ẢNH P3 – Phòng tắm
+A cute bathroom seen from the front, light blue and white tiles, a small window, almost empty with plenty of free floor and wall space for bathroom items to be added later. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, warm cozy light, no people, no text, no letters, no logo, no watermark, original design.
+
+ẢNH P4 – Nhà bếp
+A cute kitchen seen from the front, mint green walls, a window with plants outside, tiled floor, almost empty with plenty of free floor and wall space for kitchen items to be added later. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, warm cozy light, no people, no text, no letters, no logo, no watermark, original design.
+
+== 48 đồ trong nhà (mỗi món đứng riêng, nhìn từ phía trước, cùng góc nhìn với nền phòng) ==
+ẢNH D1 – Đồ phòng ngủ 1
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a simple wooden single bed with a pink blanket;
+2) a princess canopy bed with pink curtains;
+3) a white wardrobe with heart handles;
+4) a small study desk with a chair;
+5) a crescent moon night lamp;
+6) a round fluffy pink rug.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D2 – Đồ phòng ngủ 2
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a little bookshelf full of colorful books;
+2) a vanity table with a mirror and tiny bottles;
+3) star-patterned window curtains;
+4) a rainbow painting in a frame;
+5) a small potted green plant;
+6) a string of little star fairy lights.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D3 – Đồ phòng khách 1
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a cozy pastel sofa with cushions;
+2) a big bean bag chair;
+3) a flat TV;
+4) a round coffee table;
+5) a low TV cabinet;
+6) a small white piano.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D4 – Đồ phòng khách 2
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a round fish tank with colorful little fish;
+2) a cute wall clock;
+3) a tall floor lamp;
+4) a big soft carpet;
+5) a large potted plant;
+6) a landscape painting in a wooden frame.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D5 – Đồ phòng tắm 1
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a white bathtub with bubbles;
+2) a fancy clawfoot bathtub with golden feet;
+3) a sink with a round mirror;
+4) a yellow rubber duck;
+5) a towel rack with fluffy towels;
+6) a small bath mat.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D6 – Đồ phòng tắm 2
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a cute washing machine;
+2) a woven laundry basket;
+3) a cup with toothbrushes;
+4) a shelf with pastel bottles;
+5) a tiny potted plant;
+6) a seashell-shaped wall lamp.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D7 – Đồ nhà bếp 1
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a pastel fridge;
+2) a cooking stove with a pot;
+3) a dining table with two chairs;
+4) kitchen cabinets;
+5) a small baking oven;
+6) a blender.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH D8 – Đồ nhà bếp 2
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a basket of fruits;
+2) a strawberry cake on a plate;
+3) hanging pots and pans;
+4) a vase of flowers;
+5) a small crystal chandelier;
+6) a jug of lemonade with glasses.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+== Đồ chơi, phụ kiện, đồ livestream ==
+ẢNH T1 – Đồ chơi 1
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a big teddy bear;
+2) a doll in a pink dress;
+3) a wooden rocking horse;
+4) a plush unicorn;
+5) a pink dollhouse;
+6) a doll stroller.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T2 – Đồ chơi 2
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a rainbow xylophone;
+2) a box of building blocks;
+3) a bunch of colorful balloons;
+4) a cute toy robot;
+5) a toy kitchen cooking set;
+6) a small princess play tent.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH K1 – Phụ kiện 1 (đeo trên đầu)
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a big red hair bow;
+2) a cat-ear headband;
+3) a wide sun hat with flowers;
+4) heart-shaped sunglasses;
+5) a small sparkly tiara;
+6) a flower crown.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH K2 – Phụ kiện 2 (cầm tay, sau lưng, thú cưng)
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a small pink handbag;
+2) a pearl necklace;
+3) a magic wand with a star;
+4) a pair of fairy wings;
+5) a fluffy white kitten;
+6) a cute little puppy.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L1 – Đồ livestream
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a smartphone on a tripod stand;
+2) a ring light on a stand;
+3) a pink microphone;
+4) a heart-shaped LED light;
+5) a sparkly glitter backdrop panel;
+6) a professional video camera on a tripod.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L2 – Quà tặng khi livestream (hình biểu tượng)
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a red rose;
+2) a red heart;
+3) two clapping hands;
+4) a thumbs-up like icon;
+5) a wrapped gift box with a ribbon;
+6) a golden crown badge.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH H1 – Đồ để đếm khi học toán
+A 3x2 grid sheet of six separate items, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a red apple;
+2) a wrapped candy;
+3) a yellow duckling;
+4) a pink flower;
+5) a little blue fish;
+6) a red balloon.
+Style: cute 3D cartoon render like a premium kids' app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH M1 – Màn hình chính
+A cozy cute little house with a pink roof in a sunny garden with flowers, rainbow and fluffy clouds in the sky, space in the middle for a title. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, warm cozy light, no people, no text, no letters, no logo, no watermark, original design.
+
+
+PHẦN D. LỆNH TẠO NHẠC (12 bản, chọn KHÔNG LỜI – instrumental)
+----------------------------------------------------------
+NHẠC 1 – màn hình chính
+Instrumental only, no vocals. A cheerful bouncy children's theme, tempo around 110 BPM, ukulele, glockenspiel, light hand claps and a happy whistle melody, bright and friendly, loops smoothly.
+
+NHẠC 2 – lúc học toán (nhỏ nhẹ để nghe rõ giọng đọc)
+Instrumental only, no vocals. A soft calm background music for kids studying, tempo around 80 BPM, gentle piano and music box, very light and quiet, no drums, loops smoothly.
+
+NHẠC 3 – ở nhà và cửa hàng
+Instrumental only, no vocals. A cozy happy home theme for a kids' dress-up game, tempo around 100 BPM, pizzicato strings, marimba and soft flute, playful and warm, loops smoothly.
+
+NHẠC 4 – khen thưởng hết bài
+Instrumental only, no vocals. A short bright celebration fanfare for kids, xylophone and trumpets with a little drum roll, happy and proud, as short as possible.
+
+NHẠC 5 – livestream 1
+Instrumental only, no vocals. A cute upbeat kids' dance pop song, tempo around 120 BPM, bubbly synths, handclaps and a catchy melody, fun to dance to, loops smoothly.
+
+NHẠC 6 – livestream 2
+Instrumental only, no vocals. A sweet bright K-pop style kids' instrumental, tempo around 125 BPM, sparkly synths, punchy drums and a cute lead melody, loops smoothly.
+
+NHẠC 7 – livestream 3
+Instrumental only, no vocals. A happy ukulele and whistle summer song for kids, tempo around 115 BPM, light percussion and claps, sunny and cheerful, loops smoothly.
+
+NHẠC 8 – livestream 4
+Instrumental only, no vocals. A fun disco groove for kids, tempo around 118 BPM, funky bass, strings and handclaps, shiny and happy, loops smoothly.
+
+NHẠC 9 – livestream 5
+Instrumental only, no vocals. A gentle sweet lullaby-pop for kids, tempo around 90 BPM, music box, soft piano and light beat, dreamy and cute, loops smoothly.
+
+NHẠC 10 – livestream 6
+Instrumental only, no vocals. An energetic kids' EDM party track, tempo around 128 BPM, bright synth leads, bouncy bass and claps, exciting but not too loud, loops smoothly.
+
+NHẠC 11 – livestream 7
+Instrumental only, no vocals. A playful cartoon march for kids, tempo around 112 BPM, brass, snare drum and xylophone, funny and bouncy, loops smoothly.
+
+NHẠC 12 – livestream 8
+Instrumental only, no vocals. A dreamy magical princess theme, tempo around 100 BPM, harp, sparkling bells and soft strings with a light beat, elegant and cute, loops smoothly.
+
+(Tiếng ting khi đúng, tiếng bụp khi sai, tiếng sao rơi, vỗ tay, hoa bay em tự làm bằng code.)
+
+
+PHẦN E. BẢNG GIÁ VÀ ĐỘ SANG (để anh xem, không dán vào Gemini; muốn đổi giá cứ bảo em)
+--------------------------------------------------------------------------------
+Quần áo (Q1–Q4):
+   Đồ ngủ chấm bi miễn phí, sang 1 · Áo phông quần yếm 10⭐, sang 2 · Đồng phục học sinh 15⭐, sang 2 · Bộ thể thao 20⭐, sang 3 · Áo mưa và ủng 20⭐, sang 3 · Váy hoa đi chơi 30⭐, sang 4 · Áo dài đỏ 40⭐, sang 5 · Váy yếm dâu tây 40⭐, sang 5 · Bộ thủy thủ 45⭐, sang 5 · Váy tiệc tím 50⭐, sang 6 · Áo len mùa đông 45⭐, sang 5 · Váy ba-lê 55⭐, sang 6 · Váy tiên cánh bướm 70⭐, sang 7 · Váy dạ hội xanh 80⭐, sang 8 · Đồ ca sĩ lấp lánh 90⭐, sang 8 · Váy nàng tiên cá 90⭐, sang 8 · Áo choàng phù thủy 75⭐, sang 7 · Đồ cổ trang Việt 85⭐, sang 8 · Váy công chúa hồng 120⭐, sang 10 · Váy pha lê băng 130⭐, sang 11 · Váy cầu vồng kỳ lân 140⭐, sang 11 · Váy vàng hoàng gia 160⭐, sang 12 · Váy sao đêm 170⭐, sang 13 · Váy hoa anh đào 180⭐, sang 14
+Phòng ngủ (D1–D2):
+   Giường gỗ 10⭐, sang 1 · Giường công chúa 80⭐, sang 6 · Tủ quần áo 25⭐, sang 2 · Bàn học 20⭐, sang 2 · Đèn mặt trăng 15⭐, sang 1 · Thảm lông 15⭐, sang 1 · Kệ sách 20⭐, sang 2 · Bàn trang điểm 60⭐, sang 5 · Rèm ngôi sao 15⭐, sang 1 · Tranh cầu vồng 10⭐, sang 1 · Chậu cây 8⭐, sang 1 · Đèn dây ngôi sao 25⭐, sang 2
+Phòng khách (D3–D4):
+   Sofa 40⭐, sang 3 · Ghế lười 25⭐, sang 2 · Ti vi 50⭐, sang 3 · Bàn trà 20⭐, sang 2 · Kệ ti vi 30⭐, sang 2 · Đàn piano 90⭐, sang 6 · Bể cá 60⭐, sang 4 · Đồng hồ treo 15⭐, sang 1 · Đèn cây 20⭐, sang 2 · Thảm lớn 25⭐, sang 2 · Chậu cây lớn 15⭐, sang 1 · Tranh phong cảnh 20⭐, sang 2
+Phòng tắm (D5–D6):
+   Bồn tắm 40⭐, sang 3 · Bồn tắm chân vàng 100⭐, sang 7 · Bồn rửa và gương 30⭐, sang 2 · Vịt cao su 5⭐, sang 1 · Giá khăn 15⭐, sang 1 · Thảm chân 8⭐, sang 1 · Máy giặt 40⭐, sang 2 · Giỏ đồ 10⭐, sang 1 · Cốc bàn chải 5⭐, sang 1 · Kệ mỹ phẩm 20⭐, sang 2 · Cây nhỏ 8⭐, sang 1 · Đèn vỏ sò 25⭐, sang 2
+Nhà bếp (D7–D8):
+   Tủ lạnh 50⭐, sang 3 · Bếp nấu 40⭐, sang 3 · Bàn ăn 35⭐, sang 3 · Tủ bếp 40⭐, sang 3 · Lò nướng 35⭐, sang 2 · Máy xay 15⭐, sang 1 · Giỏ trái cây 10⭐, sang 1 · Bánh kem 20⭐, sang 2 · Nồi chảo treo 15⭐, sang 1 · Lọ hoa 15⭐, sang 1 · Đèn chùm 60⭐, sang 4 · Bình nước chanh 10⭐, sang 1
+Đồ chơi (T1–T2):
+   Gấu bông 20⭐, sang 2 · Búp bê 25⭐, sang 2 · Ngựa gỗ 30⭐, sang 2 · Kỳ lân bông 40⭐, sang 3 · Nhà búp bê 80⭐, sang 5 · Xe đẩy búp bê 35⭐, sang 2 · Đàn xylophone 15⭐, sang 1 · Bộ xếp hình 15⭐, sang 1 · Chùm bóng bay 10⭐, sang 1 · Rô-bốt 30⭐, sang 2 · Bộ nấu ăn 25⭐, sang 2 · Lều công chúa 60⭐, sang 4
+Phụ kiện (K1–K2):
+   Nơ đỏ 5⭐, sang 1 · Băng đô tai mèo 15⭐, sang 2 · Mũ rộng vành 25⭐, sang 3 · Kính tim 20⭐, sang 2 · Vương miện nhỏ 90⭐, sang 7 · Vòng hoa 30⭐, sang 3 · Túi xách 35⭐, sang 3 · Vòng ngọc trai 40⭐, sang 4 · Đũa phép 40⭐, sang 3 · Cánh tiên 60⭐, sang 5 · Mèo con 50⭐, sang 4 · Cún con 50⭐, sang 4
+Đồ livestream (L1):
+   Giá đỡ điện thoại miễn phí, sang 1 · Đèn vòng 30⭐, sang 2 · Micro hồng 20⭐, sang 2 · Đèn LED trái tim 40⭐, sang 3 · Phông lấp lánh 60⭐, sang 4 · Máy quay xịn 100⭐, sang 6
+
+Tổng 102 món. Mỗi câu đúng được 1 sao: học 10 câu đúng hết thì mua được món 10 sao; món siêu sang 180 sao cần khoảng 18 lượt học.
