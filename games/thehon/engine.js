@@ -42,6 +42,7 @@ var DUEL = (function () {
     if (e === "fVanMieu" && (type === "dt" || type === "ds")) return 400;
     if (e === "fNhuNguyet") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
     if (e === "fDongA" && (type === "cb" || type === "dt")) return 400;
+    if (e === "fChuongDuong") return type === "cb" || type === "dt" ? 400 : type === "bt" ? -400 : 0;
     if (e === "fHoaLu") return type === "dt" ? 500 : type === "lt" ? 300 : type === "bt" ? -300 : 0;
     return 0;
   }
@@ -299,7 +300,29 @@ var DUEL = (function () {
         s.mz.forEach(function (m) { if (m) m.boost += 300; });
         ev.push({ t: "buff", side: side, snap: clone(st) });
         break;
-      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu": case "fDoiDo": case "fVanMieu": case "fNhuNguyet": case "fDongA":
+      case "hich": // the proclamation: every monster +500 attack, one face-down enemy trap breaks
+        s.mz.forEach(function (m) { if (m) m.boost += 500; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        for (var hi = 0; hi < o.sz.length; hi++) { var hx = o.sz[hi]; if (hx && C[hx.id].kind === "trap") { o.sz[hi] = null; ev.push({ t: "destroyST", side: 1 - side, zone: hi, snap: clone(st) }); break; } }
+        break;
+      case "dienhong":
+        s.mz.forEach(function (m) { if (m) m.boostD += 500; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        heal(st, side, 800, ev);
+        break;
+      case "tattoo":
+        s.mz.forEach(function (m) { if (m && C[m.id].type === "cb") m.boost += 500; });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "quy":
+        s.mz.forEach(function (m) { if (m) { if (C[m.id].type === "dt") m.boost += 600; m.boostD += 600; } });
+        ev.push({ t: "buff", side: side, snap: clone(st) });
+        break;
+      case "hamtu":
+        o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") { m.boost -= 600; m.boostD -= 600; } });
+        ev.push({ t: "buff", side: 1 - side, snap: clone(st) });
+        break;
+      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu": case "fDoiDo": case "fVanMieu": case "fNhuNguyet": case "fDongA": case "fChuongDuong":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }
@@ -469,6 +492,11 @@ var DUEL = (function () {
       if (c.eff === "counter") { var nc = 0; o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") nc++; }); mv = nc * 850; }
       if (c.eff === "tower") { var ntw = 0; s.mz.forEach(function (m) { if (m) ntw++; }); mv = ntw * 300 + (s.lp < 4000 ? 700 : 200); }
       if (c.eff === "unseal" || c.eff === "strike") { var nu2 = 0; o.sz.forEach(function (x) { if (x && C[x.id].kind === "trap") nu2++; }); mv = nu2 * 800 + (c.eff === "strike" ? 800 : 300); }
+      if (c.eff === "hich") { var nh = 0, nht = 0; s.mz.forEach(function (m) { if (m) nh++; }); o.sz.forEach(function (x) { if (x && C[x.id].kind === "trap") nht = 1; }); mv = nh * 650 + nht * 600; }
+      if (c.eff === "dienhong") { var ndh = 0; s.mz.forEach(function (m) { if (m) ndh++; }); mv = ndh * 300 + (s.lp < 4000 ? 1000 : 300); }
+      if (c.eff === "tattoo") { var ntt = 0; s.mz.forEach(function (m) { if (m && C[m.id].type === "cb") ntt++; }); mv = ntt * 650; }
+      if (c.eff === "quy") { var nqd = 0, nqa = 0; s.mz.forEach(function (m) { if (m) { nqa++; if (C[m.id].type === "dt") nqd++; } }); mv = nqd * 800 + nqa * 300; }
+      if (c.eff === "hamtu") { var nht2 = 0; o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") nht2++; }); mv = nht2 * 900; }
       if (c.eff === "bag") { var nb = 0; o.mz.forEach(function (m) { if (m && atkOf(st, m) <= 1500) nb++; }); mv = Math.min(2, nb) * 1100; }
       if (c.eff === "nqsh") { var nq = 0, nf = 0; o.mz.forEach(function (m) { if (m && m.pos === "atk") nq++; }); s.mz.forEach(function (m) { if (m) nf++; }); mv = nq * 700 + nf * 300; }
       if (c.eff === "drum300") { var nd = 0; s.mz.forEach(function (m) { if (m) nd++; }); mv = nd * 400; }

@@ -105,7 +105,7 @@
   function homeStat() {
     var r = realm(), n = 0;
     Object.keys(S.coll).forEach(function (k) { if (S.coll[k] > 0) n++; });
-    $("hStat").innerHTML = "🪙 " + S.silver + " lượng · 🔥 Hồn Lực " + S.hl + " · Cảnh giới <b>" + r.name + "</b> (lá tối đa " + r.star + "★) · 📚 " + n + "/" + THV.IDS.length + " lá";
+    $("hStat").innerHTML = "💰 " + S.silver + " lượng · 🔥 Hồn Lực " + S.hl + " · Cảnh giới <b>" + r.name + "</b> (lá tối đa " + r.star + "★) · 📚 " + n + "/" + THV.IDS.length + " lá";
   }
   // flattened story steps
   var STEPS = [];
@@ -122,7 +122,7 @@
       });
       h += "</div>";
     });
-    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 13 – Hịch Tướng Sĩ sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
+    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 15 – Bạch Đằng Giang sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
     $("chapList").innerHTML = h;
     MP.show("story");
     var cur = document.querySelector('#chapList [data-i="' + Math.min(S.prog, STEPS.length - 1) + '"]');
@@ -250,7 +250,7 @@
       if (S.coll[id]) b.push(["➕ Thêm vào bộ", function () { back(); dkAdd(id); }]);
       if (DK.deck.indexOf(id) >= 0) b.push(["➖ Bỏ khỏi bộ", function () { back(); dkRemove(id); }]);
     }
-    if (MP.current === "shop" && C[id].rar === "T" && S.seen[id]) b.push(["🪙 Mua (" + priceOf(id) + " lượng)", function () { back(); buy(id); }]);
+    if (MP.current === "shop" && C[id].rar === "T" && S.seen[id]) b.push(["💰 Mua (" + priceOf(id) + " lượng)", function () { back(); buy(id); }]);
     b.push(["Đóng", back]);
     sfx("select");
     MP.dialog(C[id].icon + " " + C[id].name, cardInfoHTML(id), b, { html: true, onCancel: back });
@@ -324,10 +324,10 @@
     THV.IDS.forEach(function (id) {
       var c = C[id];
       if (c.rar !== "T" || !S.seen[id]) return;
-      h += '<div class="line btn" data-act="buy" data-id="' + id + '"><span class="ic">' + c.icon + '</span><span class="nm2">' + c.name + "<small>" + (c.kind === "m" ? stars(c.star) + " " + c.atk + "/" + c.def : TYPES[c.kind].name) + " · có " + (S.coll[id] || 0) + "</small></span><b>" + priceOf(id) + " 🪙</b></div>";
+      h += '<div class="line btn" data-act="buy" data-id="' + id + '"><span class="ic">' + c.icon + '</span><span class="nm2">' + c.name + "<small>" + (c.kind === "m" ? stars(c.star) + " " + c.atk + "/" + c.def : TYPES[c.kind].name) + " · có " + (S.coll[id] || 0) + "</small></span><b>" + priceOf(id) + " 💰</b></div>";
     });
     $("shList").innerHTML = h || '<p class="note">Chưa có lá nào để bán.</p>';
-    $("shSilver").textContent = "🪙 " + S.silver + " lượng  ";
+    $("shSilver").textContent = "💰 " + S.silver + " lượng  ";
     MP.show("shop");
   }
   function buy(id) {
@@ -345,7 +345,7 @@
       var c = C[id];
       if (c.rar === "L") { MP.dialog("Lá Huyền thoại", c.name + " không đổi được bằng mật mã. Phải đánh thắng trùm hạng S để có.", [["OK", null]]); return; }
       var p = CODE_PRICE[c.rar];
-      MP.dialog("🔢 " + c.name, "Đổi lá này với giá " + p + " lượng bạc? (Bạn có " + S.silver + ")", [["🪙 Đổi", function () {
+      MP.dialog("🔢 " + c.name, "Đổi lá này với giá " + p + " lượng bạc? (Bạn có " + S.silver + ")", [["💰 Đổi", function () {
         if (S.silver < p) { MP.toast("Không đủ lượng bạc", 1500); return; }
         S.silver -= p; S.coll[id] = (S.coll[id] || 0) + 1; S.seen[id] = 1; save(); sfx("coin");
         MP.dialog("Đã đổi!", cardHTML(id, { big: true }), [["OK", shopScreen]], { html: true });
@@ -460,7 +460,7 @@
     ["Ngũ Hành", "Kim ⚙ khắc Mộc 🌳 · Mộc khắc Thổ ⛰ · Thổ khắc Thủy 💧 · Thủy khắc Hỏa 🔥 · Hỏa khắc Kim.\nKhi hai lá đánh nhau, hành của bên nào khắc bên kia thì bên đó +500. Chọn hành lúc đặt lá là chỗ tính toán quan trọng nhất!"],
     ["Tấn công", "Chọn lá quái của mình đang Công → ⚔ Tấn công → chọn lá đối thủ.\nĐánh lá đang Công: lá thua bị phá, chủ của nó mất máu bằng phần chênh.\nĐánh lá đang Thủ: công lớn hơn thủ thì phá được (không mất máu); nhỏ hơn thì bên đánh mất máu.\nĐối thủ không còn lá quái thì đánh thẳng vào máu."],
     ["Dung hợp", "Chọn lá → 🔗 Chọn để dung hợp, rồi bấm thêm các lá khác theo thứ tự, cuối cùng ▶ Đặt chuỗi.\nHai lá hợp hệ ghép thành lá mới mạnh hơn. Ghép hỏng thì lá sau thay lá trước.\nĐặt chuỗi lên ô có sẵn lá quái của mình là ghép luôn với lá đó.\nXem gợi ý ở 🔥 Sổ dung hợp. Có vài công thức đặc biệt ra lá Huyền thoại!"],
-    ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🪤 Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ. Mỗi lá gắn 1 trang bị; riêng lá anh hùng như Thánh Gióng gắn được tới 3 (ví dụ 3 Roi Sắt).\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
+    ["Phép, Bẫy, Trang bị", "📜 Phép: dùng ngay (hồi máu, trừ máu, phá bài…).\n🕸️ Bẫy: úp sẵn, tự bật khi đối thủ tấn công.\n🗡 Trang bị: gắn vào lá quái của mình, cộng công và thủ. Mỗi lá gắn 1 trang bị; riêng lá anh hùng như Thánh Gióng gắn được tới 3 (ví dụ 3 Roi Sắt).\n🏞 Địa hình: đổi cả sân, cộng 500 cho các hệ hợp."],
     ["Điều khiển", "Mũi tên: di chuyển ô chọn (xem lá ở bảng bên phải).\nOK: chọn / dùng.\nỞ Bộ bài, Bộ sưu tập, Cổ Thư: GIỮ OK (hoặc nút Menu, hoặc giữ ngón tay) để xem lá.\nQuay lại: huỷ việc đang chọn, hoặc mở menu trận: Hết lượt, 🤖 Tự đánh, ⏩ Tốc độ, ✨ Hiệu ứng, Hướng dẫn, Đầu hàng.\nĐiện thoại: chạm thẳng vào lá."],
     ["Rơi bài và hạng", "Thắng trận nào cũng được 1 lá. Hạng S (≥90 điểm) mới có lá Rất hiếm, Huyền thoại.\nĐiểm cộng khi thắng nhanh, còn nhiều máu, phá được lá; hoặc dung hợp, úp lá, dùng phép bẫy.\nVào ⚔ Đấu tự do để cày, xem 🎁 Tỉ lệ rơi của từng đối thủ. Thắng S 50 lần chưa ra Huyền thoại thì lần 51 chắc chắn ra."],
     ["Cách đạt hạng S", "Điểm = 50 + điểm Công ⚔ + điểm Mưu 🧠. Đủ 90 là S, 80–89 là A.\n⚔ CÔNG: thắng càng ít lượt càng nhiều điểm: lượt 2 +22, lượt 3 +19, lượt 4 +16, lượt 5 +13, lượt 6 +10, lượt 7 +8, lượt 8 +6, lượt 9–12 +3 (quá 28 lượt −12) · còn trên 7000 máu +6 (dưới 1000 máu −7) · đánh phá từ 2 lá quái trở lên +4 · mỗi lần dung hợp thành công +2, dung hợp hỏng −2.\n🧠 MƯU: mỗi lần dung hợp thành công +4, dung hợp hỏng −2 · mỗi phép, bẫy, trang bị dùng được +2 · mỗi lần đối thủ đánh vào lá của bạn mà thua +2 · mỗi lá úp +1 · còn dưới 8 lá trong chồng bài −5.\nĐiểm nào nhiều hơn thì là S-Công hay S-Mưu (S-Công và S-Mưu rơi lá khác nhau)."],
@@ -588,6 +588,8 @@
     thancanhphuc: "thancanhphuc", tongdan: "tongdan", ungthanh: "ungthanh", lythuongkiet: "lythuongkiet", thietkypho: "thietkypho", thietkyns: "thietkyns",
     lychieuhoang: "lychieuhoang", tranthaitong: "tranthaitong", tranthudo: "tranthudo", tienquan: "tienquan", langtuong: "langtuong", lephutran: "lephutran", lythaito: "lythaito", lythanhtong: "lythanhtong",
     duongdinhnghe: "duongdinhnghe", kieucongtien: "kieucongtien", ngoquyen: "ngoquyen", hacpham: "hacpham", haithaitu: "haithaitu", laongu: "laongu",
+    trannhantong: "trannhantong", quoctoan: "quoctoan", datuong: "datuong", bolao: "bolao", hungdao: "hungdao", thieuchu13: "thieuchu", bachlangtt: "bachlangtt",
+    phamngulao: "phamngulao", binhtrong: "binhtrong", haksa: "haksa", nhatduat: "nhatduat", quangkhai: "quangkhai", yetkieu: "yetkieu",
     dinhbolinh: "dinhbolinh", docanhthac: "docanhthac", dinhtienhoang: "dinhtienhoang", lehoan: "lehoan", duongvannga: "duongvannga", hauho: "hauho" };
   // ------------------------------------------------------------------ cursor & info panel
   function rowLen(r) { return r === 4 ? G.view.sides[0].hand.length + 1 : 5; }
@@ -697,7 +699,7 @@
     var b = [];
     if (card.kind === "m") b.push(["▶ Đặt lá này", function () { G.chain = [i]; pickZone(); }]);
     if (card.kind === "spell" || card.kind === "field") b.push(["✨ Dùng phép", function () { G.chain = [i]; doPlace([i], -1); }]);
-    if (card.kind === "trap") b.push(["🪤 Úp bẫy", function () { if (me.sz.indexOf(null) < 0) { MP.toast("Hết ô phép/bẫy", 1500); G.chain = []; return; } G.chain = [i]; doPlace([i], -1); }]);
+    if (card.kind === "trap") b.push(["🕸️ Úp bẫy", function () { if (me.sz.indexOf(null) < 0) { MP.toast("Hết ô phép/bẫy", 1500); G.chain = []; return; } G.chain = [i]; doPlace([i], -1); }]);
     if (card.kind === "equip") b.push(["🗡 Gắn vào lá quái", function () {
       if (!me.mz.some(function (m) { return m && DUEL.equipFits(id, m.id) && DUEL.eqRoom(m); })) { MP.toast("Không có lá quái hợp để gắn (mỗi lá gắn 1 trang bị, Thánh Gióng gắn được 3)", 2400); return; }
       G.chain = [i]; G.mode = "equip"; G.cur = { r: 2, c: Math.max(0, me.mz.findIndex ? me.mz.findIndex(function (m) { return m; }) : 0) }; render(G.view);
@@ -918,7 +920,7 @@
       '<div style="font-size:13px;color:#d8c8a0">50 điểm gốc · Công ⚔ ' + (sc.pow >= 0 ? "+" : "") + sc.pow + " · Mưu 🧠 " + (sc.tec >= 0 ? "+" : "") + sc.tec + " · cần 90 để được S (xem Hướng dẫn)</div>" +
       '<div style="font-size:13px;color:#d8c8a0">⚡ Thắng ở lượt ' + sc.turns + " (Công " + (sc.tb >= 0 ? "+" : "−") + Math.abs(sc.tb) + ")</div>" +
       '<div style="font-size:13px;color:#d8c8a0">🔥 Dung hợp thành công ' + sc.fus + " lần (+" + sc.fus * 6 + ")" + (sc.fail ? " · hỏng " + sc.fail + " lần (−" + sc.fail * 4 + ")" : "") + "</div>" +
-      '<div style="margin:6px 0">🪙 +' + silver + " lượng · 🔥 Hồn Lực +" + hlUp + " (" + S.hl + ")</div>" + up +
+      '<div style="margin:6px 0">💰 +' + silver + " lượng · 🔥 Hồn Lực +" + hlUp + " (" + S.hl + ")</div>" + up +
       '<div style="display:flex;align-items:center;justify-content:center;margin-top:4px"><div>' + cardHTML(id, { big: true, cls: "mid" }) + '</div><div style="text-align:left;margin-left:10px">🎁 Nhận được:<br><b style="font-size:18px">' + C[id].name + '</b><br><span style="color:' + RAR[C[id].rar].col + ';font-weight:800">' + RAR[C[id].rar].name + "</span>" +
       (S.coll[id] === 1 ? '<br><span style="color:#5aff8a">✨ Lá mới!</span>' : "<br>Đang có ×" + S.coll[id]) + "</div></div>" +
       (newF.length ? '<div style="margin-top:4px;font-size:14px">📗 Công thức mới: ' + newF.slice(0, 4).map(function (f) { return C[f[2]].name; }).join(", ") + (newF.length > 4 ? "…" : "") + " (xem 🔥 Sổ dung hợp)</div>" : "");
@@ -978,11 +980,11 @@
     if (delay) setTimeout(go, delay); else go();
   }
   var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
-  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field", fDoiDo: "field", fVanMieu: "field", fNhuNguyet: "field", fDongA: "field", longmach: "equip", puppet: "equip", thudo: "equip", counter: "curse", tower: "heal", unseal: "wind", strike: "sam", bag: "vortex", nqsh: "shield" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field", fDoiDo: "field", fVanMieu: "field", fNhuNguyet: "field", fDongA: "field", longmach: "equip", puppet: "equip", thudo: "equip", counter: "curse", tower: "heal", hich: "equip", dienhong: "heal", tattoo: "equip", quy: "equip", hamtu: "curse", fChuongDuong: "field", unseal: "wind", strike: "sam", bag: "vortex", nqsh: "shield" };
   var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui", swamp: "flood", bachdang: "spikes", feign: "shield", bridge: "flood", wall: "shield", bell: "wind", retreat: "shield" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
-  var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["🪨", "💥", "⛰"] };
+  var EL_FX = { hoa: ["🔥", "💥", "🔥"], thuy: ["💧", "🌊", "💦"], moc: ["🍃", "🌿", "🍂"], kim: ["⚔", "✨", "⚡"], tho: ["⛰️", "💥", "⛰"] };
   var SKILLS = {
     cb: ["Xung Phong", "Giáo Đồng Đâm Thẳng", "Phá Trận"], lt: ["Vồ Mồi", "Húc Sừng", "Gầm Rung Núi"], bt: ["Thiết Kỵ Đạp Trận", "Giáo Sắt Phương Bắc", "Tên Lửa Rợp Trời"],
     rt: ["Long Hống", "Sóng Thần", "Quẫy Đuôi Vỡ Đê"], dt: ["Đại Đao Trấn Quốc", "Hiệu Lệnh Tướng Quân", "Thần Tốc"], ym: ["Yêu Khí Mù Mịt", "Móng Vuốt Bóng Đêm", "Mê Hồn Trận"],
@@ -1040,8 +1042,8 @@
       case "setTrap": render(st); sfx("card"); later(T(300), cb); return;
       case "trap":
         render(st); sfx("trap");
-        if (fx) { banner("🪤 BẪY: " + C[e.id].name, C[e.id].info.replace(/^Bẫy: /, ""), true, T(1100) + 200); spr(TRAP_FX[C[e.id].eff] || "spikes", { x: 625, y: 330 }, 340, T(1000)); }
-        else msg("🪤 Bẫy: " + C[e.id].name);
+        if (fx) { banner("🕸️ BẪY: " + C[e.id].name, C[e.id].info.replace(/^Bẫy: /, ""), true, T(1100) + 200); spr(TRAP_FX[C[e.id].eff] || "spikes", { x: 625, y: 330 }, 340, T(1000)); }
+        else msg("🕸️ Bẫy: " + C[e.id].name);
         later(fx ? T(1100) : T(300), cb); return;
       case "equip":
         render(st); sfx("spell");
