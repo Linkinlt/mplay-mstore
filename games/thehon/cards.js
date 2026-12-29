@@ -1,4 +1,4 @@
-/* Thẻ Hồn Việt – data: cards, fusions, duelists, story (Phần 1: chương 1–14).
+/* Thẻ Hồn Việt – data: cards, fusions, duelists, story (Phần 1: chương 1–16).
  * Every name and picture is our own. ES5. */
 var THV = (function () {
   "use strict";
@@ -335,6 +335,41 @@ var THV = (function () {
     369: ["Bạch Lang Cung Thủ", "bt", 1600, 1100, 5, "kim", "moc", "T", "🏹", "Cung sừng to, bắn xa trăm bước."],
     370: ["Ma Cát Đen", "ym", 1900, 1500, 6, "tho", "hoa", "H", "👁️", "Cát đen xoáy thành hình, mắt đỏ như than hồng."],
     371: ["Sói Đen Thảo Nguyên", "lt", 1700, 1200, 5, "tho", "hoa", "T", "🐺", "Sói đen thảo nguyên, nhe nanh gầm gừ."],
+    // ---- chương 15–16: Vân Đồn, Bạch Đằng
+    378: ["Yết Kiêu", "dt", 2400, 2000, 7, "thuy", "kim", "R", "🌊", "Lặn dưới nước cả ngày đêm, đục thủng thuyền giặc như đục đá."],
+    379: ["Thợ Lặn Đục Thuyền", "cb", 1500, 1100, 5, "thuy", "moc", "T", "🔨", "Ngậm hơi lặn sâu, đục đáy thuyền giặc rồi biến mất."],
+    380: ["Trần Khánh Dư", "dt", 2700, 2200, 7, "kim", "thuy", "R", "⚓", "Phó tướng thủy quân, từng bị cách chức về bán than, nay trở lại lập công."],
+    381: ["Người Bán Than", "cb", 1100, 1400, 4, "tho", "hoa", "T", "🔥", "Nón lá gánh than, nhưng mắt vẫn sáng như lửa hồng."],
+    382: ["Vân Đồn Phá Lương", "dt", 3500, 2800, 9, "thuy", "kim", "L", "🚢", "Cả đoàn thuyền lương giặc chìm trong biển lửa Vân Đồn."],
+    383: ["Nguyễn Khoái", "dt", 2300, 2000, 6, "kim", "hoa", "H", "🛡️", "Tướng trung thành, giáo dài đứng vững giữa sóng gió."],
+    384: ["Thuyền Nhẹ Vân Đồn", "cb", 1600, 1300, 5, "thuy", "kim", "T", "⛵", "Thuyền nhỏ buồm đỏ, luồn lách giữa các đảo đá."],
+    385: ["Quân Thánh Dực", "cb", 1700, 1300, 5, "kim", "hoa", "T", "⚜️", "Quân tinh nhuệ hộ giá, khiên tròn vẽ hình đôi cánh."],
+    386: ["Rồng Mẹ Hạ Long", "rt", 2800, 2400, 8, "thuy", "moc", "R", "🐉", "Rồng mẹ nhả ngọc xuống biển, ngọc hóa thành muôn đảo đá chặn giặc."],
+    387: ["Cá Ông Biển Đông", "rt", 2000, 2400, 6, "thuy", "tho", "H", "🐋", "Cá Ông hiền lành, đưa thuyền người đi biển qua cơn bão."],
+    388: ["Hải Âu Vân Đồn", "cm", 1100, 900, 4, "thuy", "moc", "T", "🕊️", "Hải âu bay vòng báo tin thuyền giặc tới."],
+    389: ["Rùa Biển Vịnh Rồng", "rt", 1200, 2000, 5, "thuy", "tho", "T", "🐢", "Rùa già mọc rêu, trăm năm bơi khắp vịnh."],
+    390: ["Hải Lang Lương Tướng", "bt", 2600, 2200, 7, "kim", "thuy", "R", "💰", "Tướng giữ thuyền lương, ngồi đếm bao gạo cả ngày."],
+    391: ["Thuyền Lương Bạch Lang", "bt", 1400, 2200, 5, "thuy", "tho", "T", "🚢", "Thuyền đáy bằng chở đầy gạo, chậm như rùa."],
+    392: ["Lính Chèo Bạch Lang", "bt", 1500, 1200, 5, "thuy", "kim", "T", "🚣", "Chèo không quen sóng, vừa chèo vừa say sóng."],
+    393: ["Hắc Thủy Long", "ym", 2700, 2300, 7, "thuy", "hoa", "R", "🐍", "Rắn biển đen mắt đỏ, trồi lên từ xoáy nước."],
+    394: ["Cá Mập Đen", "lt", 1800, 1300, 6, "thuy", "kim", "H", "🦈", "Cá mập đen răng cưa, lao lên khỏi mặt nước."],
+    395: ["Ma Sương Biển", "ym", 1700, 1500, 5, "thuy", "moc", "T", "🌫️", "Bóng ma kết từ sương mù, đôi mắt rỗng phát sáng."],
+    402: ["Trần Hưng Đạo Bạch Đằng", "dt", 3600, 3000, 9, "kim", "thuy", "L", "⚔️", "Học cách người xưa cắm cọc giữa dòng, một trận dẹp tan thủy quân giặc."],
+    403: ["Dân Làng Đẽo Cọc", "cb", 1200, 1600, 4, "moc", "tho", "T", "🌲", "Cả làng thức trắng đêm đẽo cọc lim nhọn hoắt."],
+    404: ["Lão Ngư Xem Con Nước", "cb", 1000, 1700, 4, "thuy", "moc", "H", "🎣", "Nhìn nước là biết lúc nào triều lên, lúc nào triều rút."],
+    405: ["Thủy Quân Đông A", "cb", 1800, 1400, 6, "thuy", "kim", "H", "🔱", "Thủy quân nhà Trần, giáo móc kéo giặc xuống sông."],
+    406: ["Hồn Ngô Quyền", "tl", 3000, 2700, 8, "thuy", "kim", "R", "✨", "Hồn người anh hùng năm xưa trở về trên sông Bạch Đằng."],
+    407: ["Phục Binh Hai Bờ", "cb", 1600, 1500, 5, "moc", "kim", "T", "🏹", "Nấp trong lau sậy, chờ hiệu lệnh là bắn."],
+    408: ["Thuyền Mồi Nhử", "cb", 1300, 1100, 4, "thuy", "hoa", "T", "🛶", "Giả thua bỏ chạy, nhử thuyền giặc vào bãi cọc."],
+    409: ["Trần Nhân Tông Ra Trận", "dt", 2800, 2400, 7, "kim", "hoa", "R", "👑", "Vua cưỡi voi ra trận, cùng tướng sĩ giữ nước."],
+    410: ["Voi Chiến Yên Hưng", "lt", 2100, 1900, 6, "tho", "moc", "H", "🐘", "Voi lội nước nông, chở cung thủ ra sát bờ sông."],
+    411: ["Chim Cắt Bạch Đằng", "cm", 1500, 1000, 5, "kim", "moc", "T", "🦅", "Chim cắt lao xuống nhanh như tên bắn."],
+    412: ["Ô Lang Thủy Soái", "bt", 3300, 2700, 9, "thuy", "kim", "L", "🐺", "Thủy soái Bạch Lang, cầm đinh ba đứng trên chiến thuyền lớn nhất."],
+    413: ["Chiến Thuyền Bạch Lang", "bt", 2000, 1900, 6, "thuy", "kim", "H", "🚢", "Thuyền cao ba tầng, trăm mái chèo."],
+    414: ["Bạch Lang Phó Soái", "bt", 2400, 2000, 7, "kim", "tho", "R", "⚔️", "Phó soái mặt sẹo, hai tay hai đao."],
+    415: ["Lính Thủy Bạch Lang", "bt", 1600, 1300, 5, "thuy", "kim", "T", "🛡️", "Lính thủy khoác lông sói, khiên tròn giáo móc."],
+    416: ["Ma Thủy Triều", "ym", 2000, 1700, 6, "thuy", "hoa", "H", "🌀", "Ma nước xoáy tròn, tay dài níu chân người."],
+    417: ["Sói Biển Bạch Lang", "lt", 1700, 1300, 5, "thuy", "tho", "T", "🐺", "Sói trắng ướt lông, tru trên mũi thuyền."],
   };
   // id: [name, kind, value, info, rarity, icon, extra]
   // kind: spell | trap | equip | field
@@ -426,6 +461,20 @@ var THV = (function () {
     375: ["Ống Đồng Tháo Chạy", "trap", "turn", "Bẫy: lá tấn công bị ép về thế Thủ, đòn đánh dừng lại.", "T", "🏃"],
     376: ["Ngọn Giáo Hoành Sóc", "equip", 800, "Trang bị: +800 công và thủ cho Chiến Binh, Danh Tướng.", "R", "🔱", ["cb", "dt"]],
     377: ["Đan Sọt Giữa Đường", "trap", "retreat", "Bẫy: chặn đòn đánh, hồi 500 máu.", "T", "🎋"],
+    396: ["Đục Thuyền Đáy Biển", "trap", "stakes", "Bẫy: phá lá Rồng · Thủy Tộc hoặc Bắc Triều vừa tấn công.", "R", "🔨"],
+    397: ["Đốt Thuyền Lương", "spell", "burn1000", "Trừ 1000 máu đối thủ.", "H", "🔥"],
+    398: ["Vịnh Vân Đồn", "field", "fVanDon", "Địa hình: Rồng · Thủy Tộc và Chiến Binh +400, Bắc Triều −400.", "H", "🏝️"],
+    399: ["Gánh Than Lập Công", "equip", 700, "Trang bị: +700 công và thủ cho Chiến Binh, Danh Tướng.", "H", "🔥", ["cb", "dt"]],
+    400: ["Cá Ông Cứu Người", "trap", "retreat", "Bẫy: chặn đòn đánh, hồi 500 máu.", "T", "🐋"],
+    401: ["Sóng Dữ Vịnh Rồng", "spell", "flood", "Phá mọi lá quái của đối thủ có thủ dưới 1500.", "R", "🌊"],
+    418: ["Cọc Gỗ Bạch Đằng", "trap", "bachdang", "Bẫy: phá lá tấn công; nếu là Bắc Triều thì phá thêm lá quái yếu nhất của đối thủ.", "R", "📌"],
+    419: ["Nước Triều Rút", "spell", "ebb", "Mọi lá quái của đối thủ −500 công và thủ.", "H", "🌊"],
+    420: ["Sông Bạch Đằng", "field", "fBachDang16", "Địa hình: Chiến Binh và Danh Tướng +500, Bắc Triều −500.", "R", "🏞️"],
+    421: ["Cờ Lệnh Hưng Đạo", "equip", 1000, "Trang bị: +1000 công và thủ cho Danh Tướng.", "R", "🚩", ["dt"]],
+    422: ["Thuyền Nhẹ Dụ Địch", "trap", "feign", "Bẫy: phá lá Bắc Triều vừa tấn công, mạnh đến đâu cũng vậy.", "H", "🛶"],
+    423: ["Mưa Tên Hai Bờ", "spell", "volley", "Phá lá quái yếu nhất của đối thủ.", "T", "🏹"],
+    424: ["Khải Hoàn Về Kinh", "spell", "heal2000", "Hồi 2000 máu.", "T", "🥁"],
+    425: ["Non Sông Thái Bình", "spell", "unite", "Mọi lá quái của mình +500 công và thủ, hồi 1000 máu.", "R", "🌅"],
   };
 
   var CARDS = {};
@@ -501,6 +550,8 @@ var THV = (function () {
     { a: 331, b: 330, res: [332], special: "Quả cam bóp nát, lá cờ sáu chữ tung bay trước nghìn gia binh." },
     { a: 356, b: 335, res: [357], special: "Lòng dân Diên Hồng nâng hồn người anh hùng: thà làm quỷ nước Nam." },
     { a: 359, b: 358, res: [360], special: "Hai anh em họ Trần chung thuyền: Chương Dương đoạt giáo, Hàm Tử bắt giặc." },
+    { a: 380, b: 379, res: [382], special: "Người bán than và thợ lặn: cả đoàn thuyền lương giặc chìm ở Vân Đồn." },
+    { a: 336, b: 406, res: [402], special: "Hồn Ngô Quyền về chỉ lối: cọc gỗ lại mọc lên trên sông Bạch Đằng." },
   ];
   // simple hints shown in the Sổ Dung Hợp before a recipe is found
   function selName(s) {
@@ -895,11 +946,72 @@ var THV = (function () {
       n: [[343, 260], [367, 240], [369, 220], [375, 160], [346, 2]],
       sp: [[343, 160], [347, 100], [366, 40], [346, 4]],
       sm: [[375, 200], [370, 120], [366, 30], [346, 4]] },
+    // ---- chương 15–16
+    yetkieu: { name: "Yết Kiêu", icon: "🌊", ch: 15, ai: 2, silver: 270, title: "Người lặn giỏi nhất nước Nam",
+      deck: [[378,  1],  [379,  3],  [384,  3],  [388,  3],  [389,  2],  [338,  3],  [362,  3],  [355,  2],  [364,  2],  [361,  1],  [387,  1],  [400,  2],  [396,  1],  [398,  1],  [353,  2],  [352,  1],  [329,  2],  [85,  3],  [133,  2],  [71,  2]],
+      n: [[379,  260],  [384,  240],  [388,  240],  [389,  160],  [378,  20]],
+      sp: [[387,  160],  [378,  40],  [396,  30]],
+      sm: [[400,  200],  [398,  80],  [396,  30]] },
+    trankhanhdu: { name: "Trần Khánh Dư", icon: "⚓", ch: 15, ai: 2, silver: 280, title: "Người bán than lập công",
+      deck: [[380,  1],  [381,  3],  [379,  3],  [384,  3],  [385,  3],  [383,  1],  [339,  2],  [337,  2],  [338,  2],  [361,  1],  [387,  1],  [399,  2],  [397,  1],  [400,  1],  [398,  1],  [352,  2],  [350,  1],  [329,  2],  [85,  3],  [133,  2],  [82,  1],  [362,  2]],
+      n: [[381,  260],  [379,  240],  [385,  220],  [399,  60],  [380,  20]],
+      sp: [[399,  120],  [380,  40],  [382,  1]],
+      sm: [[397,  160],  [399,  80],  [382,  1]] },
+    haiquai: { name: "Hắc Thủy Long", icon: "🐍", ch: 15, ai: 2, silver: 290, title: "Rắn biển của Thiếu Chủ",
+      deck: [[393,  1],  [395,  3],  [394,  3],  [370,  2],  [347,  2],  [323,  2],  [161,  1],  [128,  1],  [391,  1],  [392,  3],  [368,  2],  [136,  2],  [88,  2],  [137,  2],  [89,  2],  [257,  2],  [74,  1],  [75,  1],  [303,  1],  [185,  2],  [298,  1],  [226,  1],  [153,  1],  [200,  1]],
+      n: [[395,  260],  [394,  220],  [391,  200],  [392,  200],  [393,  10]],
+      sp: [[394,  200],  [393,  40],  [386,  10]],
+      sm: [[395,  160],  [401,  60],  [386,  10]] },
+    nguyenkhoai: { name: "Nguyễn Khoái", icon: "🛡️", ch: 15, ai: 2, silver: 280, title: "Tướng giữ đường sông",
+      deck: [[383,  1],  [385,  3],  [339,  3],  [337,  3],  [384,  2],  [338,  2],  [362,  2],  [355,  2],  [341,  2],  [334,  1],  [333,  1],  [386,  1],  [399,  1],  [376,  1],  [351,  1],  [352,  2],  [396,  1],  [398,  1],  [353,  2],  [329,  2],  [85,  3],  [133,  2],  [72,  1]],
+      n: [[385,  260],  [384,  240],  [339,  200],  [383,  20]],
+      sp: [[399,  80],  [383,  60],  [386,  20]],
+      sm: [[398,  120],  [397,  80],  [401,  20]] },
+    bachlangtt15: { name: "Bạch Lang Thái Tử", icon: "🐺", ch: 15, ai: 2, silver: 320, title: "Thái tử quay lại báo thù",
+      deck: [[346,  1],  [390,  1],  [366,  1],  [226,  1],  [393,  1],  [343,  3],  [391,  2],  [392,  3],  [367,  2],  [369,  2],  [394,  2],  [395,  2],  [318,  2],  [154,  2],  [161,  2],  [136,  2],  [88,  2],  [137,  2],  [257,  2],  [375,  1],  [74,  1],  [298,  1],  [322,  1],  [200,  1]],
+      n: [[391,  240],  [392,  240],  [343,  200],  [394,  120],  [346,  2]],
+      sp: [[394,  160],  [390,  30],  [346,  4]],
+      sm: [[375,  160],  [395,  120],  [346,  4]] },
+    luongtuong: { name: "Hải Lang Lương Tướng", icon: "💰", ch: 15, ai: 2, silver: 360, title: "Tướng giữ thuyền lương",
+      deck: [[390,  1],  [346,  1],  [393,  1],  [322,  1],  [298,  1],  [200,  1],  [153,  1],  [391,  3],  [392,  2],  [343,  2],  [394,  2],  [395,  2],  [367,  2],  [368,  2],  [318,  2],  [154,  2],  [136,  2],  [88,  2],  [137,  2],  [89,  1],  [257,  2],  [375,  1],  [185,  1],  [120,  1],  [105,  1],  [226,  1]],
+      n: [[391,  260],  [392,  240],  [394,  160],  [390,  20]],
+      sp: [[390,  40],  [393,  40],  [386,  20],  [382,  1]],
+      sm: [[397,  120],  [401,  40],  [382,  1]] },
+    hungdao16: { name: "Trần Hưng Đạo", icon: "⚔️", ch: 16, ai: 2, silver: 300, title: "Người cắm cọc Bạch Đằng",
+      deck: [[336,  1],  [406,  1],  [383,  1],  [409,  1],  [403,  3],  [404,  2],  [405,  3],  [407,  3],  [408,  2],  [361,  2],  [362,  2],  [338,  2],  [410,  1],  [411,  2],  [418,  1],  [419,  1],  [420,  1],  [421,  1],  [422,  1],  [352,  2],  [85,  2],  [133,  2],  [424,  1],  [353,  2]],
+      n: [[405,  240],  [407,  240],  [403,  200],  [336,  4]],
+      sp: [[406,  30],  [421,  30],  [402,  1]],
+      sm: [[418,  60],  [420,  30],  [402,  1]] },
+    laongu16: { name: "Lão Ngư", icon: "🎣", ch: 16, ai: 2, silver: 290, title: "Người xem con nước",
+      deck: [[404,  3],  [403,  3],  [389,  2],  [387,  2],  [405,  2],  [407,  3],  [408,  3],  [384,  3],  [388,  2],  [364,  2],  [410,  1],  [386,  1],  [419,  2],  [418,  1],  [400,  2],  [352,  2],  [85,  3],  [133,  2],  [71,  1]],
+      n: [[403,  260],  [404,  240],  [408,  220],  [419,  60]],
+      sp: [[404,  120],  [419,  80],  [406,  10]],
+      sm: [[419,  120],  [418,  80],  [422,  40]] },
+    trannhantong16: { name: "Trần Nhân Tông", icon: "👑", ch: 16, ai: 2, silver: 300, title: "Vua cưỡi voi ra trận",
+      deck: [[409,  1],  [380,  1],  [378,  1],  [405,  3],  [407,  3],  [385,  3],  [337,  2],  [339,  2],  [410,  2],  [411,  2],  [334,  1],  [341,  2],  [361,  2],  [421,  1],  [420,  1],  [399,  1],  [350,  1],  [422,  1],  [352,  2],  [353,  2],  [85,  2],  [133,  2],  [424,  1],  [71,  1]],
+      n: [[405,  240],  [407,  240],  [411,  200],  [409,  10]],
+      sp: [[410,  160],  [409,  40],  [421,  20]],
+      sm: [[424,  160],  [422,  120],  [420,  20]] },
+    phamngulao16: { name: "Phạm Ngũ Lão", icon: "🎋", ch: 16, ai: 2, silver: 300, title: "Phục binh trên bờ",
+      deck: [[354,  1],  [383,  1],  [407,  3],  [405,  3],  [403,  2],  [355,  3],  [339,  3],  [337,  2],  [341,  2],  [334,  1],  [410,  1],  [411,  2],  [376,  1],  [399,  1],  [423,  2],  [422,  1],  [377,  2],  [353,  2],  [85,  3],  [133,  2],  [82,  2]],
+      n: [[407,  260],  [403,  240],  [411,  200],  [354,  10]],
+      sp: [[423,  160],  [422,  60],  [406,  10]],
+      sm: [[423,  200],  [418,  40],  [425,  20]] },
+    thieuchu16: { name: "Hắc Hồn Thiếu Chủ", icon: "🌑", ch: 16, ai: 2, silver: 340, title: "Kẻ muốn báo tin cho giặc",
+      deck: [[322,  1],  [298,  1],  [226,  1],  [393,  1],  [416,  2],  [395,  2],  [370,  2],  [347,  2],  [413,  2],  [415,  3],  [417,  2],  [414,  1],  [343,  2],  [161,  2],  [128,  2],  [136,  2],  [88,  2],  [137,  2],  [89,  2],  [257,  2],  [375,  1],  [185,  1],  [74,  1],  [200,  1]],
+      n: [[415,  260],  [417,  240],  [413,  160],  [416,  60]],
+      sp: [[416,  160],  [414,  40],  [412,  2]],
+      sm: [[375,  160],  [416,  100],  [412,  2]] },
+    olang: { name: "Ô Lang Thủy Soái", icon: "🐺", ch: 16, ai: 2, silver: 380, title: "Thủy soái Bạch Lang",
+      deck: [[412,  1],  [346,  1],  [414,  1],  [393,  1],  [322,  1],  [226,  1],  [200,  1],  [413,  3],  [415,  3],  [417,  2],  [416,  2],  [368,  2],  [394,  2],  [343,  2],  [154,  2],  [136,  2],  [88,  2],  [137,  2],  [257,  2],  [375,  2],  [185,  1],  [74,  1],  [298,  1],  [153,  1],  [120,  1]],
+      n: [[415,  260],  [413,  220],  [417,  200],  [412,  2]],
+      sp: [[414,  60],  [412,  4],  [402,  1]],
+      sm: [[418,  80],  [425,  20],  [402,  1]] },
   };
 
   // ------------------------------------------------------------------ story (chương 1–2)
   // scene lines: [who, text] — who: "" narrator, "dong", "sen", "kimquy" or a duelist key
-  var PEOPLE = { dong: { name: "Đồng", icon: "🥁" }, sen: { name: "Tiểu Sen", icon: "🌸" }, kimquy: { name: "Kim Quy", icon: "🐢" }, mai: { name: "Tiểu Mai", icon: "🌼" }, thisach: { name: "Thi Sách", icon: "📜" }, bachlan: { name: "Bạch Lan", icon: "🕊️" }, tiendung: { name: "Tiên Dung", icon: "🌸" }, laongu: { name: "Lão Ngư", icon: "🎣" }, duongvannga: { name: "Dương Vân Nga", icon: "👸" }, longdo: { name: "Thần Long Đỗ", icon: "🏯" }, levanthinh: { name: "Lê Văn Thịnh", icon: "🎓" }, lephutran: { name: "Lê Phụ Trần", icon: "🌲" }, lythaito: { name: "Lý Thái Tổ", icon: "👑" }, lythanhtong: { name: "Lý Thánh Tông", icon: "🖌️" }, yetkieu: { name: "Yết Kiêu", icon: "🌊" } };
+  var PEOPLE = { dong: { name: "Đồng", icon: "🥁" }, sen: { name: "Tiểu Sen", icon: "🌸" }, kimquy: { name: "Kim Quy", icon: "🐢" }, mai: { name: "Tiểu Mai", icon: "🌼" }, thisach: { name: "Thi Sách", icon: "📜" }, bachlan: { name: "Bạch Lan", icon: "🕊️" }, tiendung: { name: "Tiên Dung", icon: "🌸" }, laongu: { name: "Lão Ngư", icon: "🎣" }, duongvannga: { name: "Dương Vân Nga", icon: "👸" }, longdo: { name: "Thần Long Đỗ", icon: "🏯" }, levanthinh: { name: "Lê Văn Thịnh", icon: "🎓" }, lephutran: { name: "Lê Phụ Trần", icon: "🌲" }, lythaito: { name: "Lý Thái Tổ", icon: "👑" }, lythanhtong: { name: "Lý Thánh Tông", icon: "🖌️" }, yetkieu: { name: "Yết Kiêu", icon: "🌊" }, huyentran: { name: "Huyền Trân", icon: "🌸" } };
   var CHAPTERS = [
     { n: 1, name: "Con Rồng Cháu Tiên", sub: "Khởi nguồn", steps: [
       { pre: [["", "Thuở hồng hoang, giữa mặt trống đồng có một ngôi sao. Từ ngôi sao ấy, một linh hồn ra đời."], ["lac", "Con là Đồng, Hồn của Trống. Ta sẽ dạy con cách gọi hồn các lá bài."], ["dong", "Dạ! Con sẵn sàng rồi ạ!"]],
@@ -1137,7 +1249,45 @@ var THV = (function () {
         ["dong", "Đánh!", "angry"]],
         duel: "bachlangtt", post: [["", "Quân Bạch Lang tan tác. Bạch Lang Thái Tử sợ trúng tên, phải chui vào một ống đồng cho lính khiêng chạy về nước."], ["dong", "Ha ha, thái tử mà chui ống đồng!"],
           ["yetkieu", "Chào Hồn Trống! Ta là Yết Kiêu, lặn dưới nước cả ngày không mệt. Bạch Lang chưa chịu thôi đâu, lần sau chúng sẽ kéo cả đoàn thuyền lớn sang."],
-          ["kimquy", "Lần thứ ba, trận đánh sẽ ở trên sông Bạch Đằng. (Chương 15 sẽ có ở bản sau.)"]] },
+          ["kimquy", "Bạch Lang sẽ còn quay lại lần thứ ba, lần này cả trên biển lẫn trên sông."]] },
+    ] },
+    { n: 15, name: "Vân Đồn Diệt Lương", sub: "Kháng chiến lần ba", steps: [
+      { pre: [["", "Năm 1287. Bạch Lang Thái Tử lại kéo quân sang lần thứ ba, lần này có cả một đoàn thuyền lương khổng lồ theo đường biển."],
+        ["yetkieu", "Hồn Trống! Muốn đánh trên sông biển thì phải biết lặn. Đấu với ta xem hơi của con dài tới đâu!"]],
+        duel: "yetkieu", post: [["yetkieu", "Khá lắm! Dưới nước, ta với con là một đội."]] },
+      { pre: [["", "Ở một làng ven biển có một người đội nón lá gánh than đi bán."], ["dong", "Ông bán than này… sao trông giống một vị tướng thế?"],
+        ["trankhanhdu", "Ta là Trần Khánh Dư. Từng có lỗi nên bị cách chức, về đây bán than. Nhưng giặc đến thì ta không ngồi yên được! Đấu với ta nào!"]],
+        duel: "trankhanhdu", post: [["", "Vua cho Trần Khánh Dư trở lại làm phó tướng, giữ vùng biển Vân Đồn."], ["trankhanhdu", "Lần này ta sẽ lấy công chuộc tội."]] },
+      { pre: [["", "Giữa vịnh, nước bỗng xoáy tròn. Một con rắn biển đen trồi lên."],
+        ["haiquai", "Ta là Hắc Thủy Long! Thiếu Chủ sai ta dẫn thuyền lương Bạch Lang đi lối này. Kẻ nào cản đường, ta nuốt chửng!"], ["dong", "Không có cửa đâu!", "angry"]],
+        duel: "haiquai", post: [["", "Hắc Thủy Long lặn mất. Rồng Mẹ Hạ Long hiện ra, nhả ngọc hóa thành những hòn đảo che chở thuyền ta."], ["kimquy", "Biển này là biển của người Việt."]] },
+      { pre: [["nguyenkhoai", "Ta là Nguyễn Khoái. Đánh thuyền thì phải nhanh và gọn. Thử với ta xem!"]],
+        duel: "nguyenkhoai", post: [["nguyenkhoai", "Con được đấy. Ta sẽ theo Hưng Đạo Vương giữ đường sông."]] },
+      { pre: [["bachlangtt15", "Lại là Hồn Trống! Lần trước ta phải chui ống đồng, lần này ta sẽ báo thù!"], ["dong", "Thái tử còn muốn chui ống đồng lần nữa à?"]],
+        duel: "bachlangtt15", post: [["bachlangtt15", "Hừ! Thuyền lương của ta sắp tới rồi. Có gạo ăn, quân ta sẽ đánh tới cùng!"]] },
+      { pre: [["", "Đoàn thuyền lương Bạch Lang tiến vào vùng biển Vân Đồn."], ["luongtuong", "Ta là Hải Lang Lương Tướng. Mấy chục vạn thạch lương đây, ai dám cản?"],
+        ["trankhanhdu", "Ta dám! Anh em, đánh!"]],
+        duel: "luongtuong", post: [["", "Trần Khánh Dư đánh tan đoàn thuyền lương ở Vân Đồn. Thuyền giặc chìm gần hết, lương thực rơi xuống biển."],
+          ["kimquy", "Không có lương, quân giặc ở Thăng Long sẽ đói. Thời cơ đã tới!"]] },
+    ] },
+    { n: 16, name: "Cọc Gỗ Bạch Đằng", sub: "Đại thắng năm 1288", steps: [
+      { pre: [["", "Đầu năm 1288. Giặc hết lương, Bạch Lang Thái Tử định rút quân theo đường sông Bạch Đằng."],
+        ["hungdao16", "Ngày xưa Ngô Quyền cắm cọc trên sông này đánh tan giặc. Nay ta cũng làm thế. Nhưng trước đó, cho ta xem sức con!"]],
+        duel: "hungdao16", post: [["hungdao16", "Tốt. Truyền lệnh: dân làng hai bờ đẽo cọc gỗ lim, đầu bịt sắt nhọn!"]] },
+      { pre: [["laongu16", "Cọc phải cắm lúc nước cạn, giấu dưới mặt nước lúc triều lên. Lão xem con nước mấy chục năm rồi. Muốn học thì thắng lão đã!"]],
+        duel: "laongu16", post: [["laongu16", "Sáng mai nước lên, đến trưa nước rút. Nhớ lấy!"]] },
+      { pre: [["trannhantong16", "Trận này ta sẽ đích thân ra trận cùng tướng sĩ. Hồn Trống, luyện với ta một ván!"]],
+        duel: "trannhantong16", post: [["", "Hai vua Trần dẫn quân phục sẵn ở hai bờ sông."]] },
+      { pre: [["phamngulao16", "Ta phục binh trên bờ, chặn đường bộ của giặc. Con đấu với ta để xem có đủ nhanh không!"]],
+        duel: "phamngulao16", post: [["", "Quân ta nấp trong lau sậy, chờ hiệu lệnh."]] },
+      { pre: [["thieuchu16", "Hồn Trống! Ta biết hết mưu cọc gỗ của các ngươi rồi. Ta sẽ báo cho thủy soái!"], ["dong", "Ngươi không đi đâu được hết!", "angry"]],
+        duel: "thieuchu16", post: [["thieuchu16", "Ta… lại thua sao? Phụ vương, con phải về đã…"], ["", "Thiếu Chủ tan vào bóng tối, không kịp báo tin."]] },
+      { pre: [["", "Tháng 4 năm 1288. Nước triều lên, thuyền nhẹ của ta ra khiêu chiến rồi giả thua bỏ chạy."], ["olang", "Đuổi theo! Ô Lang Thủy Soái ta không sợ mấy chiếc thuyền con!"],
+        ["hungdao16", "Nước sắp rút rồi. Hồn Trống, giữ chân hắn!"]],
+        duel: "olang", post: [["", "Nước triều rút. Thuyền giặc mắc vào bãi cọc, vỡ tan. Quân ta từ hai bờ đổ ra."],
+          ["", "Ô Lang Thủy Soái bị bắt sống. Bạch Lang Thái Tử lại chạy thoát về nước, từ đó không dám quay lại nữa."],
+          ["hungdao16", "Ba lần giặc đến, ba lần giặc thua. Non sông này là của người Việt."],
+          ["huyentran", "Chào Hồn Trống. Ta là Huyền Trân. Đất nước thái bình rồi, nhưng phương Nam còn nhiều chuyện cần đến con… (Chương 17 sẽ có ở bản sau.)"]] },
     ] },
   ];
 
@@ -1150,7 +1300,7 @@ var THV = (function () {
   var START_DECK = [[1, 3], [2, 3], [3, 2], [4, 2], [5, 2], [8, 2], [10, 3], [13, 1], [17, 3], [20, 2], [21, 2], [23, 2], [25, 2], [27, 3], [28, 2], [71, 2], [73, 2], [80, 1], [87, 1]];
 
   // heroes that can carry several equips (everyone else: 1)
-  var MULTI_EQ = { 43: 3, 65: 3, 286: 3, 309: 3, 317: 2, 332: 3, 360: 3, 336: 2 };
+  var MULTI_EQ = { 43: 3, 65: 3, 286: 3, 309: 3, 317: 2, 332: 3, 360: 3, 336: 2, 382: 3, 402: 3 };
   function eqMax(id) { return MULTI_EQ[id] || 1; }
   return { MULTI_EQ: MULTI_EQ, eqMax: eqMax, TYPES: TYPES, ELEM: ELEM, RAR: RAR, CARDS: CARDS, IDS: IDS, FUSIONS: FUSIONS, selName: selName, DUELISTS: D, PEOPLE: PEOPLE, CHAPTERS: CHAPTERS, REALMS: REALMS, START_DECK: START_DECK };
 })();

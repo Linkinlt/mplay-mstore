@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bé Na Học Toán · Mplay</title>
+<title>Bé Vào Lớp 1 · Mplay</title>
 <link rel="stylesheet" href="../common/mplay.css">
 <style>
   html, body { background: #ffd9e8; }
@@ -49,6 +49,43 @@
   #homeMenu .btn { display: block; margin: 0 auto 14px; width: 360px; font-size: 28px; padding: 12px 10px; }
   #homeMenu .row2 { display: flex; justify-content: center; }
   #homeMenu .row2 .btn { width: 176px; margin: 0 6px; font-size: 20px; display: block; white-space: nowrap; padding: 12px 4px; }
+  #homeMenu .row2.big { margin-bottom: 14px; }
+  #homeMenu .row2.big .btn { width: 200px; font-size: 25px; padding: 12px 4px; margin: 0 5px; }
+  /* Tiếng Việt */
+  #pickTv { background-image: url(img/home.jpg); flex-direction: column; align-items: center; justify-content: center; }
+  #pickTv .panel { padding: 26px 40px 30px; text-align: center; }
+  #pickTv .lab { font-size: 28px; font-weight: 800; margin: 10px 0 10px; color: #8a2d6b; }
+  #pickTv .rw { display: flex; justify-content: center; }
+  #pickTv .rw .btn { margin: 0 8px; width: 360px; font-size: 21px; display: block; white-space: nowrap; padding: 10px 6px; }
+  #pickTv #goTv { margin: 26px auto 0; width: 360px; font-size: 32px; display: block; }
+  #tv { background-image: url(img/lop.jpg); }
+  #tv:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255,248,236,.35); }
+  #tvTop { position: absolute; left: 330px; right: 24px; top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  #tvPic { position: absolute; left: 330px; top: 74px; width: 280px; height: 270px; display: flex; align-items: center; justify-content: center; }
+  #tvPic img { max-width: 250px; max-height: 240px; display: block; }
+  #tvBoard { position: absolute; left: 626px; right: 24px; top: 74px; height: 270px; border-radius: 26px; border: 10px solid #a56a3a;
+    background: #2f6b4f; box-shadow: inset 0 0 30px rgba(0,0,0,.35), 0 10px 24px rgba(80,40,10,.3); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #tvTopic { color: #ffe9a8; font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+  #tvSlots { display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; }
+  #tvSlots .sl { margin: 0 3px; border-bottom: 5px solid #fff; color: #fff; font-weight: 800; text-align: center; font-family: "Segoe UI", Roboto, sans-serif; }
+  #tvSlots .sl.fix { border-bottom-color: transparent; color: #fdfdf2; }
+  #tvSlots .sl.blank { background: rgba(255,255,255,.12); border-radius: 10px 10px 0 0; }
+  #tvSlots .sl.cur { background: rgba(255,214,74,.35); border-bottom-color: #ffd54a; }
+  #tvSlots .sl.ok { color: #9dff8f; }
+  #tvSlots .sl.no { color: #ff8a8a; text-decoration: line-through; }
+  #tvSlots .gap { width: 28px; }
+  #tvFix { color: #9dff8f; font-size: 30px; font-weight: 800; margin-top: 10px; min-height: 40px; }
+  #tvTiles { position: absolute; left: 330px; right: 24px; top: 362px; display: flex; flex-wrap: wrap; justify-content: center; }
+  #tvTiles .btn { width: 104px; height: 88px; margin: 0 8px 14px; font-size: 54px; line-height: 64px; padding: 0; border-radius: 22px; display: block; text-transform: none; }
+  #tvTiles .btn.used { visibility: hidden; }
+  #tvTiles.m .btn { width: 94px; height: 80px; margin: 0 7px 12px; font-size: 48px; line-height: 58px; }
+  #tvTiles.s .btn { width: 84px; height: 74px; margin: 0 6px 10px; font-size: 42px; line-height: 52px; border-radius: 18px; }
+  #tvTools { position: absolute; left: 330px; right: 24px; bottom: 14px; display: flex; justify-content: center; }
+  #tvTools .btn { margin: 0 10px; font-size: 22px; padding: 8px 18px; display: block; }
+  #tvNa { position: absolute; left: 10px; bottom: 10px; width: 310px; height: 540px; }
+  #tvNa img { position: absolute; bottom: 0; left: 50%; height: 430px; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+  #tvSay { position: absolute; left: 20px; top: 0; width: 290px; padding: 14px 16px; font-size: 25px; font-weight: 800; text-align: center; color: #7a2bd6;
+    background: #fff; border-radius: 24px; border: 4px solid #ffc0dc; display: none; }
   #stats { position: absolute; right: 22px; top: 22px; width: 300px; padding: 14px 18px; font-size: 23px; font-weight: 700; }
   #stats .r { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 2px dashed #ffd0e4; }
   #stats .r:last-child { border-bottom: 0; }
@@ -65,10 +102,10 @@
   #quiz { background-image: url(img/home.jpg); }
   #quiz:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(255,240,248,.45); }
   #qTop { position: absolute; left: 330px; right: 24px; top: 18px; display: flex; justify-content: space-between; align-items: center; }
-  #qDots span { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #ffb3d4; margin: 0 4px; vertical-align: middle; }
-  #qDots span.ok { background: #4cc24a; border-color: #fff; }
-  #qDots span.bad { background: #ff6b6b; border-color: #fff; }
-  #qDots span.now { background: #ffd54a; border-color: #fff; -webkit-transform: scale(1.25); transform: scale(1.25); }
+  #qDots span, #tvDots span { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #ffb3d4; margin: 0 4px; vertical-align: middle; }
+  #qDots span.ok, #tvDots span.ok { background: #4cc24a; border-color: #fff; }
+  #qDots span.bad, #tvDots span.bad { background: #ff6b6b; border-color: #fff; }
+  #qDots span.now, #tvDots span.now { background: #ffd54a; border-color: #fff; -webkit-transform: scale(1.25); transform: scale(1.25); }
   #qBoard { position: absolute; left: 330px; right: 24px; top: 80px; height: 400px; padding: 14px 20px; text-align: center; }
   #qExpr { font-size: 104px; font-weight: 900; color: #7a2bd6; letter-spacing: 4px; line-height: 1.1; margin-top: 4px; }
   #qExpr .op { color: #e8559a; padding: 0 8px; }
@@ -167,9 +204,9 @@
   <div class="screen" id="home">
     <div class="girl bob" id="homeNa"></div>
     <div id="homeMenu">
-      <h1 class="logo">Bé Na<br><span>Học Toán</span></h1>
+      <h1 class="logo">Bé Vào<br><span>Lớp 1</span></h1>
       <div style="height:16px"></div>
-      <div class="btn" data-act="pick">📚 Học toán</div>
+      <div class="row2 big"><div class="btn" data-act="pick">🔢 Học Toán</div><div class="btn" data-act="pickTv">🔤 Tiếng Việt</div></div>
       <div class="btn blue" data-act="house">🏠 Nhà của Na</div>
       <div class="btn purple" data-act="closet">👗 Tủ đồ</div>
       <div class="btn green" data-act="liveAsk">📺 Livestream</div>
@@ -196,6 +233,39 @@
       <div class="btn" id="goQuiz" data-act="start">▶ Bắt đầu học</div>
     </div>
     <div class="pill scrStars" id="pickStars"></div>
+  </div>
+
+  <div class="screen" id="pickTv">
+    <div class="panel">
+      <h2 class="t">🔤 Học Tiếng Việt</h2>
+      <div class="lab">Kiểu chữ</div>
+      <div class="rw" id="pickCase">
+        <div class="btn" data-act="tvCase" data-v="lower">abc · chữ thường</div>
+        <div class="btn blue" data-act="tvCase" data-v="upper">ABC · CHỮ HOA</div>
+      </div>
+      <div class="lab">Mức độ</div>
+      <div class="rw" id="pickTvLvl">
+        <div class="btn green" data-act="tvLvl" data-v="0">😊 Dễ · thiếu 1–2 chữ · ⭐</div>
+        <div class="btn blue" data-act="tvLvl" data-v="1">🙂 Vừa · thiếu 3–4 chữ · ⭐⭐</div>
+        <div class="btn purple" data-act="tvLvl" data-v="2">😎 Khó · tự ghép cả từ · ⭐⭐⭐</div>
+      </div>
+      <div class="btn" id="goTv" data-act="startTv">▶ Bắt đầu học</div>
+    </div>
+    <div class="pill scrStars" id="pickTvStars"></div>
+  </div>
+
+  <div class="screen" id="tv">
+    <div id="tvNa"><img id="tvNaImg" src="img/na_read.webp" alt=""><div id="tvSay"></div></div>
+    <div id="tvTop"><div class="pill" id="tvNum"></div><div id="tvDots"></div><div class="pill" id="tvStars"></div></div>
+    <div class="panel" id="tvPic"><img id="tvImg" src="" alt=""></div>
+    <div id="tvBoard"><div id="tvTopic"></div><div id="tvSlots"></div><div id="tvFix"></div></div>
+    <div id="tvTiles"></div>
+    <div id="tvTools">
+      <div class="btn blue" data-act="tvHint">💡 Gợi ý</div>
+      <div class="btn purple" data-act="tvSay">🔊 Nghe lại</div>
+      <div class="btn white" data-act="tvBack">⌫ Xoá</div>
+      <div class="btn white" data-act="quitTv">✖ Thôi học</div>
+    </div>
   </div>
 
   <div class="screen" id="quiz">
@@ -247,6 +317,7 @@
 </div>
 <script src="../common/mplay.js"></script>
 <script src="data.js"></script>
+<script src="words.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

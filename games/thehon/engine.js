@@ -43,6 +43,8 @@ var DUEL = (function () {
     if (e === "fNhuNguyet") return type === "cb" ? 500 : type === "bt" ? -300 : 0;
     if (e === "fDongA" && (type === "cb" || type === "dt")) return 400;
     if (e === "fChuongDuong") return type === "cb" || type === "dt" ? 400 : type === "bt" ? -400 : 0;
+    if (e === "fVanDon") return type === "rt" || type === "cb" ? 400 : type === "bt" ? -400 : 0;
+    if (e === "fBachDang16") return type === "cb" || type === "dt" ? 500 : type === "bt" ? -500 : 0;
     if (e === "fHoaLu") return type === "dt" ? 500 : type === "lt" ? 300 : type === "bt" ? -300 : 0;
     return 0;
   }
@@ -322,7 +324,7 @@ var DUEL = (function () {
         o.mz.forEach(function (m) { if (m && C[m.id].type === "bt") { m.boost -= 600; m.boostD -= 600; } });
         ev.push({ t: "buff", side: 1 - side, snap: clone(st) });
         break;
-      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu": case "fDoiDo": case "fVanMieu": case "fNhuNguyet": case "fDongA": case "fChuongDuong":
+      case "fTan": case "fHong": case "fCoLoa": case "fNua": case "fVanXuan": case "fDaTrach": case "fTrieu": case "fHoaLu": case "fDoiDo": case "fVanMieu": case "fNhuNguyet": case "fDongA": case "fChuongDuong": case "fVanDon": case "fBachDang16":
         st.field = id; ev.push({ t: "field", id: id, snap: clone(st) });
         break;
     }

@@ -13,7 +13,7 @@
     {"id": "sam", "name": "Sâm lốc", "icon": "🂡", "path": "/games/sam/", "cover": "/games/sam/cover.jpg", "ready": true},
     {"id": "rubik", "name": "Rubik", "icon": "🧊", "path": "/games/rubik/", "cover": "/games/rubik/cover.jpg", "ready": true},
     {"id": "chan", "name": "Chắn", "icon": "🀄", "path": "/games/chan/", "cover": "/games/chan/cover.jpg", "ready": true},
-    {"id": "toan", "name": "Bé Na Học Toán", "icon": "🧮", "path": "/games/toan/", "cover": "/games/toan/cover.jpg", "ready": true},
+    {"id": "toan", "name": "Bé Vào Lớp 1", "icon": "🧮", "path": "/games/toan/", "cover": "/games/toan/cover.jpg", "ready": true},
     {"id": "xephinh", "name": "Xếp hình", "icon": "🧩", "path": "", "ready": false}
   ]
 }

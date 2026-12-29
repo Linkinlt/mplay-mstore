@@ -8,7 +8,8 @@
   var KEY = "toan_save";
   function fresh() {
     return { stars: 0, ok: 0, bad: 0, lives: 0, maxView: 0, likes: 0, roses: 0,
-      own: { o1: 1, tripod: 1 }, outfit: "o1", acc: {}, mode: "add", lvl: 0, room: 1, liveRoom: 1, lastSong: "" };
+      own: { o1: 1, tripod: 1 }, outfit: "o1", acc: {}, mode: "add", lvl: 0, room: 1, liveRoom: 1, lastSong: "",
+      tvCase: "lower", tvLvl: 0, tvOk: 0 };
   }
   var S = fresh();
   (function () {
@@ -65,7 +66,7 @@
   }
 
   // ------------------------------------------------------------------ voice (device TTS through the app, else the browser's)
-  var sayTimer = 0, sayPoll = 0, sayDone = null;
+  var sayTimer = 0, sayPoll = 0, sayDone = null, sayGen = 0;
   function viVoice() {
     try {
       var vs = window.speechSynthesis.getVoices() || [];
@@ -75,16 +76,16 @@
   }
   function stopSay() {
     clearTimeout(sayTimer); clearInterval(sayPoll);
-    sayDone = null;
+    sayDone = null; sayGen++;
     try { if (window.MplayTTS) window.MplayTTS.stop(); } catch (e) { /* old app */ }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* none */ }
     MP.duck(1);
   }
   function say(text, then) {
     stopSay();
-    var done = false, t0 = Date.now();
+    var done = false, t0 = Date.now(), gen = sayGen;
     function fin() {
-      if (done) return;
+      if (done || gen !== sayGen) return;
       done = true; clearInterval(sayPoll); clearTimeout(sayTimer); sayDone = null;
       MP.duck(1);
       if (then) then();
@@ -187,7 +188,7 @@
     drawGirl($("homeNa"), 250, 704, 510, S.outfit, S.acc);
     $("stats").innerHTML =
       '<div class="rank">🏅 ' + rankOf(S.likes) + "</div>" +
-      [["⭐ Sao", S.stars], ["✔ Câu đúng", S.ok], ["✖ Câu sai", S.bad], ["📺 Lần live", S.lives], ["👀 Xem nhiều nhất", S.maxView],
+      [["⭐ Sao", S.stars], ["✔ Câu đúng", S.ok], ["🔤 Từ đúng", S.tvOk || 0], ["✖ Câu sai", S.bad], ["📺 Lần live", S.lives], ["👀 Xem nhiều nhất", S.maxView],
         ["❤ Tổng tim", S.likes], ["🌹 Hoa hồng", S.roses]].map(function (r) {
         return '<div class="r"><span>' + r[0] + "</span><b>" + fmt(r[1]) + "</b></div>";
       }).join("");
@@ -330,7 +331,8 @@
       $("qStars").textContent = starsTxt();
       renderDots();
       var t0 = Date.now();
-      say(p, function () { setTimeout(nextQ, Math.max(200, 1500 - (Date.now() - t0))); });
+      var sq = Q;
+      say(p, function () { setTimeout(function () { if (Q === sq) nextQ(); }, Math.max(200, 1500 - (Date.now() - t0))); });
     } else {
       if (btn) btn.classList.add("wrong");
       if (S.stars > 0) { S.stars--; Q.earned--; }
@@ -341,7 +343,8 @@
       save();
       $("qStars").textContent = starsTxt();
       renderDots();
-      say("Chưa đúng rồi, đáp án là " + D.words[q.ans] + " nhé", function () { setTimeout(nextQ, 700); });
+      var sq2 = Q;
+      say("Chưa đúng rồi, đáp án là " + D.words[q.ans] + " nhé", function () { setTimeout(function () { if (Q === sq2) nextQ(); }, 700); });
     }
   }
   function nextQ() {
@@ -365,6 +368,186 @@
   function quitQuiz() {
     MP.dialog("Thôi học?", "Sao đã nhận vẫn được giữ nguyên.", [["▶ Học tiếp", function () { MP.setFocus($("qAns").children[0]); }], ["🏠 Về màn hình chính", function () { Q = null; goHome(); }]],
       { onCancel: function () { MP.setFocus($("qAns").children[0]); } });
+  }
+
+  // ------------------------------------------------------------------ Tiếng Việt: fill in the missing letters
+  var VFAM = [["a", "à", "á", "ả", "ã", "ạ"], ["ă", "ằ", "ắ", "ẳ", "ẵ", "ặ"], ["â", "ầ", "ấ", "ẩ", "ẫ", "ậ"], ["e", "è", "é", "ẻ", "ẽ", "ẹ"],
+    ["ê", "ề", "ế", "ể", "ễ", "ệ"], ["i", "ì", "í", "ỉ", "ĩ", "ị"], ["o", "ò", "ó", "ỏ", "õ", "ọ"], ["ô", "ồ", "ố", "ổ", "ỗ", "ộ"],
+    ["ơ", "ờ", "ớ", "ở", "ỡ", "ợ"], ["u", "ù", "ú", "ủ", "ũ", "ụ"], ["ư", "ừ", "ứ", "ử", "ữ", "ự"], ["y", "ỳ", "ý", "ỷ", "ỹ", "ỵ"]];
+  var VHAT = [[0, 1, 2], [3, 4], [6, 7, 8], [9, 10]]; // a/ă/â, e/ê, o/ô/ơ, u/ư share a base
+  var CONS = "bcdđghklmnpqrstvx".split("");
+  var CPAIR = { d: "đ", "đ": "d", b: "p", p: "b", n: "m", m: "n", l: "n", s: "x", x: "s", r: "d", c: "k", k: "c", g: "h", h: "g", t: "đ", v: "b" };
+  function famOf(ch) { for (var i = 0; i < VFAM.length; i++) { var j = VFAM[i].indexOf(ch); if (j >= 0) return [i, j]; } return null; }
+  function lookAlikes(ch) { // letters a child could mix up with ch
+    var f = famOf(ch), out = [];
+    if (f) {
+      VFAM[f[0]].forEach(function (x) { if (x !== ch) out.push(x); });
+      VHAT.forEach(function (grp) { if (grp.indexOf(f[0]) >= 0) grp.forEach(function (k) { if (k !== f[0]) out.push(VFAM[k][f[1]]); }); });
+    } else {
+      if (CPAIR[ch]) out.push(CPAIR[ch]);
+      out.push(pick(CONS));
+    }
+    return out.filter(function (x) { return x !== ch; });
+  }
+  function cs(t) { return S.tvCase === "upper" ? t.toUpperCase() : t; }
+  var TV = null, tvTimer = 0;
+  function makeTvQ(w) {
+    var word = w[0].normalize ? w[0].normalize("NFC") : w[0], chars = word.split(""), letters = [];
+    chars.forEach(function (c, i) { if (c !== " ") letters.push(i); });
+    var n = S.tvLvl === 2 ? letters.length : S.tvLvl === 1 ? Math.min(letters.length - 1, rnd(3, 4)) : Math.min(letters.length - 1, letters.length >= 4 ? rnd(1, 2) : 1);
+    var blanks = S.tvLvl === 2 ? letters.slice() : shuffle(letters.slice()).slice(0, Math.max(1, n)).sort(function (a, b) { return a - b; });
+    var need = blanks.map(function (i) { return chars[i]; }), tiles = need.slice();
+    var want = S.tvLvl === 2 ? Math.min(16, need.length + 4) : S.tvLvl === 1 ? 8 : 6, guard = 0;
+    while (tiles.length < want && guard++ < 200) {
+      var src = pick(need), alt = pick(lookAlikes(src).concat([pick(CONS)]));
+      if (alt && tiles.indexOf(alt) < 0) tiles.push(alt);
+    }
+    return { w: w, word: word, chars: chars, blanks: blanks, tiles: shuffle(tiles), fill: [], hints: 0 };
+  }
+  function startTv() {
+    stopSay();
+    var pool = shuffle(D.vocab.slice()).slice(0, 10);
+    TV = { i: 0, list: pool.map(makeTvQ), ok: 0, bad: 0, earned: 0, lock: false, marks: [] };
+    MP.song("hoc");
+    MP.show("tv");
+    showTv();
+  }
+  function tvNa(pose, text) {
+    $("tvNaImg").src = img(pose);
+    var b = $("tvSay");
+    if (text) { b.textContent = text; b.style.display = "block"; } else b.style.display = "none";
+  }
+  function tvSlots(result) {
+    var q = TV.list[TV.i], n = q.chars.length, sz = Math.max(40, Math.min(84, Math.floor(560 / n) - 6)), h = "";
+    var cur = q.fill.length;
+    q.chars.forEach(function (c, i) {
+      if (c === " ") { h += '<div class="gap"></div>'; return; }
+      var bi = q.blanks.indexOf(i), cls = "sl", t = c;
+      if (bi < 0) cls += " fix";
+      else {
+        t = bi < q.fill.length ? q.fill[bi] : "";
+        cls += " blank" + (bi === cur && !result ? " cur" : "");
+        if (result) cls += t === c ? " ok" : " no";
+      }
+      h += '<div class="' + cls + '" style="width:' + sz + "px;height:" + Math.round(sz * 1.2) + "px;font-size:" + Math.round(sz * 0.82) + "px;line-height:" + Math.round(sz * 1.15) + 'px">' + MP.esc(cs(t)) + "</div>";
+    });
+    $("tvSlots").innerHTML = h;
+  }
+  function tvTiles() {
+    var q = TV.list[TV.i], used = {}, h = "";
+    q.fill.forEach(function (c, k) { used[q.fillIdx[k]] = 1; });
+    q.tiles.forEach(function (c, i) {
+      h += '<div class="btn' + (used[i] ? " used" : ["", " blue", " purple", " green"][i % 4]) + '" data-act="tvTile" data-v="' + i + '">' + MP.esc(cs(c)) + "</div>";
+    });
+    $("tvTiles").innerHTML = h;
+    $("tvTiles").className = q.tiles.length > 12 ? "s" : q.tiles.length > 8 ? "m" : "";
+  }
+  function tvDots() {
+    var h = "";
+    for (var i = 0; i < 10; i++) h += '<span class="' + (TV.marks[i] || (i === TV.i ? "now" : "")) + '"></span>';
+    $("tvDots").innerHTML = h;
+  }
+  function firstTile() { var b = $("tvTiles").querySelector(".btn:not(.used)"); if (b) MP.setFocus(b); }
+  function showTv() {
+    var q = TV.list[TV.i];
+    q.fill = []; q.fillIdx = [];
+    TV.lock = false;
+    $("tvNum").textContent = "Câu " + (TV.i + 1) + "/10";
+    $("tvStars").textContent = starsTxt();
+    $("tvImg").src = img(q.w[2]);
+    $("tvTopic").textContent = "Chủ đề: " + q.w[1];
+    $("tvFix").textContent = "";
+    tvDots(); tvSlots(); tvTiles();
+    tvNa("na_read", "");
+    firstTile();
+    clearTimeout(tvTimer);
+    tvTimer = setTimeout(function () { if (TV && !TV.lock) say("Đây là " + q.word + ". Bé điền chữ còn thiếu nhé."); }, 900);
+  }
+  function tvTile(i) {
+    if (!TV || TV.lock) return;
+    var q = TV.list[TV.i];
+    if (q.fillIdx.indexOf(i) >= 0 || q.fill.length >= q.blanks.length) return;
+    q.fill.push(q.tiles[i]); q.fillIdx.push(i);
+    MP.play("move");
+    tvSlots(); tvTiles();
+    if (q.fill.length >= q.blanks.length) checkTv(); else firstTile();
+  }
+  function tvBack() {
+    if (!TV || TV.lock) return;
+    var q = TV.list[TV.i];
+    if (!q.fill.length) return;
+    q.fill.pop(); q.fillIdx.pop();
+    tvSlots(); tvTiles(); firstTile();
+  }
+  function tvHint() {
+    if (!TV || TV.lock) return;
+    var q = TV.list[TV.i], k = q.fill.length;
+    if (k >= q.blanks.length) return;
+    // put the right letter in the next blank, from the tiles
+    var want = q.chars[q.blanks[k]], idx = -1;
+    q.tiles.forEach(function (c, i) { if (idx < 0 && c === want && q.fillIdx.indexOf(i) < 0) idx = i; });
+    if (idx < 0) return;
+    q.hints++;
+    tvNa("na_idea", "Chữ tiếp theo là \"" + cs(want) + "\"");
+    say("Chữ tiếp theo là " + want);
+    tvTile(idx);
+  }
+  function checkTv() {
+    var q = TV.list[TV.i];
+    TV.lock = true;
+    clearTimeout(tvTimer);
+    var right = true;
+    q.blanks.forEach(function (bi, k) { if (q.fill[k] !== q.chars[bi]) right = false; });
+    tvSlots(true);
+    if (right) {
+      var gain = Math.max(1, ([1, 2, 3][S.tvLvl] || 1) - q.hints);
+      S.stars += gain; S.ok++; S.tvOk = (S.tvOk || 0) + 1; TV.ok++; TV.earned += gain;
+      TV.marks[TV.i] = "ok";
+      var p = pick(D.praise);
+      tvNa(pick(["na_clap", "na_jump", "na_star", "na_medal"]), p + " +" + gain + " ⭐");
+      confetti(); MP.play("win"); save();
+      $("tvStars").textContent = starsTxt(); tvDots();
+      var t0 = Date.now();
+      var sess = TV;
+      say(p + " " + q.word, function () { setTimeout(function () { if (TV === sess) nextTv(); }, Math.max(300, 1600 - (Date.now() - t0))); });
+    } else {
+      if (S.stars > 0) { S.stars--; TV.earned--; }
+      S.bad++; TV.bad++;
+      TV.marks[TV.i] = "bad";
+      $("tvFix").textContent = "Đúng là: " + cs(q.word);
+      tvNa("na_hug", "Chưa đúng rồi! Cùng đọc lại nhé");
+      MP.play("lose"); save();
+      $("tvStars").textContent = starsTxt(); tvDots();
+      var sess2 = TV;
+      say("Chưa đúng rồi. Đây là chữ " + q.word, function () { setTimeout(function () { if (TV === sess2) nextTv(); }, 1200); });
+    }
+  }
+  function nextTv() {
+    if (!TV || MP.current !== "tv") return;
+    TV.i++;
+    if (TV.i >= 10) finishTv(); else showTv();
+  }
+  function finishTv() {
+    var q = TV;
+    tvNa("na_medal", "Xong rồi!");
+    MP.song("thuong", true);
+    confetti(70);
+    var msg = "Bé điền đúng " + q.ok + " trên 10 từ.";
+    say(msg + (q.ok >= 8 ? " Giỏi lắm!" : q.ok >= 5 ? " Cố gắng thêm nhé!" : " Mình học lại nhé!"));
+    MP.dialog(q.ok >= 8 ? "🎉 Giỏi quá!" : "🌟 Hoàn thành!",
+      '<div style="font-size:26px;margin:4px 0">✔ Đúng <b>' + q.ok + "</b>/10 · ✖ Sai <b>" + q.bad + "</b></div>" +
+      '<div style="font-size:24px">⭐ Sao kiếm được: <b>' + (q.earned >= 0 ? "+" : "") + q.earned + "</b> · Đang có <b>" + fmt(S.stars) + "</b> sao</div>",
+      [["▶ Học tiếp", startTv], ["🛍 Đi mua đồ", function () { openShop("outfit", "home"); }], ["🏠 Màn hình chính", goHome]],
+      { html: true, onCancel: goHome });
+  }
+  function quitTv() {
+    MP.dialog("Thôi học?", "Sao đã nhận vẫn được giữ nguyên.", [["▶ Học tiếp", firstTile], ["🏠 Về màn hình chính", function () { TV = null; goHome(); }]],
+      { onCancel: firstTile });
+  }
+  function renderPickTv() {
+    Array.prototype.forEach.call($("pickCase").children, function (b) { b.classList.toggle("sel", b.getAttribute("data-v") === S.tvCase); });
+    Array.prototype.forEach.call($("pickTvLvl").children, function (b) { b.classList.toggle("sel", +b.getAttribute("data-v") === S.tvLvl); });
+    $("pickTvStars").textContent = starsTxt();
   }
 
   // ------------------------------------------------------------------ house
@@ -597,12 +780,15 @@
   MP.onShow = function (id) {
     if (id !== "live" && L) { clearInterval(L.timer); L = null; }
     if (id !== "quiz") { clearTimeout(qTimer); if (Q && id !== "quiz") stopSay(); }
+    if (id !== "tv") { clearTimeout(tvTimer); if (TV) stopSay(); }
     if (id === "home") { renderHome(); MP.song("menu"); }
     else if (id === "pick") { renderPick(); MP.song("menu"); }
+    else if (id === "pickTv") { renderPickTv(); MP.song("menu"); }
     else if (id === "house" || id === "shop" || id === "closet") MP.song("nha");
   };
   MP.onBack = function () {
     if (MP.current === "quiz") { quitQuiz(); return true; }
+    if (MP.current === "tv") { quitTv(); return true; }
     if (MP.current === "live") { liveStop(); return true; }
     if (MP.current === "shop" && shopBack !== "home") { if (shopBack === "house") openHouse(); else MP.show(shopBack); return true; }
     return false;
@@ -613,6 +799,15 @@
     noCoins: true,
     actions: {
       pick: function () { MP.show("pick"); },
+      pickTv: function () { MP.show("pickTv"); },
+      tvCase: function (b) { S.tvCase = b.getAttribute("data-v"); save(); renderPickTv(); },
+      tvLvl: function (b) { S.tvLvl = +b.getAttribute("data-v"); save(); renderPickTv(); },
+      startTv: startTv,
+      tvTile: function (b) { tvTile(+b.getAttribute("data-v")); },
+      tvHint: tvHint,
+      tvSay: function () { if (TV && !TV.lock) { clearTimeout(tvTimer); say(TV.list[TV.i].word); } },
+      tvBack: tvBack,
+      quitTv: quitTv,
       mode: function (b) { S.mode = b.getAttribute("data-v"); save(); renderPick(); },
       lvl: function (b) { S.lvl = +b.getAttribute("data-v"); save(); renderPick(); },
       start: startQuiz,
@@ -641,5 +836,5 @@
 
   if (MP.param("test")) window.TOANT = { S: function () { return S; }, Q: function () { return Q; }, L: function () { return L; }, makeQ: makeQ, save: save,
     setS: function (o) { for (var k in o) if (o.hasOwnProperty(k)) S[k] = o[k]; save(); }, startLive: startLive, endLive: endLive, renderHome: renderHome,
-    openHouse: openHouse, openShop: openShop, openCloset: openCloset, startQuiz: startQuiz };
+    openHouse: openHouse, openShop: openShop, openCloset: openCloset, startQuiz: startQuiz, startTv: startTv, TV: function () { return TV; } };
 })();
