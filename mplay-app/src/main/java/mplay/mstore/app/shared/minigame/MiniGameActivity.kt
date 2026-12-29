@@ -27,6 +27,7 @@ class MiniGameActivity : Activity() {
     private lateinit var web: WebView
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    @Volatile private var ttsInfo = "Chưa mở giọng đọc"
 
     /**
      * Lets web games read text aloud with the device's own text-to-speech (Google TTS on most TVs):
@@ -42,13 +43,19 @@ class MiniGameActivity : Activity() {
             val t = tts ?: return
             if (!ttsReady) return
             runOnUiThread {
+                val p = android.os.Bundle()
+                p.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC)
                 t.playSilentUtterance(450, TextToSpeech.QUEUE_FLUSH, "mplay_pad")
-                t.speak(text.take(300), TextToSpeech.QUEUE_ADD, null, "mplay_say")
+                t.speak(text.take(300), TextToSpeech.QUEUE_ADD, p, "mplay_say")
             }
         }
 
         @JavascriptInterface
         fun speaking(): Boolean = tts?.isSpeaking == true
+
+        // what the device's speech engine is doing, for the in-game voice test
+        @JavascriptInterface
+        fun info(): String = ttsInfo
 
         @JavascriptInterface
         fun stop() {
@@ -56,21 +63,38 @@ class MiniGameActivity : Activity() {
         }
     }
 
-    private fun startTts() {
+    private fun startTts(useDefault: Boolean = false) {
         try {
+            // Google's engine speaks Vietnamese; many TV boxes default to another engine that does not
+            val google = "com.google.android.tts"
+            val hasGoogle =
+                try {
+                    packageManager.getPackageInfo(google, 0)
+                    true
+                } catch (e: Exception) {
+                    false
+                }
+            val engine = if (hasGoogle && !useDefault) google else null
+            ttsInfo = "Đang mở giọng đọc…"
             tts =
-                TextToSpeech(this) { status ->
+                TextToSpeech(this, { status ->
                     val t = tts
                     if (status == TextToSpeech.SUCCESS && t != null) {
-                        val vi = Locale("vi", "VN")
-                        val ok = t.isLanguageAvailable(vi)
-                        if (ok >= TextToSpeech.LANG_AVAILABLE) t.language = vi
+                        val r = t.setLanguage(Locale("vi", "VN"))
+                        val viOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
                         t.setSpeechRate(0.9f)
                         ttsReady = true
+                        ttsInfo = (engine ?: (t.defaultEngine ?: "mặc định")) + if (viOk) " · tiếng Việt OK" else " · thiếu tiếng Việt"
+                    } else if (engine != null) {
+                        // Google engine failed to start: try the device default
+                        try { t?.shutdown() } catch (e: Exception) { }
+                        startTts(true)
+                    } else {
+                        ttsInfo = "Máy không mở được giọng đọc (lỗi $status)"
                     }
-                }
+                }, engine)
         } catch (e: Exception) {
-            // no speech engine on this device: games just show the text
+            ttsInfo = "Máy không có giọng đọc"
         }
     }
 

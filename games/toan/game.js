@@ -118,6 +118,14 @@
   }
   try { if (window.speechSynthesis) window.speechSynthesis.getVoices(); } catch (e) { /* warm up */ }
 
+  function voiceTest() {
+    var T = window.MplayTTS, info = "";
+    try { info = T ? T.info() : ""; } catch (e) { info = ""; }
+    if (!T) info = window.speechSynthesis ? "Dùng giọng của trình duyệt" : "Bản Mplay này chưa có giọng đọc, hãy cập nhật app";
+    MP.toast("🗣 " + info, 4000);
+    say("Xin chào, mình là bé Na. Ba cộng hai bằng mấy?");
+  }
+
   // ------------------------------------------------------------------ drawing the girl with her clothes
   var HX = { o6: 0.464, o18: 0.484, o12: 0.49 };
   // [dx from head centre, top (null = stands on the floor), width, behind] in girl heights
@@ -311,10 +319,11 @@
     var q = Q.list[Q.i];
     Array.prototype.forEach.call($("qAns").children, function (b) { if (+b.getAttribute("data-v") === q.ans) b.classList.add("right"); });
     if (v === q.ans) {
-      S.stars++; S.ok++; Q.ok++; Q.earned++;
+      var gain = [1, 2, 3][S.lvl] || 1;
+      S.stars += gain; S.ok++; Q.ok++; Q.earned += gain;
       Q.marks[Q.i] = "ok";
       var p = pick(D.praise);
-      setNa(pick(["na_clap", "na_jump", "na_star"]), p + " +1 ⭐");
+      setNa(pick(["na_clap", "na_jump", "na_star"]), p + " +" + gain + " ⭐");
       confetti();
       MP.play("win");
       save();
@@ -622,7 +631,10 @@
       unwear: function (b) { S.acc[closetTab] = ""; save(); renderCloset(); MP.setFocus($("closetList").children[0]); },
       liveAsk: liveAsk,
       liveStop: liveStop,
-      sound: function () { MP.soundDialog(); },
+      sound: function () {
+        MP.dialog("🔊 Âm thanh", "Chỉnh to nhỏ nhạc, hoặc thử giọng đọc câu hỏi.",
+          [["🎚 Chỉnh âm lượng", function () { MP.soundDialog(); }], ["🗣 Thử giọng đọc", voiceTest], ["Đóng", null]]);
+      },
       transfer: function () { MP.transfer(); }
     }
   });

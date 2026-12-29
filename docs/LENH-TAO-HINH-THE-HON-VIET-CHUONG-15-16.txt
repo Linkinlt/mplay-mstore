@@ -1,0 +1,175 @@
+LỆNH TẠO HÌNH THẺ HỒN VIỆT – CHƯƠNG 15 VÀ 16 (dán vào Gemini)
+============================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh. Mỗi lần chỉ dán 1 ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Nền xám trơn cho lá bài và chân dung. Nền chương thì vẽ kín.
+4. Lỡ có chữ trong ảnh thì bảo Gemini: "remove all text".
+5. Cần làm 11 ảnh: 8 ảnh lá bài (L64–L71, đủ 48 lá), 1 ảnh chân dung (C16), 2 nền chương (N18, N19).
+   Anh xem lại giúp em là đủ 11 ảnh KHÁC NHAU nhé (lần trước có lần gửi nhầm ảnh chương cũ).
+6. Xong gom vào 1 file zip gửi em.
+
+Chương 15 – Vân Đồn Diệt Lương (1287): Yết Kiêu, Trần Khánh Dư (người bán than được tha tội), Nguyễn Khoái, đánh tan đoàn thuyền lương ở Vân Đồn.
+Chương 16 – Cọc Gỗ Bạch Đằng (1288): Trần Hưng Đạo học cách Ngô Quyền cắm cọc, Lão Ngư xem con nước, Trần Nhân Tông ra trận, bắt sống Ô Lang Thủy Soái.
+Dùng lại chân dung cũ: Yết Kiêu, Trần Hưng Đạo, Trần Nhân Tông, Phạm Ngũ Lão, Lão Ngư, Bạch Lang Thái Tử, Hắc Hồn Thiếu Chủ.
+
+
+TRANH LÁ BÀI (48 lá, 8 ảnh)
+---------------------------
+ẢNH L64 (#378 Yết Kiêu, #379 Thợ Lặn Đục Thuyền, #380 Trần Khánh Dư, #381 Người Bán Than, #382 Vân Đồn Phá Lương, #383 Nguyễn Khoái)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a lean young diver hero with wet hair and a short sword in his teeth, rising out of sea water;
+2) an underwater diver soldier holding a chisel and a hammer, bubbles around him;
+3) a bold sea admiral in his forties in dark blue and gold armor, pointing a sabre forward on the bow of a ship;
+4) a humble man in a conical hat carrying two baskets of charcoal on a shoulder pole, determined eyes;
+5) a sea admiral leaping from his boat onto a burning enemy supply ship, divers climbing up behind him, flames and sea spray;
+6) a sturdy general in red armor holding a long spear, standing firm;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L65 (#384 Thuyền Nhẹ Vân Đồn, #385 Quân Thánh Dực, #386 Rồng Mẹ Hạ Long, #387 Cá Ông Biển Đông, #388 Hải Âu Vân Đồn, #389 Rùa Biển Vịnh Rồng)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a small fast war boat with red sails and rowers, slicing through waves;
+2) an elite royal guard soldier in red and gold with a winged emblem on his round shield (no letters), holding a halberd;
+3) a graceful jade-green mother dragon coiling above sea waves, pearls falling from her mouth turning into small islands;
+4) a gentle giant whale with kind eyes lifting a small fishing boat on its back;
+5) a white seagull diving over waves;
+6) a big old sea turtle with moss on its shell, swimming;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L66 (#390 Hải Lang Lương Tướng, #391 Thuyền Lương Bạch Lang, #392 Lính Chèo Bạch Lang, #393 Hắc Thủy Long, #394 Cá Mập Đen, #395 Ma Sương Biển)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a greedy steppe supply-fleet general in white fur armor counting rice sacks, a curved sabre at his belt (fantasy, not any real nation);
+2) a heavy flat-bottomed cargo ship piled with rice sacks, white wolf banners (fantasy, not any real nation);
+3) a steppe soldier in fur rowing a long oar, a spear on his back (fantasy, not any real nation);
+4) a black sea serpent monster with glowing red eyes rising from a dark whirlpool;
+5) a black shark with jagged teeth bursting out of the water;
+6) a ghostly figure made of grey sea fog with hollow glowing eyes;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L67 (#396 Đục Thuyền Đáy Biển, #397 Đốt Thuyền Lương, #398 Vịnh Vân Đồn, #399 Gánh Than Lập Công, #400 Cá Ông Cứu Người, #401 Sóng Dữ Vịnh Rồng)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an underwater scene of divers chiselling a hole in the bottom of a big ship, water rushing in;
+2) cargo ships full of rice sacks burning at night on the sea;
+3) a beautiful bay with tall limestone islands, small war boats hiding between them;
+4) a shoulder pole with two baskets of glowing red charcoal;
+5) a kind whale carrying shipwrecked soldiers safely on its back toward the shore;
+6) a giant wave with a dragon shape in the foam crashing over enemy boats;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L68 (#402 Trần Hưng Đạo Bạch Đằng, #403 Dân Làng Đẽo Cọc, #404 Lão Ngư Xem Con Nước, #405 Thủy Quân Đông A, #406 Hồn Ngô Quyền, #407 Phục Binh Hai Bờ)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a great commander prince in red and gold armor standing on a river bank raising his sword, rows of sharp wooden stakes rising from the river behind him, a ghostly ancient general's spirit glowing above;
+2) villagers carving long wooden stakes with axes, sharpened points;
+3) an old fisherman with a long white beard on a small boat, studying the tide with a bamboo pole;
+4) a navy soldier in red armor on a war boat with a long hooked spear;
+5) the glowing golden spirit of an ancient king-general in old armor floating above a river, holding a long spear;
+6) soldiers hiding in tall reeds on a river bank with bows drawn;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L69 (#408 Thuyền Mồi Nhử, #409 Trần Nhân Tông Ra Trận, #410 Voi Chiến Yên Hưng, #411 Chim Cắt Bạch Đằng, #412 Ô Lang Thủy Soái, #413 Chiến Thuyền Bạch Lang)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a small boat with a few soldiers pretending to flee, looking back with a sly smile;
+2) a young king in golden armor on a war elephant, raising a sword to lead the army;
+3) a war elephant wading through shallow river water, carrying archers;
+4) a fierce falcon diving with sharp talons;
+5) a fearsome steppe naval admiral in black and white wolf-fur armor on a huge war ship, holding a long trident (fantasy, not any real nation);
+6) a huge tall war ship with many oars and white wolf banners (fantasy, not any real nation);
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L70 (#414 Bạch Lang Phó Soái, #415 Lính Thủy Bạch Lang, #416 Ma Thủy Triều, #417 Sói Biển Bạch Lang, #418 Cọc Gỗ Bạch Đằng, #419 Nước Triều Rút)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a scarred steppe vice-admiral in iron armor with two sabres (fantasy, not any real nation);
+2) a steppe marine soldier in fur with a round shield and a hooked spear (fantasy, not any real nation);
+3) a dark water spirit shaped like a swirling tide with grasping hands;
+4) a white wolf with a wet coat standing on a ship's bow, howling;
+5) rows of sharp wooden stakes emerging from a river at low tide, enemy ships stuck on them;
+6) a river tide pulling back fast, revealing mud and stakes, enemy boats tilting;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L71 (#420 Sông Bạch Đằng, #421 Cờ Lệnh Hưng Đạo, #422 Thuyền Nhẹ Dụ Địch, #423 Mưa Tên Hai Bờ, #424 Khải Hoàn Về Kinh, #425 Non Sông Thái Bình)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a wide river mouth at dawn between green hills, reeds along both banks;
+2) a commander's red triangular flag with gold edges on a carved pole, no writing on it;
+3) small boats luring a big enemy fleet deep into a narrow river;
+4) a rain of arrows flying from both river banks onto enemy ships;
+5) a joyful victory parade entering an ancient capital gate with banners and drums;
+6) a peaceful river valley at sunrise with rice fields, a small temple and boats, golden light;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+CHÂN DUNG NHÂN VẬT (1 ảnh)
+--------------------------
+ẢNH C16 - NHÂN VẬT CHƯƠNG 15 VÀ 16
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Trần Khánh Dư: a bold sea admiral in his forties with a dark blue and gold helmet, a confident half smile, a thin moustache;
+2) Nguyễn Khoái: a sturdy loyal general in his thirties with a red headband and a square jaw, steady eyes;
+3) Hải Lang Lương Tướng: a greedy steppe supply general with a round face, white fur hat and a thin braided beard, sly eyes (fantasy, not any real nation);
+4) Hắc Thủy Long: the head of a black sea serpent monster with glowing red eyes, wet scales and dripping fangs;
+5) Ô Lang Thủy Soái: a fearsome steppe naval admiral with a black and white wolf-fur helmet, a scar across his nose, cold eyes (fantasy, not any real nation);
+6) Huyền Trân: a graceful young Vietnamese princess around 17 with a golden hairpin and a soft sad smile (used in a later chapter).
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+NỀN CHƯƠNG (vẽ kín, mỗi lệnh dán nguyên)
+----------------------------------------
+ẢNH N18 - Chương 15 (Vân Đồn)
+A calm emerald bay at night among tall limestone islands, enemy cargo ships burning in the distance, small war boats with red sails hiding in the shadows of the rocks, moonlight on the water. Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark.
+
+ẢNH N19 - Chương 16 (Bạch Đằng)
+A wide river mouth at dawn during low tide, rows of sharp wooden stakes sticking out of the water, big enemy war ships stuck and tilting on the stakes, small boats and soldiers in the reeds on both banks, red sky. Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark.
+
+
+DANH SÁCH LÁ (để anh đối chiếu, không dán vào Gemini)
+----------------------------------------------------
+#378 Yết Kiêu – Danh Tướng, 2400/2000, Rất hiếm
+#379 Thợ Lặn Đục Thuyền – Chiến Binh, 1500/1100, Thường
+#380 Trần Khánh Dư – Danh Tướng, 2700/2200, Rất hiếm
+#381 Người Bán Than – Chiến Binh, 1100/1400, Thường
+#382 Vân Đồn Phá Lương – Danh Tướng, 3500/2800, Huyền thoại · gắn 3 trang bị, Huyền thoại
+#383 Nguyễn Khoái – Danh Tướng, 2300/2000, Hiếm
+#384 Thuyền Nhẹ Vân Đồn – Chiến Binh, 1600/1300, Thường
+#385 Quân Thánh Dực – Chiến Binh, 1700/1300, Thường
+#386 Rồng Mẹ Hạ Long – Rồng · Thủy Tộc, 2800/2400, Rất hiếm
+#387 Cá Ông Biển Đông – Rồng · Thủy Tộc, 2000/2400, Hiếm
+#388 Hải Âu Vân Đồn – Chim Muông, 1100/900, Thường
+#389 Rùa Biển Vịnh Rồng – Rồng · Thủy Tộc, 1200/2000, Thường
+#390 Hải Lang Lương Tướng – Bắc Triều, 2600/2200, Rất hiếm
+#391 Thuyền Lương Bạch Lang – Bắc Triều, 1400/2200, Thường
+#392 Lính Chèo Bạch Lang – Bắc Triều, 1500/1200, Thường
+#393 Hắc Thủy Long – Yêu Ma, 2700/2300, Rất hiếm
+#394 Cá Mập Đen – Linh Thú, 1800/1300, Hiếm
+#395 Ma Sương Biển – Yêu Ma, 1700/1500, Thường
+#396 Đục Thuyền Đáy Biển – Bẫy: phá lá Rồng · Thủy Tộc hoặc Bắc Triều vừa tấn công, Rất hiếm
+#397 Đốt Thuyền Lương – Phép: trừ 1000 máu đối thủ, Hiếm
+#398 Vịnh Vân Đồn – Địa hình: Rồng · Thủy Tộc và Chiến Binh +400, Bắc Triều −400, Hiếm
+#399 Gánh Than Lập Công – Trang bị: +700 công và thủ cho Chiến Binh, Danh Tướng, Hiếm
+#400 Cá Ông Cứu Người – Bẫy: chặn đòn đánh, hồi 500 máu, Thường
+#401 Sóng Dữ Vịnh Rồng – Phép: phá mọi lá quái của đối thủ có thủ dưới 1500, Rất hiếm
+#402 Trần Hưng Đạo Bạch Đằng – Danh Tướng, 3600/3000, Huyền thoại · gắn 3 trang bị, Huyền thoại
+#403 Dân Làng Đẽo Cọc – Chiến Binh, 1200/1600, Thường
+#404 Lão Ngư Xem Con Nước – Chiến Binh, 1000/1700, Hiếm
+#405 Thủy Quân Đông A – Chiến Binh, 1800/1400, Hiếm
+#406 Hồn Ngô Quyền – Thần Linh, 3000/2700, Rất hiếm
+#407 Phục Binh Hai Bờ – Chiến Binh, 1600/1500, Thường
+#408 Thuyền Mồi Nhử – Chiến Binh, 1300/1100, Thường
+#409 Trần Nhân Tông Ra Trận – Danh Tướng, 2800/2400, Rất hiếm
+#410 Voi Chiến Yên Hưng – Linh Thú, 2100/1900, Hiếm
+#411 Chim Cắt Bạch Đằng – Chim Muông, 1500/1000, Thường
+#412 Ô Lang Thủy Soái – Bắc Triều, 3300/2700, Huyền thoại
+#413 Chiến Thuyền Bạch Lang – Bắc Triều, 2000/1900, Hiếm
+#414 Bạch Lang Phó Soái – Bắc Triều, 2400/2000, Rất hiếm
+#415 Lính Thủy Bạch Lang – Bắc Triều, 1600/1300, Thường
+#416 Ma Thủy Triều – Yêu Ma, 2000/1700, Hiếm
+#417 Sói Biển Bạch Lang – Linh Thú, 1700/1300, Thường
+#418 Cọc Gỗ Bạch Đằng – Bẫy: phá lá tấn công; nếu là Bắc Triều thì phá thêm lá quái yếu nhất của đối thủ, Rất hiếm
+#419 Nước Triều Rút – Phép: mọi lá quái của đối thủ −500 công và thủ, Hiếm
+#420 Sông Bạch Đằng – Địa hình: Chiến Binh và Danh Tướng +500, Bắc Triều −500, Rất hiếm
+#421 Cờ Lệnh Hưng Đạo – Trang bị: +1000 công và thủ cho Danh Tướng, Rất hiếm
+#422 Thuyền Nhẹ Dụ Địch – Bẫy: phá lá Bắc Triều vừa tấn công, mạnh đến đâu cũng vậy, Hiếm
+#423 Mưa Tên Hai Bờ – Phép: phá lá quái yếu nhất của đối thủ, Thường
+#424 Khải Hoàn Về Kinh – Phép: hồi 2000 máu, Thường
+#425 Non Sông Thái Bình – Phép: mọi lá quái của mình +500 công và thủ, hồi 1000 máu, Rất hiếm
+
+Dung hợp mới: Trần Khánh Dư + Thợ Lặn Đục Thuyền → Vân Đồn Phá Lương. Trần Hưng Đạo (#336) + Hồn Ngô Quyền → Trần Hưng Đạo Bạch Đằng.

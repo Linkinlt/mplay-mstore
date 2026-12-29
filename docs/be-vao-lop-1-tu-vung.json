@@ -1,0 +1,242 @@
+[
+ [
+  "T1",
+  "Gia đình",
+  [
+   "ông",
+   "bà",
+   "bố",
+   "mẹ",
+   "chị gái",
+   "em bé"
+  ]
+ ],
+ [
+  "T2",
+  "Đồ ăn",
+  [
+   "bát cơm",
+   "bát phở",
+   "bánh mì",
+   "bánh chưng",
+   "quả trứng",
+   "cốc sữa"
+  ]
+ ],
+ [
+  "T3",
+  "Hoa quả",
+  [
+   "quả cam",
+   "quả chuối",
+   "quả táo",
+   "quả xoài",
+   "dưa hấu",
+   "chùm nho"
+  ]
+ ],
+ [
+  "T4",
+  "Hoa quả",
+  [
+   "quả dứa",
+   "quả bưởi",
+   "quả na",
+   "quả ổi",
+   "chôm chôm",
+   "quả dừa"
+  ]
+ ],
+ [
+  "T5",
+  "Rau củ",
+  [
+   "cà rốt",
+   "cà chua",
+   "khoai tây",
+   "bắp ngô",
+   "bí ngô",
+   "bắp cải"
+  ]
+ ],
+ [
+  "T6",
+  "Con vật nuôi",
+  [
+   "con mèo",
+   "con chó",
+   "con gà",
+   "con vịt",
+   "con lợn",
+   "con bò"
+  ]
+ ],
+ [
+  "T7",
+  "Con vật nuôi",
+  [
+   "con trâu",
+   "con ngựa",
+   "con dê",
+   "con thỏ",
+   "con chim",
+   "con cá"
+  ]
+ ],
+ [
+  "T8",
+  "Con vật trong rừng",
+  [
+   "con voi",
+   "con hổ",
+   "con khỉ",
+   "con gấu",
+   "sư tử",
+   "hươu cao cổ"
+  ]
+ ],
+ [
+  "T9",
+  "Con vật nhỏ",
+  [
+   "con ong",
+   "con bướm",
+   "con kiến",
+   "con ốc",
+   "con cua",
+   "con tôm"
+  ]
+ ],
+ [
+  "T10",
+  "Dưới nước",
+  [
+   "con rùa",
+   "cá heo",
+   "con ếch",
+   "bạch tuộc",
+   "sao biển",
+   "cá voi"
+  ]
+ ],
+ [
+  "T11",
+  "Bầu trời",
+  [
+   "mặt trời",
+   "mặt trăng",
+   "ngôi sao",
+   "đám mây",
+   "cầu vồng",
+   "hạt mưa"
+  ]
+ ],
+ [
+  "T12",
+  "Thiên nhiên",
+  [
+   "ngọn núi",
+   "biển",
+   "dòng sông",
+   "cái cây",
+   "chiếc lá",
+   "hòn đá"
+  ]
+ ],
+ [
+  "T13",
+  "Hoa",
+  [
+   "hoa hồng",
+   "hoa sen",
+   "hoa mai",
+   "hoa đào",
+   "hướng dương",
+   "hoa cúc"
+  ]
+ ],
+ [
+  "T14",
+  "Màu sắc",
+  [
+   "màu đỏ",
+   "màu vàng",
+   "màu xanh lá",
+   "màu xanh dương",
+   "màu tím",
+   "màu hồng"
+  ]
+ ],
+ [
+  "T15",
+  "Màu sắc",
+  [
+   "màu cam",
+   "màu nâu",
+   "màu đen",
+   "màu trắng",
+   "màu xám",
+   "hộp màu"
+  ]
+ ],
+ [
+  "T16",
+  "Trường lớp",
+  [
+   "quyển vở",
+   "bút chì",
+   "cặp sách",
+   "thước kẻ",
+   "cô giáo",
+   "trường học"
+  ]
+ ],
+ [
+  "T17",
+  "Đồ vật trong nhà",
+  [
+   "cái bàn",
+   "cái ghế",
+   "cái giường",
+   "cái cốc",
+   "cái bát",
+   "đôi đũa"
+  ]
+ ],
+ [
+  "T18",
+  "Đồ vật trong nhà",
+  [
+   "cái quạt",
+   "cái đèn",
+   "đồng hồ",
+   "ti vi",
+   "cái ô",
+   "đôi dép"
+  ]
+ ],
+ [
+  "T19",
+  "Xe cộ",
+  [
+   "xe đạp",
+   "xe máy",
+   "ô tô",
+   "xe buýt",
+   "tàu hỏa",
+   "máy bay"
+  ]
+ ],
+ [
+  "T20",
+  "Đồ chơi",
+  [
+   "quả bóng",
+   "con diều",
+   "búp bê",
+   "gấu bông",
+   "con quay",
+   "cái trống"
+  ]
+ ]
+]

@@ -3,6 +3,14 @@
     android:installLocation="auto"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Android 11+: let the app see speech engines (Google TTS reads questions in web games) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <package android:name="com.google.android.tts" />
+    </queries>
+
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />

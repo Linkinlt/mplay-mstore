@@ -1,0 +1,257 @@
+LỆNH TẠO HÌNH CHO PHẦN "HỌC TIẾNG VIỆT" – GAME "BÉ VÀO LỚP 1" (dán vào Gemini)
+=======================================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh. Mỗi lần chỉ dán 1 ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Trong ảnh tuyệt đối không có chữ (để bé phải tự điền). Lỡ có chữ thì bảo Gemini: "remove all text".
+4. Cần làm 22 ảnh: 20 ảnh từ vựng (T1–T20, đủ 120 từ), 1 ảnh bé Na (NA2), 1 nền lớp học (B1).
+5. Đặt tên file theo số ảnh (T1, T2…) thì tốt, không đặt cũng được, em tự nhận ra.
+6. Xong gom vào 1 file zip gửi em.
+
+Cách chơi phần Tiếng Việt (để anh nắm):
+- Hiện 1 hình (ví dụ con mèo) và chữ có ô trống: "con m_o". Giọng đọc: "Đây là con gì? Con mèo."
+- Bé chọn chữ cái trong bảng chữ để điền vào ô trống, có nút ⌫ xoá lại.
+- Dễ: thiếu 1–2 chữ cái (+1 sao). Vừa: thiếu 3–4 chữ cái (+2 sao). Khó: để trống cả từ, bé tự ghép (+3 sao). Sai: −1 sao.
+- Chọn được CHỮ THƯỜNG hoặc CHỮ HOA. Chủ đề ngẫu nhiên từ 120 từ dưới đây.
+- Toán cũng đổi: Dễ +1 sao, Vừa +2 sao, Khó +3 sao, sai −1 sao.
+
+ẢNH TỪ VỰNG (20 ảnh, 120 từ)
+----------------------------
+ẢNH T1 – Gia đình (ông, bà, bố, mẹ, chị gái, em bé)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a kind Vietnamese grandfather with white hair and a short white beard, smiling, wearing a simple brown shirt;
+2) a sweet Vietnamese grandmother with grey hair in a bun, wearing a purple áo bà ba, smiling;
+3) a friendly young Vietnamese father in a blue shirt, waving;
+4) a gentle young Vietnamese mother with long black hair in a pink blouse, smiling;
+5) a 10-year-old Vietnamese girl with a ponytail in a school uniform, holding a book;
+6) a chubby happy baby sitting, wearing a yellow onesie;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T2 – Đồ ăn (bát cơm, bát phở, bánh mì, bánh chưng, quả trứng, cốc sữa)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a bowl of steaming white rice with chopsticks on top;
+2) a bowl of Vietnamese pho noodle soup with herbs and beef slices;
+3) a Vietnamese baguette sandwich;
+4) a square green sticky rice cake wrapped in leaves tied with bamboo strings;
+5) a white egg and a brown egg side by side;
+6) a glass of fresh milk;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T3 – Hoa quả (quả cam, quả chuối, quả táo, quả xoài, dưa hấu, chùm nho)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an orange with one green leaf;
+2) a bunch of yellow bananas;
+3) a shiny red apple with a leaf;
+4) a ripe yellow mango;
+5) a slice of watermelon, red with black seeds;
+6) a bunch of purple grapes;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T4 – Hoa quả (quả dứa, quả bưởi, quả na, quả ổi, chôm chôm, quả dừa)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a pineapple;
+2) a big green-yellow pomelo;
+3) a green custard apple (sugar apple) with bumpy skin;
+4) a green guava, one cut in half showing pink inside;
+5) a cluster of red hairy rambutans;
+6) a green coconut with a straw;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T5 – Rau củ (cà rốt, cà chua, khoai tây, bắp ngô, bí ngô, bắp cải)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an orange carrot with green leaves;
+2) a red tomato;
+3) two brown potatoes;
+4) a yellow corn cob half wrapped in green husk;
+5) a round orange pumpkin;
+6) a round green cabbage;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T6 – Con vật nuôi (con mèo, con chó, con gà, con vịt, con lợn, con bò)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a cute orange tabby cat sitting;
+2) a cute brown puppy sitting and wagging its tail;
+3) a red and gold rooster;
+4) a white duck;
+5) a cute pink pig;
+6) a brown and white cow;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T7 – Con vật nuôi (con trâu, con ngựa, con dê, con thỏ, con chim, con cá)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a grey water buffalo with big curved horns;
+2) a brown horse;
+3) a white goat with small horns;
+4) a white rabbit with long ears holding a carrot;
+5) a small blue and yellow bird;
+6) a cute orange goldfish;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T8 – Con vật trong rừng (con voi, con hổ, con khỉ, con gấu, sư tử, hươu cao cổ)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a grey elephant with its trunk up;
+2) a cute tiger cub;
+3) a playful brown monkey holding a banana;
+4) a brown bear standing;
+5) a lion with a big golden mane;
+6) a tall giraffe;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T9 – Con vật nhỏ (con ong, con bướm, con kiến, con ốc, con cua, con tôm)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a cute honey bee;
+2) a colorful butterfly;
+3) a red ant;
+4) a snail with a spiral shell;
+5) a red crab;
+6) an orange shrimp;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T10 – Dưới nước (con rùa, cá heo, con ếch, bạch tuộc, sao biển, cá voi)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a green turtle;
+2) a smiling blue dolphin jumping;
+3) a green frog sitting;
+4) a purple octopus;
+5) an orange starfish;
+6) a big blue whale spouting water;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T11 – Bầu trời (mặt trời, mặt trăng, ngôi sao, đám mây, cầu vồng, hạt mưa)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a smiling yellow sun with rays;
+2) a crescent moon;
+3) a shining yellow star;
+4) a fluffy white cloud with a soft grey outline;
+5) a rainbow arc with small clouds at both ends;
+6) a grey rain cloud with falling raindrops;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T12 – Thiên nhiên (ngọn núi, biển, dòng sông, cái cây, chiếc lá, hòn đá)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a green mountain with a snowy top;
+2) a small sea scene with blue waves and a sandy beach in a round frame;
+3) a winding blue river between green banks in a round frame;
+4) a big green leafy tree;
+5) a single green leaf;
+6) a pile of grey stones;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T13 – Hoa (hoa hồng, hoa sen, hoa mai, hoa đào, hướng dương, hoa cúc)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a red rose;
+2) a pink lotus flower with a round leaf;
+3) a branch of yellow apricot blossoms;
+4) a branch of pink peach blossoms;
+5) a sunflower;
+6) a bunch of small white daisies;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T14 – Màu sắc (màu đỏ, màu vàng, màu xanh lá, màu xanh dương, màu tím, màu hồng)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a big round splash of pure red paint with a red crayon beside it;
+2) a big round splash of pure yellow paint with a yellow crayon beside it;
+3) a big round splash of pure green paint with a green crayon beside it;
+4) a big round splash of pure blue paint with a blue crayon beside it;
+5) a big round splash of pure purple paint with a purple crayon beside it;
+6) a big round splash of pure pink paint with a pink crayon beside it;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T15 – Màu sắc (màu cam, màu nâu, màu đen, màu trắng, màu xám, hộp màu)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a big round splash of pure orange paint with an orange crayon beside it;
+2) a big round splash of pure brown paint with a brown crayon beside it;
+3) a big round splash of pure black paint with a black crayon beside it;
+4) a big round splash of pure white paint with a soft grey outline and a white crayon beside it;
+5) a big round splash of pure grey paint with a grey crayon beside it;
+6) an open box of colorful crayons;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T16 – Trường lớp (quyển vở, bút chì, cặp sách, thước kẻ, cô giáo, trường học)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an open notebook with blank lined pages;
+2) a yellow pencil;
+3) a red school backpack;
+4) a wooden ruler;
+5) a kind young Vietnamese woman teacher in a white áo dài holding a book;
+6) a small cheerful yellow school building with a flag pole and a plain red flag;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T17 – Đồ vật trong nhà (cái bàn, cái ghế, cái giường, cái cốc, cái bát, đôi đũa)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a wooden table;
+2) a wooden chair;
+3) a small bed with a pillow and a blanket;
+4) a blue mug;
+5) an empty ceramic rice bowl with a blue pattern;
+6) a pair of wooden chopsticks;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T18 – Đồ vật trong nhà (cái quạt, cái đèn, đồng hồ, ti vi, cái ô, đôi dép)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) an electric standing fan;
+2) a desk lamp;
+3) a round wall clock;
+4) a television showing a blank light screen;
+5) an open colorful umbrella;
+6) a pair of sandals;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T19 – Xe cộ (xe đạp, xe máy, ô tô, xe buýt, tàu hỏa, máy bay)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a red bicycle;
+2) a scooter motorbike;
+3) a small blue car;
+4) a yellow bus;
+5) a train engine with two carriages;
+6) a white airplane;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH T20 – Đồ chơi (quả bóng, con diều, búp bê, gấu bông, con quay, cái trống)
+A 3x2 grid sheet of six separate cute illustrations for a Vietnamese first-grade picture dictionary, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a colorful ball;
+2) a diamond-shaped kite with a ribbon tail;
+3) a doll in a pink dress;
+4) a teddy bear;
+5) a wooden spinning top;
+6) a small toy drum with two sticks;
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH NA2 – Bé Na đi học (dùng cho phần Tiếng Việt và ảnh bìa)
+A 3x2 grid sheet of six full-body poses of the same cute 6-year-old Vietnamese girl named Na in every cell: big round brown eyes, rosy cheeks, small smile, black hair in two short pigtails tied with small red ribbons, chibi proportions with a big head, wearing a white school shirt, a red neckerchief and a navy blue skirt, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) Na wearing a red school backpack, waving hello happily;
+2) Na holding an open picture book and reading aloud;
+3) Na writing in a notebook with a pencil, sitting at a small desk;
+4) Na pointing one finger up with a bright idea face, a small light bulb above her head;
+5) Na looking a little sad but encouraging, hugging a book;
+6) Na proudly holding up a gold medal with a red ribbon.
+Style: cute 3D cartoon render like a premium kids' picture book app, soft pastel colors, glossy toy-like materials, soft studio light, clean outline, each subject alone and centered in its own cell, same scale and same lighting in every cell, on a plain flat light grey background (#d9d9d9), no frame, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH B1 – Nền lớp học (vẽ kín)
+A bright cheerful first-grade classroom seen from the front, a big green chalkboard that is completely blank, small wooden desks, colorful paper decorations with no writing, a window with sunshine and green trees outside, potted plants. Wide 16:9, filling the whole image, cute 3D cartoon render like a premium kids' app, soft pastel colors, soft light, no characters, no text, no letters, no numbers, no logo, no watermark.
+
+
+DANH SÁCH 120 TỪ (để anh đối chiếu, không dán vào Gemini)
+-------------------------------------------------------
+T1 Gia đình: ông, bà, bố, mẹ, chị gái, em bé
+T2 Đồ ăn: bát cơm, bát phở, bánh mì, bánh chưng, quả trứng, cốc sữa
+T3 Hoa quả: quả cam, quả chuối, quả táo, quả xoài, dưa hấu, chùm nho
+T4 Hoa quả: quả dứa, quả bưởi, quả na, quả ổi, chôm chôm, quả dừa
+T5 Rau củ: cà rốt, cà chua, khoai tây, bắp ngô, bí ngô, bắp cải
+T6 Con vật nuôi: con mèo, con chó, con gà, con vịt, con lợn, con bò
+T7 Con vật nuôi: con trâu, con ngựa, con dê, con thỏ, con chim, con cá
+T8 Con vật trong rừng: con voi, con hổ, con khỉ, con gấu, sư tử, hươu cao cổ
+T9 Con vật nhỏ: con ong, con bướm, con kiến, con ốc, con cua, con tôm
+T10 Dưới nước: con rùa, cá heo, con ếch, bạch tuộc, sao biển, cá voi
+T11 Bầu trời: mặt trời, mặt trăng, ngôi sao, đám mây, cầu vồng, hạt mưa
+T12 Thiên nhiên: ngọn núi, biển, dòng sông, cái cây, chiếc lá, hòn đá
+T13 Hoa: hoa hồng, hoa sen, hoa mai, hoa đào, hướng dương, hoa cúc
+T14 Màu sắc: màu đỏ, màu vàng, màu xanh lá, màu xanh dương, màu tím, màu hồng
+T15 Màu sắc: màu cam, màu nâu, màu đen, màu trắng, màu xám, hộp màu
+T16 Trường lớp: quyển vở, bút chì, cặp sách, thước kẻ, cô giáo, trường học
+T17 Đồ vật trong nhà: cái bàn, cái ghế, cái giường, cái cốc, cái bát, đôi đũa
+T18 Đồ vật trong nhà: cái quạt, cái đèn, đồng hồ, ti vi, cái ô, đôi dép
+T19 Xe cộ: xe đạp, xe máy, ô tô, xe buýt, tàu hỏa, máy bay
+T20 Đồ chơi: quả bóng, con diều, búp bê, gấu bông, con quay, cái trống
