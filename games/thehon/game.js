@@ -122,7 +122,7 @@
       });
       h += "</div>";
     });
-    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 17 – Huyền Trân Công Chúa sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
+    if (S.prog >= STEPS.length) h += '<p class="note">Hết phần hiện có. Chương 19 – Bình Ngô Đại Cáo sẽ có ở bản sau. Vào ⚔ Đấu tự do để cày bài nhé!</p>';
     $("chapList").innerHTML = h;
     MP.show("story");
     var cur = document.querySelector('#chapList [data-i="' + Math.min(S.prog, STEPS.length - 1) + '"]');
@@ -592,6 +592,9 @@
     phamngulao: "phamngulao", binhtrong: "binhtrong", haksa: "haksa", nhatduat: "nhatduat", quangkhai: "quangkhai", yetkieu: "yetkieu",
     trankhanhdu: "trankhanhdu", haiquai: "haiquai", nguyenkhoai: "nguyenkhoai", bachlangtt15: "bachlangtt", luongtuong: "luongtuong",
     hungdao16: "hungdao", laongu16: "laongu", trannhantong16: "trannhantong", phamngulao16: "phamngulao", thieuchu16: "thieuchu", olang: "olang", huyentran: "huyentran",
+    dieungu: "dieungu", macdinhchi: "macdinhchi", huyentran17: "huyentran", chiemvuong: "chiemvuong", trankhacchung: "trankhacchung", tesu: "tesu",
+    chuvanan: "chuvanan", hoatuong: "hoatuong", thodong: "thodong", trankhatchan: "trankhatchan", thieuchu18: "thieuchu", hoalongvuong: "hoalongvuong",
+    honguyentrung: "honguyentrung", nguyentrai: "nguyentrai",
     dinhbolinh: "dinhbolinh", docanhthac: "docanhthac", dinhtienhoang: "dinhtienhoang", lehoan: "lehoan", duongvannga: "duongvannga", hauho: "hauho" };
   // ------------------------------------------------------------------ cursor & info panel
   function rowLen(r) { return r === 4 ? G.view.sides[0].hand.length + 1 : 5; }
@@ -984,7 +987,7 @@
     if (delay) setTimeout(go, delay); else go();
   }
   var BIG_FX = { rt: "rong", lt: "ho", cm: "phuong", tl: "nui", cc: "tre", bt: "ky", ds: "bua", ym: "bua", cb: "tre", dt: "ky" };
-  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field", fDoiDo: "field", fVanMieu: "field", fNhuNguyet: "field", fDongA: "field", longmach: "equip", puppet: "equip", thudo: "equip", counter: "curse", tower: "heal", hich: "equip", dienhong: "heal", tattoo: "equip", quy: "equip", hamtu: "curse", fChuongDuong: "field", fVanDon: "field", fBachDang16: "field", unseal: "wind", strike: "sam", bag: "vortex", nqsh: "shield" };
+  var SPELL_FX = { heal1000: "heal", heal2000: "heal", burn500: "arrows", burn1000: "sam", flood: "flood", rally: "equip", wind: "wind", fTan: "field", fHong: "field", fCoLoa: "field", volley: "arrows", drum300: "equip", fNua: "field", fVanXuan: "field", fDaTrach: "field", roar: "wind", drum500: "equip", heal2500: "heal", ebb: "flood", reed: "equip", unite: "heal", fTrieu: "field", fHoaLu: "field", fDoiDo: "field", fVanMieu: "field", fNhuNguyet: "field", fDongA: "field", longmach: "equip", puppet: "equip", thudo: "equip", counter: "curse", tower: "heal", hich: "equip", dienhong: "heal", tattoo: "equip", quy: "equip", hamtu: "curse", fChuongDuong: "field", fVanDon: "field", fBachDang16: "field", fOLy: "field", fQuocTuGiam: "field", unseal: "wind", strike: "sam", bag: "vortex", nqsh: "shield" };
   var TRAP_FX = { ambush: "spikes", stakes: "spikes", spikes: "spikes", mask: "shield", web: "curse", turn: "wind", rocks: "nui", swamp: "flood", bachdang: "spikes", feign: "shield", bridge: "flood", wall: "shield", bell: "wind", retreat: "shield" };
   function floatNum(p, text, heal) { var e = fxEl(text, "num" + (heal ? " heal" : ""), p.x - 40, p.y - 30); kill(e, 1000); }
   function shake() { var r = $("root"); r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); }
