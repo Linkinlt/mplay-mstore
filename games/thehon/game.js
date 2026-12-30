@@ -927,7 +927,9 @@
       (S.coll[id] === 1 ? '<br><span style="color:#5aff8a">✨ Lá mới!</span>' : "<br>Đang có ×" + S.coll[id]) + "</div></div>" +
       (newF.length ? '<div style="margin-top:4px;font-size:14px">📗 Công thức mới: ' + newF.slice(0, 4).map(function (f) { return C[f[2]].name; }).join(", ") + (newF.length > 4 ? "…" : "") + " (xem 🔥 Sổ dung hợp)</div>" : "");
     var next = function () { if (firstStory) scene(STEPS[story].step.post, storyScreen, THV.CHAPTERS[STEPS[story].ch].n); else after(); };
-    MP.dialog("🏆 Chiến thắng!", h, [["▶ Tiếp", next], ["🔁 Đấu lại", function () { startDuel(G.key, G.opt); }]], { html: true, onCancel: next });
+    var again = ["🔁 Đấu lại", function () { startDuel(G.key, G.opt); }];
+    // farming a duel again: "Đấu lại" comes first so OK replays at once; the first story win goes on with the story
+    MP.dialog("🏆 Chiến thắng!", h, firstStory ? [["▶ Tiếp", next], again] : [again, ["↩ Về", next]], { html: true, onCancel: next });
   }
 
   // ================================================================== animations
