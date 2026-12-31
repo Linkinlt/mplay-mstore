@@ -1,0 +1,506 @@
+[
+[
+474,
+"Hồ Quý Ly",
+"Danh Tướng, 2600/2300",
+"R",
+"a stern powerful old regent in purple and gold court robes, holding a jade tablet, sharp ambitious eyes"
+],
+[
+475,
+"Hồ Nguyên Trừng",
+"Danh Tướng, 2300/2000",
+"R",
+"a young inventor-general in a brown robe and light armor, holding a small bronze cannon model and a scroll of drawings"
+],
+[
+476,
+"Lính Thần Cơ",
+"Chiến Binh, 1800/1300",
+"H",
+"a soldier aiming a long bronze hand-cannon, smoke curling from the barrel"
+],
+[
+477,
+"Thần Cơ Hồ Nguyên Trừng",
+"Danh Tướng, 3500/2800, Huyền thoại",
+"L",
+"a young general commanding a row of big bronze cannons firing at once from a stone citadel wall, fire and smoke"
+],
+[
+478,
+"Thợ Xây Thành Đá",
+"Chiến Binh, 1200/1800",
+"T",
+"a mason carrying a huge carved stone block on his back"
+],
+[
+479,
+"Nguyễn Phi Khanh",
+"Danh Tướng, 2000/2400",
+"H",
+"a gentle middle-aged scholar official in a dark green robe and black hat, holding a book"
+],
+[
+480,
+"Quân Đa Bang",
+"Chiến Binh, 1500/1500",
+"T",
+"a soldier with a long spear and a wooden shield guarding a riverside fortress"
+],
+[
+481,
+"Voi Trận Đa Bang",
+"Linh Thú, 2100/1900",
+"H",
+"a war elephant in bronze armor plates with a small tower on its back"
+],
+[
+482,
+"Nguyễn Trãi Thư Sinh",
+"Danh Tướng, 1900/2200",
+"R",
+"a young scholar around 20 in a white robe and black hat, holding a brush and a bundle of scrolls, determined eyes"
+],
+[
+483,
+"Hắc Long Đại Tướng",
+"Bắc Triều, 3300/2700",
+"L",
+"a huge invading commander in black lacquered armor with a black dragon helmet, holding a long halberd (fantasy army, not any real nation)"
+],
+[
+484,
+"Hắc Long Phó Tướng",
+"Bắc Triều, 2500/2100",
+"R",
+"an invading vice-general in black and silver armor with two maces (fantasy army, not any real nation)"
+],
+[
+485,
+"Hắc Long Kỵ Binh",
+"Bắc Triều, 1800/1400",
+"T",
+"an armored cavalryman on a black horse with a dragon banner (fantasy army, not any real nation)"
+],
+[
+486,
+"Hắc Long Hỏa Khí",
+"Bắc Triều, 1700/1300",
+"H",
+"an invading soldier with a fire lance shooting flames (fantasy army, not any real nation)"
+],
+[
+487,
+"Hắc Long Bộ Binh",
+"Bắc Triều, 1500/1300",
+"T",
+"an invading foot soldier with a square shield and a saber (fantasy army, not any real nation)"
+],
+[
+488,
+"Quan Thu Thuế Hắc Long",
+"Bắc Triều, 1200/1500",
+"T",
+"a greedy tax official in black robes holding an abacus and a bag of coins (fantasy army, not any real nation)"
+],
+[
+489,
+"Rồng Đen Phương Bắc",
+"Yêu Ma, 2800/2300",
+"R",
+"a black dragon made of smoke with red glowing eyes coiling in dark clouds"
+],
+[
+490,
+"Ma Đầu Thiết Giáp",
+"Yêu Ma, 1900/1600",
+"T",
+"an empty suit of black iron armor moving by itself, ghost fire in the helmet"
+],
+[
+491,
+"Chim Đỗ Quyên",
+"Chim Muông, 1200/1000",
+"T",
+"a small brown cuckoo bird calling sadly on a bare branch"
+],
+[
+492,
+"Thành Đá Tây Đô",
+"Địa hình: Chiến Binh và Danh Tướng +400, Bắc Triều −300",
+"H",
+"a massive ancient stone citadel gate made of huge grey blocks, green hills behind"
+],
+[
+493,
+"Thần Cơ Nhả Đạn",
+"Phép: phá lá quái yếu nhất của đối thủ",
+"H",
+"bronze cannons blasting from a citadel wall, cannonballs flying"
+],
+[
+494,
+"Lời Cha Dặn Ải Nam Quan",
+"Phép: mọi lá quái của mình +500 công và thủ, hồi 1000 máu",
+"R",
+"an old father in chains saying farewell to his young son at a mountain border pass, misty sad light"
+],
+[
+495,
+"Tiền Giấy Thông Bảo",
+"Phép: hồi 2000 máu",
+"T",
+"a stack of old paper banknotes with dragon and cloud patterns, no writing"
+],
+[
+496,
+"Tường Thành Đa Bang",
+"Bẫy: chặn đòn đánh, lá tấn công −500 công",
+"H",
+"a tall earthen and wooden fortress wall by a river with spikes"
+],
+[
+497,
+"Hắc Long Vây Thành",
+"Phép: mọi lá quái của đối thủ −500 công và thủ",
+"T",
+"a dark army with black dragon banners surrounding a stone citadel"
+],
+[
+498,
+"Lê Lợi",
+"Danh Tướng, 2700/2500",
+"R",
+"a strong farmer-leader in his thirties in simple brown clothes and light leather armor, holding a sword, looking toward the forest"
+],
+[
+499,
+"Nghĩa Quân Lam Sơn",
+"Chiến Binh, 1500/1300",
+"T",
+"a rebel soldier in a brown tunic with a bamboo spear and a straw hat"
+],
+[
+500,
+"Mười Tám Người Lũng Nhai",
+"Chiến Binh, 1700/1700",
+"H",
+"a group of loyal men kneeling in a circle in a forest clearing swearing an oath around a bowl of wine"
+],
+[
+501,
+"Lê Lai",
+"Danh Tướng, 2400/2200",
+"R",
+"a brave loyal general in a leader's golden robe over armor, charging forward on a horse"
+],
+[
+502,
+"Lê Lai Liều Mình Cứu Chúa",
+"Danh Tướng, 3300/3000, Huyền thoại",
+"L",
+"a hero in a golden leader's robe riding straight into an enemy army alone to draw them away, glowing with courage"
+],
+[
+503,
+"Nguyễn Trãi Mưu Sĩ",
+"Danh Tướng, 2200/2600",
+"R",
+"a wise strategist in his forties in a dark blue robe, writing a letter by candlelight, calm brilliant eyes"
+],
+[
+504,
+"Lê Thận Kéo Lưới",
+"Chiến Binh, 1300/1400",
+"T",
+"a fisherman pulling a net out of a river, a glowing sword blade caught in the net"
+],
+[
+505,
+"Nguyễn Chích",
+"Danh Tướng, 2300/2000",
+"H",
+"a sturdy general with a red headband pointing at a map of mountains"
+],
+[
+506,
+"Voi Rừng Lam Sơn",
+"Linh Thú, 2200/2000",
+"H",
+"a big forest elephant walking through jungle mist"
+],
+[
+507,
+"Hổ Núi Chí Linh",
+"Linh Thú, 1900/1500",
+"T",
+"a tiger prowling among rocks and ferns"
+],
+[
+508,
+"Chim Báo Tin Rừng Già",
+"Chim Muông, 1100/900",
+"T",
+"a green forest bird with a small letter tied to its leg"
+],
+[
+509,
+"Thanh Gươm Thuận Thiên",
+"Trang bị: +1000 công và thủ cho Danh Tướng",
+"R",
+"a legendary glowing sword with a jade-green blade and a carved golden hilt, no writing"
+],
+[
+510,
+"Hắc Long Thám Tướng",
+"Bắc Triều, 2600/2100",
+"R",
+"a cunning invading hunter general in black armor with a spyglass and a long whip (fantasy army, not any real nation)"
+],
+[
+511,
+"Hắc Long Truy Binh",
+"Bắc Triều, 1700/1300",
+"T",
+"an invading soldier with a torch searching through the jungle (fantasy army, not any real nation)"
+],
+[
+512,
+"Chó Săn Hắc Long",
+"Linh Thú, 1600/1100",
+"T",
+"a fierce black hunting dog with a spiked collar"
+],
+[
+513,
+"Ma Rừng Chí Linh",
+"Yêu Ma, 1900/1600",
+"H",
+"a twisted tree spirit with glowing eyes and grasping branch arms"
+],
+[
+514,
+"Hắc Long Cung Thủ",
+"Bắc Triều, 1600/1200",
+"T",
+"an invading archer in black armor drawing a crossbow (fantasy army, not any real nation)"
+],
+[
+515,
+"Ma Đói Mất Mùa",
+"Yêu Ma, 1700/1500",
+"T",
+"a thin grey hunger ghost floating over a dry rice field"
+],
+[
+516,
+"Kiến Ăn Chữ Mật",
+"Phép: mọi lá quái của mình +500 công, phá 1 lá bẫy úp của đối thủ",
+"R",
+"ants marching on big green leaves forming glowing golden patterns, a honey pot beside, no readable letters"
+],
+[
+517,
+"Rừng Núi Lam Sơn",
+"Địa hình: Chiến Binh và Linh Thú +400, Bắc Triều −400",
+"H",
+"a deep green mountain jungle with mist, waterfalls and a hidden camp"
+],
+[
+518,
+"Lưỡi Gươm Trong Lưới",
+"Phép: phá lá quái yếu nhất của đối thủ",
+"T",
+"a fishing net glowing with light, a sword blade shining inside"
+],
+[
+519,
+"Cơm Nắm Lá Rừng",
+"Phép: hồi 2000 máu",
+"T",
+"rice balls wrapped in green leaves on a bamboo tray"
+],
+[
+520,
+"Phục Kích Rừng Già",
+"Bẫy: phá lá Bắc Triều vừa tấn công, mạnh đến đâu cũng vậy",
+"H",
+"rebels hiding behind giant jungle trees with spears ready"
+],
+[
+521,
+"Lui Quân Chí Linh",
+"Bẫy: chặn đòn đánh, hồi 500 máu",
+"T",
+"rebel soldiers quietly retreating up a misty mountain path"
+],
+[
+522,
+"Trần Nguyên Hãn",
+"Danh Tướng, 2600/2200",
+"R",
+"a sharp general in blue and steel armor standing on a war boat, holding a spear"
+],
+[
+523,
+"Lê Sát",
+"Danh Tướng, 2500/2300",
+"R",
+"a fierce general in red armor with a big curved blade, battle cry"
+],
+[
+524,
+"Quân Thiết Đột",
+"Chiến Binh, 1800/1400",
+"H",
+"an elite shock trooper in iron armor charging with a long blade"
+],
+[
+525,
+"Voi Chiến Lam Sơn",
+"Linh Thú, 2400/2100",
+"R",
+"a giant war elephant in red and gold armor trumpeting, soldiers on its back"
+],
+[
+526,
+"Phục Binh Chi Lăng",
+"Chiến Binh, 1600/1500",
+"T",
+"a soldier hiding on a rocky mountain pass with a bow, ready to shoot"
+],
+[
+527,
+"Lê Thái Tổ",
+"Danh Tướng, 3700/3200, Huyền thoại",
+"L",
+"a victorious king in golden dragon robes and crown standing on a dragon boat on a green lake, raising a glowing jade sword toward the sky"
+],
+[
+528,
+"Rùa Vàng Hồ Gươm",
+"Thần Linh, 3000/3400, Huyền thoại",
+"L",
+"a giant golden turtle rising from a green lake holding a glowing sword in its mouth, misty light, a small red bridge in the background"
+],
+[
+529,
+"Dân Phu Gánh Lương",
+"Chiến Binh, 1100/1500",
+"T",
+"a villager carrying rice baskets on a shoulder pole for the army"
+],
+[
+530,
+"Ngạo Phong Tướng",
+"Bắc Triều, 3000/2400",
+"R",
+"an arrogant invading general in shining black armor on a horse, laughing, holding a long spear (fantasy army, not any real nation)"
+],
+[
+531,
+"Đông Quan Trấn Thủ",
+"Bắc Triều, 2600/2600",
+"R",
+"a worried invading commander in black armor standing on a citadel wall, gripping a sword (fantasy army, not any real nation)"
+],
+[
+532,
+"Hắc Long Viện Binh",
+"Bắc Triều, 1800/1500",
+"T",
+"an invading reinforcement soldier marching with a dragon flag (fantasy army, not any real nation)"
+],
+[
+533,
+"Hắc Long Thuyền Lương",
+"Bắc Triều, 1300/2000",
+"T",
+"a supply boat loaded with rice sacks and black dragon banners (fantasy army, not any real nation)"
+],
+[
+534,
+"Hắc Đế Chân Thân",
+"Yêu Ma, 3800/3200, Huyền thoại",
+"L",
+"the true form of a dark emperor demon: a giant shadow figure in black and gold armor with a crown of black flames and burning red eyes, dark storm around him"
+],
+[
+535,
+"Hắc Ma Long",
+"Yêu Ma, 2600/2200",
+"R",
+"a black demon dragon with bat wings and red fire breath"
+],
+[
+536,
+"Bóng Ma Đông Quan",
+"Yêu Ma, 1800/1500",
+"T",
+"a sad grey ghost soldier wandering on a citadel wall"
+],
+[
+537,
+"Quạ Đen Hắc Đế",
+"Chim Muông, 1300/900",
+"T",
+"a black crow with red eyes and a tiny crown"
+],
+[
+538,
+"Ải Chi Lăng",
+"Địa hình: Chiến Binh và Danh Tướng +500, Bắc Triều −500",
+"R",
+"a narrow mountain pass between steep limestone cliffs, a muddy road below"
+],
+[
+539,
+"Bình Ngô Đại Cáo",
+"Phép: mọi lá quái của mình +500 công và thủ, hồi 1000 máu",
+"R",
+"a great proclamation scroll unrolled in golden light before a cheering crowd, no readable writing"
+],
+[
+540,
+"Trả Gươm Hồ Tả Vọng",
+"Phép: mọi lá quái của mình +500 thủ, hồi 800 máu",
+"R",
+"a king on a dragon boat returning a glowing sword to a golden turtle in a misty lake"
+],
+[
+541,
+"Tốt Động Chúc Động",
+"Bẫy: phá lá tấn công; nếu là Bắc Triều thì phá thêm lá quái yếu nhất của đối thủ",
+"R",
+"enemy soldiers trapped in flooded fields and marshes, ambushers rising from the reeds"
+],
+[
+542,
+"Đầm Lầy Xương Giang",
+"Bẫy: lá tấn công sa lầy, mất lượt đánh",
+"H",
+"a muddy swamp with enemy horses stuck, broken banners"
+],
+[
+543,
+"Thư Dụ Hàng Thành",
+"Phép: mọi lá quái của đối thủ −500 công và thủ",
+"H",
+"an arrow carrying a rolled letter flying over a citadel wall"
+],
+[
+544,
+"Phá Vây Đông Quan",
+"Phép: phá 2 lá quái yếu (công ≤1500) của đối thủ",
+"T",
+"rebels breaking through a siege line with rams and ladders"
+],
+[
+545,
+"Hắc Đế Nổi Giận",
+"Phép: trừ 1000 máu đối thủ",
+"T",
+"a storm of black fire falling from a dark sky"
+]
+]
