@@ -1,0 +1,172 @@
+GAME BÓNG ĐÁ "TUYỆT CHIÊU SÂN CỎ" – KẾ HOẠCH + LỆNH TẠO HÌNH (Gemini)
+====================================================================
+(Tên game tạm đặt, anh muốn đổi cứ nói.)
+
+PHẦN A – KẾ HOẠCH
+-----------------
+
+Ý tưởng: trộn 3 kiểu game.
+  • Tsubasa: đối mặt thì có bảng lệnh (lừa / chuyền / sút / xoạc…), ngôi sao có tuyệt chiêu, có màn ảnh cắt cảnh.
+  • PES6 / Winning Eleven: trận đấu nhìn từ trên xuống, tự điều khiển người giữ bóng.
+  • Football Manager: chọn đội bất kỳ, mua bán, đổi người, xếp đội hình, đá cả mùa, lên hạng xuống hạng.
+
+1. CHẾ ĐỘ CHƠI
+  • Sự nghiệp HLV: chọn 1 đội bất kỳ, đá hết mùa, mùa sau đá tiếp (có lưu).
+  • Giao hữu nhanh: chọn 2 đội bất kỳ đá luôn.
+  • Luyện tập: mini-game để tăng chỉ số cầu thủ và kiếm tiền.
+  • (Sau này) Đấu online 2 người qua máy chủ VPS như các game Mplay khác.
+
+2. TRẬN ĐẤU
+  • Sân nhìn từ trên xuống, 11 đấu 11. Cầu thủ vẽ bằng code (người nhỏ kiểu chibi, màu áo theo đội, có số áo), nên máy yếu vẫn chạy nhẹ.
+  • Mình điều khiển người đang giữ bóng (remote hoặc phím ảo tròn như Xe Tăng). Máy tự chạy chỗ cho những người còn lại.
+  • Khi gặp cầu thủ đối phương, trận dừng lại và hiện bảng lệnh kiểu Tsubasa:
+      Tấn công:   Lừa bóng · Chuyền · Sút · Phối hợp 1-2 · Tuyệt chiêu
+      Phòng ngự:  Xoạc · Cắt bóng · Chặn sút · Áp sát
+      Thủ môn:    Bắt bóng · Đấm bóng · Lao ra
+  • Thắng hay thua tính theo chỉ số hai người, thể lực còn lại và một chút may rủi.
+  • Tuyệt chiêu tốn nhiều thể lực, có màn ảnh cắt cảnh, chữ to và rung màn hình.
+  • Mỗi hiệp dài 3–5 phút thật, chỉnh được tốc độ. Nút "Mô phỏng" để bỏ qua trận không muốn đá.
+  • Các trận khác cùng vòng máy tự tính theo chỉ số, có tỉ số và người ghi bàn.
+
+3. CẦU THỦ VÀ CHỈ SỐ
+  • Chỉ số từ 1 đến 99: Tốc độ · Lừa bóng · Chuyền · Sút · Đánh đầu · Xoạc · Cắt bóng · Chặn · Thể lực.
+    Thủ môn có thêm: Bắt bóng · Đấm bóng · Phản xạ.
+  • Mỗi người có: vị trí, tuổi, điểm tổng (OVR), giá, lương.
+  • Giá theo OVR và tuổi: chỉ số cao thì đắt, thấp thì rẻ, cầu thủ trẻ có tiềm năng thì giá cao hơn.
+  • Mỗi đội có 3–4 ngôi sao mang tuyệt chiêu riêng. Tên tuyệt chiêu do mình tự đặt, không lấy tên trong truyện Tsubasa.
+  • Dữ liệu: đội hình thật các đội Ngoại hạng Anh 2026/27, sau kỳ chuyển nhượng hè 2026.
+    Khi bắt tay làm, em sẽ tra cứu và lập danh sách. Chỉ số do em ước lượng theo phong độ.
+  • 20 đội Ngoại hạng 2026/27: Arsenal, Aston Villa, Bournemouth, Brentford, Brighton, Chelsea,
+    Coventry, Crystal Palace, Everton, Fulham, Hull City, Ipswich, Leeds, Liverpool, Man City, Man Utd,
+    Newcastle, Nottingham Forest, Sunderland, Tottenham. (3 đội mới lên: Coventry, Ipswich, Hull.)
+  • Lưu ý: tên thật của đội và cầu thủ dùng trong Mplay cho người nhà, người quen thì được.
+    Logo CLB thật và ảnh mặt thật thì KHÔNG dùng.
+    Em sẽ vẽ logo bằng màu áo cộng chữ viết tắt, chân dung dùng nhân vật anime không giống ai ngoài đời.
+    Có công tắc "tên thật / tên vui" giống PES6, để sau này đưa lên Google Play vẫn an toàn.
+
+4. QUẢN LÝ ĐỘI
+  • Tiền CLB: đội lớn nhiều tiền hơn.
+    Kiếm thêm bằng: thắng trận, thứ hạng cuối mùa, tiền cúp, luyện tập, bán cầu thủ.
+  • Chợ chuyển nhượng:
+      - Mua, bán, đổi người (có thể đổi kèm bù tiền).
+      - Đội máy cũng mua bán với nhau.
+      - Có kỳ chuyển nhượng mùa hè và tháng 1.
+  • Đội hình:
+      - 11 người đá chính và 7 dự bị.
+      - Sơ đồ 4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 5-3-2.
+      - Lối đá: Tấn công / Cân bằng / Phòng ngự.
+  • Thể lực giữa các trận, thẻ vàng, thẻ đỏ, treo giò. Chấn thương thêm ở bản sau.
+  • Phát triển: cầu thủ trẻ lên chỉ số nhanh, già giảm dần. Chỉ số tăng nhờ luyện tập và ra sân.
+
+5. GIẢI ĐẤU
+  • Ngoại hạng: 20 đội, 38 vòng, 3 đội cuối xuống hạng.
+  • Hạng Nhất: 24 đội, 46 vòng.
+      - 2 đội đầu lên thẳng.
+      - Play-off tranh suất thứ 3. Mùa 2026/27 giải thật mở rộng play-off xuống tới hạng 8, game làm theo luật mới này.
+      - 3 đội cuối xuống hạng, được thay bằng 3 đội hạng dưới do máy tạo.
+  • Cúp FA: loại trực tiếp, gồm cả 2 hạng. Thêm đội hạng dưới do máy tạo cho đủ vòng đấu.
+  • Cuối mùa: trao cúp, vua phá lưới, cầu thủ xuất sắc, mọi người thêm 1 tuổi, rồi sang mùa mới.
+
+6. LUYỆN TẬP (mini-game, mỗi ngày chơi có giới hạn)
+  • Sút phạt: canh hướng và lực qua hàng rào người.
+  • Lừa qua cọc: bấm đúng nhịp.
+  • Chuyền trúng đích.
+  • Thủ môn bắt bóng.
+  • Xoạc đúng lúc.
+  Chọn 1 cầu thủ để tập: tăng kinh nghiệm chỉ số và được tiền thưởng.
+
+7. CHIA ĐỢT LÀM
+  • Bản beta 0.1:
+      - 20 đội Ngoại hạng với dữ liệu cầu thủ.
+      - Giao hữu.
+      - Sự nghiệp 1 mùa Ngoại hạng.
+      - Mua và bán cầu thủ.
+      - Trận đấu có bảng lệnh và khoảng 12 tuyệt chiêu mẫu.
+      - 2 mini-game luyện tập.
+  • Bản 0.2:
+      - Hạng Nhất 24 đội, lên hạng, xuống hạng, play-off.
+      - Cúp FA.
+      - Đổi người.
+      - Đủ tuyệt chiêu cho 3–4 ngôi sao mỗi đội.
+      - Chấn thương.
+  • Bản 0.3:
+      - Đá nhiều mùa, phát triển cầu thủ trẻ.
+      - AI khó hơn.
+      - Đấu online 2 người.
+      - Thêm giải khác nếu ổn.
+
+
+PHẦN B – LỆNH TẠO HÌNH CHO GEMINI
+---------------------------------
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh. Mỗi lần dán 1 ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự.
+3. Lỡ có chữ hoặc số trong ảnh thì bảo Gemini: "remove all text and numbers".
+4. Tổng cộng 17 ảnh. Đặt tên theo mã (BD01, BD02…) thì tốt, không đặt cũng được.
+5. Xong gom vào 1 file zip gửi em.
+
+(Sân cỏ, cầu thủ trên sân, logo đội, bảng điểm… em vẽ bằng code nên không cần ảnh.)
+
+ẢNH BD01 – Ảnh bìa game (16:9)
+Wide 16:9 cover art for an original soccer video game. A young soccer striker in a plain white kit leaps in mid-air to strike a blazing ball wrapped in golden fire, a goalkeeper in a plain black kit dives in the background, a packed night stadium with floodlights and flying confetti. 1990s Japanese sports anime style, bold clean outlines, dramatic speed lines, vibrant colors, heroic lighting. Original characters that do not resemble any real person. No club logos, no badges, no sponsor marks, no text, no letters, no numbers, no watermark.
+
+ẢNH BD02 – Biểu tượng game (vuông)
+Square game icon: a soccer ball bursting out of golden flames with speed lines, on a deep blue circular background with a thin gold ring. 1990s Japanese sports anime style, bold outlines, vibrant colors, centered, simple and readable at small size. No text, no letters, no numbers, no logo, no watermark.
+
+ẢNH BD03 – Nền menu: sân vận động ban đêm (16:9)
+Wide 16:9 background: an empty modern soccer stadium at night seen from the center circle, bright floodlights, green striped pitch, crowd in the stands as soft colorful dots, a little haze in the light beams. 1990s Japanese sports anime background painting style, rich colors, slightly blurred so menus can sit on top. No people in the foreground, no logos, no advertising boards with words, no text, no watermark.
+
+ẢNH BD04 – Nền menu: phòng HLV / chuyển nhượng (16:9)
+Wide 16:9 background: a football manager's office at a club training centre, a big tactics board with magnets and arrows, a desk with a laptop, papers and a coffee cup, a window looking out on training pitches at sunset. 1990s Japanese anime background painting style, warm light, slightly blurred for menus. No people, no logos, no readable text, no watermark.
+
+ẢNH BD05 – Nền luyện tập: sân tập (16:9)
+Wide 16:9 background: a sunny soccer training ground with cones, mannequin free-kick walls, a row of slalom poles, a ball machine and a goal with target rings. 1990s Japanese anime background painting style, bright morning light, green grass. No people, no logos, no text, no watermark.
+
+ẢNH BD06 – Tuyệt chiêu sút (bảng 3x2, tờ 1)
+A 3x2 grid sheet of six separate dramatic special-shot illustrations for a soccer game, each alone in its own cell, same style and scale, in this exact order, left to right, top row then bottom row:
+1) a striker kicks a ball that turns into a flaming phoenix of fire;
+2) a ball crackling with blue lightning bolts leaving a zigzag trail;
+3) a ball spinning inside a white tornado of wind and grass;
+4) a ball curving in a huge rainbow arc;
+5) a ghostly ball splitting into three transparent copies;
+6) a cannonball-like ball with a shockwave ring and dust exploding behind it.
+1990s Japanese sports anime style, bold outlines, intense speed lines, vibrant effects. Players wear a plain white kit with no logo. Original characters that do not resemble any real person. Each cell on a dark navy background. No text, no letters, no numbers, no watermark.
+
+ẢNH BD07 – Tuyệt chiêu sút (bảng 3x2, tờ 2)
+A 3x2 grid sheet of six separate dramatic special-shot illustrations for a soccer game, each alone in its own cell, same style and scale, in this exact order, left to right, top row then bottom row:
+1) a ball wrapped in ice crystals leaving a frosty trail;
+2) a ball riding a giant wave of blue water shaped like a serpent dragon;
+3) an overhead bicycle kick with the ball glowing golden;
+4) a ball shining like a small sun, blinding white-gold light;
+5) two strikers kicking the same ball together, a combined burst of red and blue energy;
+6) a low skimming shot tearing a line through the grass with flying turf.
+1990s Japanese sports anime style, bold outlines, intense speed lines, vibrant effects. Players wear a plain white kit with no logo. Original characters that do not resemble any real person. Each cell on a dark navy background. No text, no letters, no numbers, no watermark.
+
+ẢNH BD08 – Cắt cảnh hành động (bảng 3x2)
+A 3x2 grid sheet of six separate dynamic soccer action close-ups, each alone in its own cell, same style and scale, in this exact order, left to right, top row then bottom row:
+1) a player doing a fast dribbling trick, stepping over the ball;
+2) a defender doing a low sliding tackle with grass flying;
+3) a player jumping high for a powerful header;
+4) a goalkeeper diving full stretch to catch the ball;
+5) a goalkeeper punching the ball away with both fists;
+6) a defender throwing his body in front of a shot to block it.
+1990s Japanese sports anime style, bold outlines, speed lines, vibrant colors. Attackers and defenders wear plain white kits, goalkeepers a plain black kit, no logos. Original characters that do not resemble any real person. Each cell on a dark navy background. No text, no letters, no numbers, no watermark.
+
+ẢNH BD09 – Hiệu ứng cắt cảnh (bảng 3x2)
+A 3x2 grid sheet of six separate full-cell background effects for anime cut-in scenes, in this exact order: 1) radial white speed lines on red; 2) radial speed lines on deep blue; 3) golden explosion burst; 4) purple lightning storm; 5) green wind swirl; 6) black and white impact burst with a shockwave ring. Flat, bold, 1990s anime style, filling each cell completely. No characters, no text, no letters, no numbers, no watermark.
+
+ẢNH BD10 đến BD15 – Chân dung cầu thủ (6 ảnh, mỗi ảnh 6 người, tổng 36 khuôn mặt)
+Dán lệnh dưới đây 6 lần. Mỗi lần thay phần [NHÓM] bằng 1 dòng trong danh sách ngay sau lệnh.
+A 3x2 grid sheet of six separate soccer player bust portraits (head and shoulders), each alone and centered in its own cell, same scale, facing the viewer with a confident expression: [NHÓM]. All wear a plain white round-neck training shirt with no logo. 1990s Japanese sports anime style, clean bold outlines, soft cel shading. Original fictional characters that do not resemble any real person. Plain flat light grey background (#d9d9d9) in every cell. No text, no letters, no numbers, no logo, no watermark.
+  BD10: six young men aged 18–22 with varied skin tones from light to dark, short spiky, curly, buzz-cut and wavy hair
+  BD11: six men aged 24–30 with varied skin tones, one with a beard, one with braids, one with a headband, one with long hair tied back
+  BD12: six men aged 30–35, experienced look, varied skin tones, one bald, one with grey at the temples, one with a thick beard
+  BD13: six goalkeepers aged 20–34 in a plain black long-sleeve goalkeeper shirt instead of white, varied skin tones and hair
+  BD14: six men aged 20–28 of East Asian, South Asian, Middle Eastern, African, Latin American and European appearance
+  BD15: six men aged 19–33 with striking looks: dyed blond hair, a mohawk, a man-bun, dreadlocks, a fade with a shaved line, freckles and red hair
+
+ẢNH BD16 – Chân dung HLV để người chơi chọn (bảng 3x2)
+A 3x2 grid sheet of six separate football manager bust portraits, each alone and centered in its own cell, same scale: 1) a calm man in his 50s in a dark suit; 2) a young energetic man in his 30s in a club tracksuit; 3) a woman in her 40s in a smart coat; 4) an older man in his 60s with glasses and a scarf; 5) a bearded man in his 40s in a puffer jacket; 6) a cheerful man in his 40s with a cap and a whistle. 1990s Japanese anime style, clean outlines, soft shading. Original fictional characters that do not resemble any real person. Plain flat light grey background (#d9d9d9). No logos, no text, no watermark.
+
+ẢNH BD17 – Cúp và phần thưởng (bảng 3x2)
+A 3x2 grid sheet of six separate shiny award items, each alone and centered in its own cell, same scale, in this exact order: 1) a tall golden league trophy with two big handles and a star on top (original design); 2) a silver knockout cup trophy with a round lid (original design); 3) a gold medal on a ribbon; 4) a golden soccer ball award on a stand; 5) a golden boot award; 6) a bag of gold coins. Glossy game-item style with bold outlines and sparkles. Plain flat light grey background (#d9d9d9). No real trophy designs, no logos, no text, no numbers, no watermark.
