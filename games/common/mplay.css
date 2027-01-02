@@ -45,7 +45,7 @@ html.rot #mpDialog .title { font-size: 20px; }
 #mpDialog .msg { color: #cfc6ee; text-align: center; white-space: pre-line; }
 #mpToast { position: absolute; top: 12px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);
   background: rgba(20,14,40,.92); border: 1px solid #ffd54a; padding: 8px 16px; border-radius: 14px; font-size: 16px;
-  display: none; max-width: 80vw; text-align: center; z-index: 9; }
+  display: none; max-width: 80vw; text-align: center; z-index: 9; pointer-events: none; }
 #mpChatBox { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.55); display: none;
   align-items: center; justify-content: center; z-index: 10; }
 #mpChatBox.on { display: flex; }

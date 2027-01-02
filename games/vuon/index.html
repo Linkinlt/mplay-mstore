@@ -36,6 +36,8 @@
   /* Phone held upright: turn the whole game sideways (this game is landscape only) */
   html.rot body { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; -webkit-transform-origin: 0 0; transform-origin: 0 0;
     -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+  /* notices sit at the bottom so they never cover the plant cards */
+  #mpToast { top: auto; bottom: 14px; }
 </style>
 </head>
 <body>
