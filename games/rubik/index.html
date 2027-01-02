@@ -45,6 +45,70 @@
   #miniTop td.t { font-family: Consolas, "Roboto Mono", monospace; font-weight: 700; color: #7dff9a; }
   #miniTop td.n { color: #d9d3f0; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
   #miniTop .none { color: #b9b0d8; text-align: center; font-size: 15px; padding: 10px 0; }
+  /* formula list */
+  #learnList { width: 100%; max-width: 980px; }
+  .lgrp { display: block; min-width: 0; width: 100%; margin: 14px 0 4px; padding: 9px 14px; text-align: left; font-size: 19px; color: #ffd54a; background: rgba(255,213,74,.1); border-color: rgba(255,213,74,.35); }
+  .lgrp small { display: block; color: #d9d3f0; font-weight: 400; font-size: 13px; margin-top: 2px; }
+  .lgrp.focus small { color: #4a3a10; }
+  .lgrid { display: flex; flex-wrap: wrap; }
+  .litem { min-width: 0; width: 48%; margin: 4px 1%; padding: 8px 12px; text-align: left; font-size: 16px; }
+  .litem .al { display: block; font-family: Consolas, "Roboto Mono", monospace; color: #7dff9a; font-size: 15px; margin-top: 3px; white-space: normal; }
+  .litem .nt { display: block; color: #b9b0d8; font-weight: 400; font-size: 12px; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .litem.focus .al { color: #0a6a2a; }
+  .litem.focus .nt { color: #4b4370; }
+  /* player panel (formula / solution) */
+  #game.player #panel { width: 330px; }
+  #game.player #ppanel { display: none; }
+  #dpanel { display: none; }
+  #game.player #dpanel { display: block; }
+  #ppanel { display: flex; flex-direction: column; }
+  #ppanel > * { margin-bottom: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #dTitle { font-size: 18px; font-weight: 800; color: #ffd54a; margin-bottom: 4px; }
+  #dNote { font-size: 13px; color: #d9d3f0; line-height: 1.45; white-space: pre-line; max-height: 120px; overflow-y: auto; margin-bottom: 6px; }
+  #dMoves { font-family: Consolas, "Roboto Mono", monospace; font-size: 15px; line-height: 1.9; margin-bottom: 6px; max-height: 118px; overflow-y: auto; }
+  #dMoves span { display: inline-block; min-width: 30px; padding: 0 4px; margin: 1px; border-radius: 6px; background: rgba(255,255,255,.08); text-align: center; }
+  #dMoves span.done { color: #7f789c; background: transparent; }
+  #dMoves span.now { background: #ffd54a; color: #1b1433; font-weight: 800; }
+  #dNow { background: rgba(0,0,0,.3); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; min-height: 74px; }
+  #dMove { font-size: 34px; font-weight: 800; color: #fff; font-family: Consolas, "Roboto Mono", monospace; }
+  #dCount { float: right; color: #b9b0d8; font-size: 14px; margin-top: 12px; }
+  #dSay { display: block; font-size: 13px; color: #d9d3f0; line-height: 1.35; }
+  #dpanel .row { justify-content: flex-start; }
+  #dpanel .row > * { margin: 3px; }
+  #dpanel .btn.ic { min-width: 46px; padding: 8px 0; font-size: 18px; }
+  #dSpeed { min-width: 86px; text-align: center; font-size: 14px; color: #ffd54a; }
+  /* colour filling */
+  #fillMain { display: flex; align-items: flex-start; justify-content: center; }
+  #net { position: relative; }
+  .nface { position: absolute; }
+  .nface .nlbl { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; color: #b9b0d8; white-space: nowrap; }
+  .cell { position: absolute; min-width: 0; padding: 0; border-radius: 6px; border: 2px solid rgba(0,0,0,.55); font-size: 13px; font-weight: 800; color: rgba(0,0,0,.45); text-align: center; }
+  .cell.empty { background: #3a3452; border-color: rgba(255,255,255,.18); color: #8c84ad; }
+  .cell.focus { -webkit-transform: scale(1.12); transform: scale(1.12); border-color: #fff; box-shadow: 0 0 0 3px #ff2bd6; z-index: 2; }
+  .cell.ctr { border-color: rgba(0,0,0,.8); box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+  #fillSide { margin-left: 22px; width: 300px; display: flex; flex-direction: column; }
+  #palette { display: flex; flex-wrap: wrap; }
+  #palette .pal { width: 48%; margin: 2px 1%; }
+  #fillSide > * { margin: 3px 0; }
+  .pal { min-width: 0; display: flex; align-items: center; padding: 4px 10px; font-size: 15px; text-align: left; }
+  #fill h1 { font-size: 26px; margin: 0; }
+  #fill > * { margin: 3px 0; }
+  .pal i { display: inline-block; width: 24px; height: 24px; border-radius: 6px; border: 2px solid rgba(0,0,0,.5); margin-right: 8px; }
+  .pal b { margin-left: auto; font-size: 13px; color: #b9b0d8; }
+  .pal.full b { color: #7dff9a; }
+  .pal.over b { color: #ff6b6b; }
+  .pal.sel { border-color: #ffd54a; box-shadow: 0 0 0 2px #ffd54a; }
+  .pal.focus b { color: #4b4370; }
+  #fillHelp { font-size: 14px; color: #d9d3f0; text-align: center; max-width: 760px; line-height: 1.45; }
+  #fillHelp b { color: #ffd54a; }
+  @media (max-aspect-ratio: 1/1) {
+    #fillMain { flex-direction: column; align-items: center; }
+    #fillSide { margin: 10px 0 0; width: 88vw; }
+    .litem { width: 98%; }
+    #game.player #panel { width: auto; display: block; }
+    #ppanel { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    #ppanel > * { margin: 4px 6px; }
+  }
   @media (max-aspect-ratio: 1/1) {
     .homeRow { flex-direction: column; align-items: center; }
     #miniTop { margin: 10px 0 0; min-width: 0; width: 88vw; }
@@ -62,6 +126,8 @@
   <div class="row sizes" id="sizeRow"></div>
   <div class="homeRow">
     <div class="homeBtns">
+      <div class="btn" data-act="learn">📚 Công thức</div>
+      <div class="btn" data-act="fill">🧩 Hướng dẫn giải</div>
       <div class="btn" data-act="top">🏆 Bảng thành tích</div>
       <div class="btn" data-act="help">📖 Cách chơi</div>
       <div class="btn" data-act="sound">🔊 Âm thanh</div>
@@ -76,9 +142,38 @@
   <table id="topTable"></table>
   <div class="row"><div class="btn small" data-act="again" id="againBtn">▶ Chơi lại</div><div class="btn small" data-act="home">☰ Menu</div></div>
 </div>
+<div class="screen menu" id="learn">
+  <h1>📚 Công thức <span>Rubik</span></h1>
+  <p class="sub">Từ cơ bản đến nâng cao. Chọn một công thức để xem khối xoay mẫu, có chỉnh nhanh chậm.</p>
+  <div id="learnList"></div>
+  <div class="row"><div class="btn small" data-act="home">☰ Menu</div></div>
+</div>
+<div class="screen menu" id="fill">
+  <h1>🧩 Hướng dẫn giải</h1>
+  <div class="row tabs" id="fillTabs"></div>
+  <div id="fillHelp"></div>
+  <div id="fillMain">
+    <div id="net"></div>
+    <div id="fillSide">
+      <div id="palette"></div>
+      <div class="btn small" data-act="fSolve">🧩 Tìm cách giải</div>
+      <div class="row" style="justify-content:flex-start"><div class="btn small" data-act="fHow">❓ Cách cầm</div><div class="btn small" data-act="fClear">🗑 Xoá</div><div class="btn small" data-act="fRandom">🎲 Khối thử</div><div class="btn small" data-act="home">☰ Menu</div></div>
+    </div>
+  </div>
+</div>
 <div class="screen" id="game">
   <div id="boardWrap"><canvas id="cube"></canvas></div>
   <div id="panel">
+    <div id="dpanel">
+      <div id="dTitle"></div>
+      <div id="dNote"></div>
+      <div id="dMoves"></div>
+      <div id="dNow"><span id="dCount"></span><span id="dMove">–</span><span id="dSay"></span></div>
+      <div class="row"><div class="btn small ic" data-act="pRestart">⏮</div><div class="btn small ic" data-act="pPrev">◀</div><div class="btn small ic" data-act="pPlay" id="pPlayBtn">▶</div><div class="btn small ic" data-act="pNext">▶|</div></div>
+      <div class="row"><div class="btn small ic" data-act="pSpeed" data-v="-1">🐢</div><span id="dSpeed"></span><div class="btn small ic" data-act="pSpeed" data-v="1">🐇</div></div>
+      <div class="row"><div class="btn small ic" data-act="yaw" data-v="1">⟲</div><div class="btn small ic" data-act="yaw" data-v="-1">⟳</div><div class="btn small ic" data-act="pitch" data-v="-1">▼</div><div class="btn small" data-act="pBack">↩ Quay lại</div></div>
+    </div>
+    <div id="ppanel">
     <div id="status" style="min-height:0">Rubik <span id="sizeLbl">3×3</span></div>
     <div id="timer" class="wait">00:00.0</div>
     <div id="info"></div>
@@ -90,9 +185,12 @@
     <div class="row"><div class="btn small ic" data-act="yaw" data-v="1">◀</div><div class="btn small ic" data-act="yaw" data-v="-1">▶</div><div class="btn small ic" data-act="pitch" data-v="1">▲</div><div class="btn small ic" data-act="pitch" data-v="-1">▼</div></div>
     <div class="row"><div class="btn small" data-act="toCube" id="toCube">🧊 Về khối</div></div>
     <div id="hint"></div>
+    </div>
   </div>
 </div>
 <script src="../common/mplay.js"></script>
+<script src="algs.js"></script>
+<script src="solver.js"></script>
 <script>
 (function () {
   "use strict";
@@ -107,18 +205,19 @@
   // Positions are doubled so every number is a whole number: cubie centres run -(N-1), -(N-3) … N-1 on each axis.
   var N = 3, H = 2, stickers = [], cubies = [];
   function dirIndex(n) { return n[0] === 1 ? 0 : n[0] === -1 ? 1 : n[1] === 1 ? 2 : n[1] === -1 ? 3 : n[2] === 1 ? 4 : 5; }
-  function newCube(n) {
+  function newCube(n, map) {
     N = n; H = N - 1;
+    var m = map || [0, 1, 2, 3, 4, 5];
     stickers = []; cubies = [];
     for (var x = -H; x <= H; x += 2) for (var y = -H; y <= H; y += 2) for (var z = -H; z <= H; z += 2) {
       var surf = Math.abs(x) === H || Math.abs(y) === H || Math.abs(z) === H;
       cubies.push({ c: [x, y, z], surf: surf });
-      if (x === H) stickers.push({ p: [x, y, z], n: [1, 0, 0], col: 0 });
-      if (x === -H) stickers.push({ p: [x, y, z], n: [-1, 0, 0], col: 1 });
-      if (y === H) stickers.push({ p: [x, y, z], n: [0, 1, 0], col: 2 });
-      if (y === -H) stickers.push({ p: [x, y, z], n: [0, -1, 0], col: 3 });
-      if (z === H) stickers.push({ p: [x, y, z], n: [0, 0, 1], col: 4 });
-      if (z === -H) stickers.push({ p: [x, y, z], n: [0, 0, -1], col: 5 });
+      if (x === H) stickers.push({ p: [x, y, z], n: [1, 0, 0], col: m[0] });
+      if (x === -H) stickers.push({ p: [x, y, z], n: [-1, 0, 0], col: m[1] });
+      if (y === H) stickers.push({ p: [x, y, z], n: [0, 1, 0], col: m[2] });
+      if (y === -H) stickers.push({ p: [x, y, z], n: [0, -1, 0], col: m[3] });
+      if (z === H) stickers.push({ p: [x, y, z], n: [0, 0, 1], col: m[4] });
+      if (z === -H) stickers.push({ p: [x, y, z], n: [0, 0, -1], col: m[5] });
     }
   }
   // Rotate a vector about axis a (0 x, 1 y, 2 z) by angle (radians); right / up / toward-you are +x / +y / +z.
@@ -129,11 +228,13 @@
     return [x * c - y * s, x * s + y * c, z];
   }
   function rot90(v, a, d) { var r = rot(v, a, d * Math.PI / 2); return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2])]; }
-  // A turn: axis, layer (doubled coordinate, or null for the whole cube), direction ±1.
+  // A turn: axis, layer (doubled coordinate, or null for the whole cube), direction ±1 (±2 = half turn).
+  // Formulas may move two layers at once (layers: [outer, inner]).
+  function inTurn(t, p) { return t.layer === null || (t.layers ? t.layers.indexOf(p[t.axis]) >= 0 : p[t.axis] === t.layer); }
   function applyTurn(t) {
     for (var i = 0; i < stickers.length; i++) {
       var s = stickers[i];
-      if (t.layer !== null && s.p[t.axis] !== t.layer) continue;
+      if (!inTurn(t, s.p)) continue;
       s.p = rot90(s.p, t.axis, t.dir);
       s.n = rot90(s.n, t.axis, t.dir);
     }
@@ -161,7 +262,7 @@
 
   // ------------------------------------------------------------------ game state
   var G = {
-    playing: false, started: false, done: false, moves: 0,
+    playing: false, started: false, done: false, moves: 0, mode: "play",
     t0: 0, acc: 0, paused: false,
     cursor: [0, 0], turnMode: false,
     queue: [], anim: null,
@@ -195,6 +296,7 @@
     newCube(n);
     scramble();
     G.playing = true; G.started = false; G.done = false; G.moves = 0; G.acc = 0; G.paused = false;
+    playerOff();
     G.queue = []; G.anim = null; G.turnMode = false; G.panel = false; $("panel").className = "";
     G.cursor = [Math.floor(N / 2), Math.floor(N / 2)];
     $("sizeLbl").textContent = N + "×" + N;
@@ -239,6 +341,7 @@
     if (k >= 1) {
       applyTurn(a.t);
       G.anim = null;
+      if (a.cb) { draw(); a.cb(); return; }
       if (a.t.layer !== null) {
         G.moves++;
         if (solved()) { finish(); return; }
@@ -349,6 +452,7 @@
     scale = Math.min(w, h) * 0.27 * ZOOM;
     cx = w / 2 - Math.min(w, h) * 0.02; cy = h / 2 + Math.min(w, h) * 0.04;
   }
+  function ease(k) { return G.mode === "play" ? k : k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); }
   function view(p) { return rot(rot(p, 1, YAW), 0, PITCH); }
   function proj(v) { var f = CAM / (CAM - v[2]); return [cx + v[0] * f * scale, cy - v[1] * f * scale]; }
   function add(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
@@ -363,8 +467,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, Hh);
     var a = G.anim, ang = 0, t = a ? a.t : null;
-    if (a) ang = t.dir * Math.PI / 2 * Math.min(1, (Date.now() - a.start) / a.dur);
-    function moving(c) { return t && (t.layer === null || c[t.axis] === t.layer); }
+    if (a) ang = t.dir * Math.PI / 2 * ease(Math.min(1, (Date.now() - a.start) / a.dur));
+    function moving(c) { return t && inTurn(t, c); }
+    function inL(v) { return t.layers ? t.layers.indexOf(v) >= 0 : v === t.layer; }
     // Stickers by cubie.
     var byCubie = {};
     stickers.forEach(function (s) { var k = s.p.join(","); (byCubie[k] = byCubie[k] || []).push(s); });
@@ -372,7 +477,7 @@
     var list = [];
     cubies.forEach(function (cb) {
       // Inner pieces are only seen through the gap of a turning layer.
-      if (!cb.surf && !(t && t.layer !== null && Math.abs(cb.c[t.axis] - t.layer) === 2)) return;
+      if (!cb.surf && !(t && t.layer !== null && (inL(cb.c[t.axis]) !== inL(cb.c[t.axis] + 2) || inL(cb.c[t.axis]) !== inL(cb.c[t.axis] - 2)))) return;
       var mv = moving(cb.c);
       var cc = mv ? rot(cb.c, t.axis, ang) : cb.c;
       list.push({ cb: cb, mv: mv, z: view([cc[0] * u, cc[1] * u, cc[2] * u])[2] });
@@ -414,7 +519,7 @@
           ctx.fill();
           drawn.push({ s: sticker, pts: pts, mv: it.mv });
           // Remote cursor on the front face.
-          if (MP.usingKeys && !G.done && !G.panel && n[2] === 1 && c[0] === curPos[0] && c[1] === curPos[1] && !it.mv) {
+          if (MP.usingKeys && G.mode === "play" && !G.done && !G.panel && n[2] === 1 && c[0] === curPos[0] && c[1] === curPos[1] && !it.mv) {
             ctx.lineWidth = Math.max(3, scale / N * 0.09);
             ctx.strokeStyle = G.turnMode ? "#ff2bd6" : "#000";
             ctx.stroke();
@@ -426,7 +531,7 @@
       }
     });
     // In turn mode, show which row and column will move.
-    if (MP.usingKeys && G.turnMode && !G.panel && !G.done && !a) arrows(curPos);
+    if (MP.usingKeys && G.mode === "play" && G.turnMode && !G.panel && !G.done && !a) arrows(curPos);
   }
   function arrows(curPos) {
     var u = 1 / N;
@@ -452,7 +557,7 @@
   }
   var okTimer = null, okLong = false;
   function isOkKey(e) { return e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23 || e.key === " "; }
-  function cubeKeys() { return MP.current === "game" && G.playing && !G.done && !G.panel && !MP.dialogOpen(); }
+  function cubeKeys() { return MP.current === "game" && G.mode === "play" && G.playing && !G.done && !G.panel && !MP.dialogOpen(); }
   window.addEventListener("keydown", function (e) {
     if (!isOkKey(e) || !cubeKeys()) return;
     e.preventDefault(); e.stopPropagation();
@@ -470,7 +575,7 @@
   }, true);
 
   MP.onGameKey = function (dir, ok) {
-    if (G.panel) return false; // remote moves between the panel buttons
+    if (G.panel || G.mode !== "play") return false; // remote moves between the panel buttons
     if (!G.playing || G.done) return false;
     if (!MP.usingKeys) MP.usingKeys = true;
     if (ok) { G.turnMode = !G.turnMode; MP.play("select"); updatePanel(); draw(); return true; }
@@ -505,7 +610,7 @@
     return [t.clientX - r.left, t.clientY - r.top];
   }
   function down(e) {
-    if (!G.playing || G.done || MP.dialogOpen()) return;
+    if (!G.playing || G.done || G.mode !== "play" || MP.dialogOpen()) return;
     var p = pos(e), hit = null;
     for (var i = drawn.length - 1; i >= 0; i--) if (!drawn[i].mv && inside(p, drawn[i].pts)) { hit = drawn[i].s; break; }
     drag = { p: p, s: hit };
@@ -544,17 +649,285 @@
     pushTurn({ axis: k, layer: s.p[k], dir: cross[bestA] * sign > 0 ? 1 : -1 });
   }
 
+  // ------------------------------------------------------------------ formula & solution player
+  // Formula demos show yellow on top and white at the bottom, the way the beginner steps are held.
+  var DEMOMAP = [1, 0, 3, 2, 4, 5];
+  var SPEEDS = [
+    { n: "Rất chậm", a: 1100, g: 900 }, { n: "Chậm", a: 750, g: 550 }, { n: "Vừa", a: 480, g: 300 },
+    { n: "Nhanh", a: 260, g: 120 }, { n: "Rất nhanh", a: 130, g: 40 },
+  ];
+  var P = { moves: [], idx: 0, playing: false, speed: 2, back: "home", snap: null, timer: null, opts: null };
+  function snapshot() { return stickers.map(function (s) { return { p: s.p.slice(), n: s.n.slice(), col: s.col }; }); }
+  function playerOff() {
+    G.mode = "play";
+    P.playing = false;
+    if (P.timer) { clearTimeout(P.timer); P.timer = null; }
+    $("game").classList.remove("player");
+  }
+  // opts: { N, map, setup(), alg, title, note, back, mode: "demo" | "solve" }
+  function openPlayer(opts) {
+    playerOff();
+    newCube(opts.N, opts.map);
+    if (opts.setup) opts.setup();
+    P.opts = opts;
+    P.moves = RALG.parse(opts.alg, opts.N);
+    P.idx = 0; P.playing = false; P.back = opts.back || "home";
+    P.snap = snapshot();
+    var sv = +MP.store.get(opts.mode === "solve" ? "rubik_spd_s" : "rubik_spd_d", opts.mode === "solve" ? 1 : 2);
+    P.speed = isNaN(sv) ? 2 : Math.max(0, Math.min(SPEEDS.length - 1, sv));
+    G.mode = opts.mode; G.playing = true; G.done = false; G.started = false; G.queue = []; G.anim = null; G.panel = false; G.turnMode = false;
+    $("panel").className = "";
+    $("game").classList.add("player");
+    $("sizeLbl").textContent = N + "×" + N;
+    $("dTitle").textContent = opts.title;
+    $("dNote").textContent = opts.note || "";
+    $("dMoves").innerHTML = P.moves.length ? P.moves.map(function (t, i) { return '<span data-i="' + i + '">' + t.txt + "</span>"; }).join(" ") : "";
+    MP.show("game");
+    resize(); renderPlayer(); draw();
+    MP.setFocus($("pPlayBtn"));
+  }
+  function renderPlayer() {
+    var t = P.moves[P.idx], last = P.moves[P.idx - 1];
+    var spans = $("dMoves").children;
+    for (var i = 0; i < spans.length; i++) spans[i].className = i < P.idx ? "done" : i === P.idx ? "now" : "";
+    var cur = spans[P.idx];
+    if (cur) { var box = $("dMoves"); if (cur.offsetTop < box.scrollTop || cur.offsetTop > box.scrollTop + box.clientHeight - 24) box.scrollTop = cur.offsetTop - 30; }
+    $("dCount").textContent = "Bước " + P.idx + "/" + P.moves.length;
+    if (t) { $("dMove").textContent = t.txt; $("dSay").textContent = (P.idx === 0 && !P.playing ? "Bước đầu tiên: " : "Tiếp theo: ") + RALG.say(t.txt); }
+    else if (P.moves.length) { $("dMove").textContent = "✓"; $("dSay").textContent = P.opts.mode === "solve" ? "Xong! Khối đã về đúng màu." : "Hết công thức. Bấm ⏮ để xem lại."; }
+    else { $("dMove").textContent = "–"; $("dSay").textContent = "Không có bước xoay."; }
+    if (last && !t) { /* keep the finished look */ }
+    $("pPlayBtn").textContent = P.playing ? "⏸" : "▶";
+    $("dSpeed").textContent = "Tốc độ: " + SPEEDS[P.speed].n;
+  }
+  function animTurn(t, back, cb) {
+    var tt = { axis: t.axis, layer: t.layer, layers: t.layers, dir: back ? -t.dir : t.dir };
+    var sp = SPEEDS[P.speed];
+    G.anim = { t: tt, start: Date.now(), dur: sp.a * (Math.abs(tt.dir) === 2 ? 1.4 : 1), cb: cb };
+    MP.play(t.layer === null ? "select" : "move");
+    step();
+  }
+  function pNext(auto) {
+    if (G.anim || P.idx >= P.moves.length) { if (!G.anim && auto !== true) playDone(); return; }
+    var t = P.moves[P.idx];
+    renderPlayer();
+    animTurn(t, false, function () {
+      P.idx++;
+      renderPlayer();
+      if (P.idx >= P.moves.length) { playDone(); return; }
+      if (P.playing) P.timer = setTimeout(function () { P.timer = null; if (P.playing && G.mode !== "play") pNext(true); }, SPEEDS[P.speed].g);
+    });
+  }
+  function pPrev() {
+    if (G.anim || P.idx <= 0) return;
+    P.playing = false;
+    animTurn(P.moves[P.idx - 1], true, function () { P.idx--; renderPlayer(); });
+  }
+  function playDone() {
+    var was = P.playing;
+    P.playing = false;
+    renderPlayer();
+    if (was || P.idx >= P.moves.length) {
+      if (P.opts.mode === "solve") { MP.play("win"); MP.toast("🎉 Xong! Khối đã được giải", 2500); }
+    }
+  }
+  function pPlay() {
+    if (P.playing) { P.playing = false; if (P.timer) { clearTimeout(P.timer); P.timer = null; } renderPlayer(); return; }
+    if (P.idx >= P.moves.length) pRestart();
+    P.playing = true; renderPlayer();
+    if (!G.anim) pNext(true);
+  }
+  function pRestart() {
+    P.playing = false;
+    if (P.timer) { clearTimeout(P.timer); P.timer = null; }
+    G.anim = null;
+    stickers = P.snap.map(function (s) { return { p: s.p.slice(), n: s.n.slice(), col: s.col }; });
+    P.snap = snapshot();
+    P.idx = 0; renderPlayer(); draw();
+  }
+  function pSpeed(d) {
+    P.speed = Math.max(0, Math.min(SPEEDS.length - 1, P.speed + d));
+    MP.store.set(P.opts.mode === "solve" ? "rubik_spd_s" : "rubik_spd_d", P.speed);
+    renderPlayer();
+  }
+  function playerBack() {
+    var back = P.back;
+    playerOff();
+    G.playing = false; G.anim = null;
+    if (back === "learn") showLearn(P.opts.lfocus); else if (back === "fill") showFill(); else MP.show("home");
+  }
+
+  // ------------------------------------------------------------------ formula list
+  function showLearn(focusKey) {
+    var h = "";
+    RALG.GROUPS.forEach(function (g, gi) {
+      h += '<div class="btn lgrp" data-act="lgroup" data-g="' + gi + '">' + g.title + "<small>ℹ Bấm để đọc giải thích</small></div><div class=\"lgrid\">";
+      g.items.forEach(function (it, ii) {
+        h += '<div class="btn litem" data-act="lplay" data-g="' + gi + '" data-i="' + ii + '"><b>' + (it.demo === false ? "💡 " : "▶ ") + MP.esc(it.name) + "</b>" +
+          (it.alg ? '<span class="al">' + MP.esc(it.alg) + "</span>" : "") + '<span class="nt">' + MP.esc(it.note.split("\n")[0]) + "</span></div>";
+      });
+      h += "</div>";
+    });
+    $("learnList").innerHTML = h;
+    MP.show("learn");
+    var el = focusKey && document.querySelector('#learnList [data-act="lplay"][data-g="' + focusKey[0] + '"][data-i="' + focusKey[1] + '"]');
+    if (el) MP.setFocus(el);
+  }
+  function learnGroup(gi) {
+    var g = RALG.GROUPS[gi];
+    MP.dialog(g.title, g.intro, [["OK", null]]);
+  }
+  function learnPlay(gi, ii) {
+    var g = RALG.GROUPS[gi], it = g.items[ii];
+    if (it.demo === false || !it.alg) { MP.dialog(it.name, it.note, [["OK", null]]); return; }
+    var n = g.id === "2x2" ? 2 : 3, std = g.id === "kyhieu";
+    openPlayer({
+      N: n, map: std ? null : DEMOMAP, alg: it.alg, mode: "demo", back: "learn", lfocus: [gi, ii],
+      title: it.name, note: it.note + (std ? "" : "\n\n(Khối mẫu: mặt VÀNG ở trên, TRẮNG ở dưới, XANH LÁ ở trước.)"),
+      setup: function () { RALG.parse(RALG.inverse(it.alg), n).forEach(applyTurn); },
+    });
+  }
+
+  // ------------------------------------------------------------------ fill in the colours, then solve
+  var FILL = { N: 3, cols: [], cur: 2 };
+  var FPOS = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
+  var STDC = { U: 2, R: 0, F: 4, D: 3, L: 1, B: 5 };
+  function fillLoad(n) {
+    FILL.N = n;
+    var tot = 6 * n * n, v = null;
+    try { v = JSON.parse(MP.store.get("rubik_fill_" + n, "null")); } catch (e) { v = null; }
+    if (!(v instanceof Array) || v.length !== tot) { v = []; for (var i = 0; i < tot; i++) v.push(-1); }
+    if (n === 3) RSOLVE.FACES.forEach(function (f, fi) { v[fi * 9 + 4] = STDC[f]; });
+    FILL.cols = v;
+  }
+  function fillSave() { MP.store.set("rubik_fill_" + FILL.N, JSON.stringify(FILL.cols)); }
+  function showFill() {
+    fillLoad(+MP.store.get("rubik_fill_n", 3) === 2 ? 2 : 3);
+    renderFill();
+    MP.show("fill");
+    RSOLVE.warm();
+  }
+  function renderFill() {
+    var n = FILL.N, gap = 3, fg = 12, lh = 15, z = MP.zoom || 1;
+    var portrait = window.innerWidth < window.innerHeight, avail = window.innerWidth / z - (portrait ? 28 : 360);
+    var cs = Math.max(16, Math.min(n === 3 ? 30 : 44, Math.floor((avail - 3 * fg - 4 * (n - 1) * gap) / (4 * n))));
+    var fs = n * cs + (n - 1) * gap;
+    $("fillTabs").innerHTML = [2, 3].map(function (s) { return '<div class="btn' + (s === n ? " sel" : "") + '" data-act="fsize" data-n="' + s + '">Khối ' + s + "×" + s + "</div>"; }).join("");
+    $("fillHelp").innerHTML = n === 3
+      ? "Cầm khối: tâm <b>TRẮNG</b> ở trên, tâm <b>XANH LÁ</b> hướng về bạn. Chọn màu bên phải rồi bấm vào ô để tô (mỗi màu 9 ô).<br>Xem ❓ để biết cách nhìn từng mặt. Tô xong bấm 🧩 Tìm cách giải."
+      : "Cầm khối theo một hướng và giữ nguyên. Chọn màu bên phải rồi bấm vào ô để tô (mỗi màu 4 ô).<br>Xem ❓ để biết cách nhìn từng mặt. Tô xong bấm 🧩 Tìm cách giải.";
+    var h = "", idx = 0;
+    RSOLVE.FACES.forEach(function (f) {
+      var fp = FPOS[f], x = fp[0] * (fs + fg), y = fp[1] * (fs + fg + lh);
+      h += '<div class="nface" style="left:' + x + "px;top:" + y + "px;width:" + fs + "px;height:" + (fs + lh) + 'px">';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        var i = idx++, col = FILL.cols[i], ctr = n === 3 && r === 1 && c === 1;
+        var st = "left:" + c * (cs + gap) + "px;top:" + r * (cs + gap) + "px;width:" + cs + "px;height:" + cs + "px;line-height:" + (cs - 4) + "px;" + (col >= 0 ? "background:" + COLORS[col] : "");
+        h += '<div class="' + (ctr ? "cell ctr" : "btn cell" + (col >= 0 ? "" : " empty")) + '" ' + (ctr ? "" : 'data-act="cell" data-i="' + i + '" ') + 'style="' + st + '">' + (ctr ? f : col >= 0 ? "" : "?") + "</div>";
+      }
+      h += '<div class="nlbl" style="top:' + (fs + 1) + 'px">' + RSOLVE.FNAME[f] + (n === 3 ? " · " + RSOLVE.CNAME[STDC[f]] : "") + "</div></div>";
+    });
+    $("net").innerHTML = h;
+    $("net").style.width = (4 * fs + 3 * fg) + "px";
+    $("net").style.height = (3 * (fs + lh) + 2 * fg) + "px";
+    renderPalette();
+  }
+  function renderPalette() {
+    var per = FILL.N * FILL.N, cnt = [0, 0, 0, 0, 0, 0];
+    FILL.cols.forEach(function (c) { if (c >= 0) cnt[c]++; });
+    var order = [2, 3, 0, 1, 4, 5];
+    $("palette").innerHTML = order.map(function (c) {
+      return '<div class="btn pal' + (FILL.cur === c ? " sel" : "") + (cnt[c] === per ? " full" : cnt[c] > per ? " over" : "") + '" data-act="pick" data-c="' + c + '"><i style="background:' + COLORS[c] + '"></i>' +
+        RSOLVE.CNAME[c].charAt(0).toUpperCase() + RSOLVE.CNAME[c].slice(1) + "<b>" + cnt[c] + "/" + per + "</b></div>";
+    }).join("") + '<div class="btn pal' + (FILL.cur === -1 ? " sel" : "") + '" data-act="pick" data-c="-1"><i style="background:#3a3452"></i>Tẩy<b></b></div>';
+  }
+  function paintCell(el) {
+    var i = +el.getAttribute("data-i");
+    FILL.cols[i] = FILL.cur;
+    el.style.background = FILL.cur >= 0 ? COLORS[FILL.cur] : "";
+    el.className = "btn cell" + (FILL.cur >= 0 ? "" : " empty") + (el.className.indexOf("focus") >= 0 ? " focus" : "");
+    el.textContent = FILL.cur >= 0 ? "" : "?";
+    MP.play("move");
+    fillSave();
+    var f = MP.focused();
+    renderPalette();
+    if (f && !document.body.contains(f)) MP.setFocus(el);
+  }
+  function pickColor(c) {
+    FILL.cur = c;
+    var f = MP.focused();
+    renderPalette();
+    var el = document.querySelector('#palette [data-c="' + c + '"]');
+    if (f && el) MP.setFocus(el);
+    MP.toast(c >= 0 ? "Đang tô màu " + RSOLVE.CNAME[c] : "Đang dùng tẩy", 1200);
+  }
+  function fillHow() {
+    MP.dialog("❓ Cách cầm khối và tô màu", FILL.N === 3
+      ? "1. Cầm khối sao cho tâm TRẮNG ở trên, tâm XANH LÁ hướng về bạn. Đây là tư thế gốc.\n" +
+        "2. Mặt TRƯỚC: nhìn thẳng vào, tô đúng như thấy.\n" +
+        "3. Mặt PHẢI: quay cả khối sang trái một nấc (tâm đỏ hướng về bạn, trắng vẫn ở trên), tô như thấy. " +
+        "Quay tiếp để tô mặt SAU (tâm xanh dương) rồi mặt TRÁI (tâm cam).\n" +
+        "4. Mặt TRÊN: từ tư thế gốc, lật khối về phía bạn cho mặt trắng nhìn về bạn (mặt xanh lá ở dưới). Hàng dưới cùng của ô lưới là hàng sát mặt xanh lá.\n" +
+        "5. Mặt DƯỚI: từ tư thế gốc, lật khối ra xa cho mặt vàng nhìn về bạn (mặt xanh lá ở trên). Hàng trên cùng là hàng sát mặt xanh lá.\n" +
+        "6. Tô xong, cầm lại tư thế gốc rồi bấm 🧩 Tìm cách giải. Trong lúc làm theo, luôn giữ trắng ở trên, xanh lá ở trước.\n\n" +
+        "Trên lưới, các mặt nằm cạnh nhau giống như khi mở hộp khối ra."
+      : "Khối 2×2 không có tâm, nên bạn tự chọn một cách cầm và giữ nguyên suốt lúc tô và lúc giải.\n" +
+        "1. Nhớ mặt nào đang ở TRƯỚC và mặt nào ở TRÊN.\n" +
+        "2. Tô mặt TRƯỚC như thấy. Quay cả khối sang trái từng nấc để tô mặt PHẢI, SAU, TRÁI.\n" +
+        "3. Về tư thế gốc, lật về phía bạn để tô mặt TRÊN (hàng dưới là hàng sát mặt trước), lật ra xa để tô mặt DƯỚI (hàng trên sát mặt trước).\n" +
+        "4. Về tư thế gốc rồi bấm 🧩 Tìm cách giải. Lời giải chỉ xoay các mặt TRÊN, PHẢI, TRƯỚC.", [["OK", null]]);
+  }
+  function fillRandom() {
+    var n = FILL.N;
+    newCube(n);
+    var last = -1;
+    for (var i = 0; i < 25; i++) {
+      var axis; do { axis = (Math.random() * 3) | 0; } while (axis === last);
+      last = axis;
+      applyTurn({ axis: axis, layer: (Math.random() < 0.5 ? -1 : 1) * (n - 1), dir: Math.random() < 0.5 ? 1 : -1 });
+    }
+    FILL.cols = RSOLVE.fromStickers(stickers, n);
+    fillSave(); renderFill();
+    MP.toast("🎲 Đã tô sẵn một khối trộn để thử", 2000);
+  }
+  function fillClear() {
+    MP.dialog("Xoá hết màu đã tô?", "", [["🗑 Xoá", function () {
+      var v = []; for (var i = 0; i < FILL.cols.length; i++) v.push(-1);
+      FILL.cols = v; fillLoadCenters(); fillSave(); renderFill();
+    }], ["Không", null]]);
+  }
+  function fillLoadCenters() { if (FILL.N === 3) RSOLVE.FACES.forEach(function (f, fi) { FILL.cols[fi * 9 + 4] = STDC[f]; }); }
+  function solveCols(cols, n, back) {
+    var shown = false, slow = setTimeout(function () { shown = true; MP.toast("⏳ Đang tính lời giải… (lần đầu hơi lâu)", 15000); }, 400);
+    RSOLVE.solve(cols, n, function (res) {
+      clearTimeout(slow);
+      if (shown && (res.err || res.solved)) MP.toast("", 1);
+      if (res.err) { MP.dialog("⚠ Chưa giải được", res.err + "\n\nMẹo: đếm lại từng màu, xem lại mặt TRÊN và DƯỚI có bị xoay ngược không.", [["OK", null]]); return; }
+      if (res.solved) { MP.dialog("🎉 Khối đã được giải rồi", "Các mặt đã đúng màu, không cần xoay gì thêm.", [["OK", null]]); return; }
+      var cnt = RALG.parse(res.moves, n).length;
+      openPlayer({
+        N: n, alg: res.moves, mode: "solve", back: back,
+        title: "🧩 Lời giải: " + cnt + " bước",
+        note: (n === 3 && back === "fill" ? "Giữ khối: trắng ở trên, xanh lá ở trước.\n" : "Giữ nguyên cách cầm như lúc tô.\n") +
+          "Làm theo từng bước. Bấm ▶ để chạy, ⏸ để dừng, ▶| để đi từng bước, 🐢 🐇 để chỉnh tốc độ.",
+        setup: function () { RSOLVE.toStickers(cols, stickers, n); },
+      });
+      if (shown) MP.toast("✅ Đã có lời giải", 1500);
+    });
+  }
+
   // ------------------------------------------------------------------ menus
   function gameMenu() {
     MP.dialog("Tạm dừng", G.started && !G.done ? "Đồng hồ đang dừng · " + fmtTime(elapsed()) : "", [
       ["▶ Chơi tiếp", null],
       ["🎲 Trộn lại ván mới", function () { newGame(N); }],
+      N <= 3 ? ["🧩 Chỉ cách giải khối này", function () { solveCols(RSOLVE.fromStickers(stickers, N), N, "home"); }] : null,
       ["📐 Đổi cỡ khối", function () { MP.show("home"); }],
       ["🏆 Bảng thành tích", function () { showTop(N, null); }],
       ["📖 Cách chơi", help],
       ["🔊 Âm thanh", function () { MP.soundDialog(); }],
       ["☰ Về menu", function () { G.playing = false; MP.show("home"); }],
-    ]);
+    ].filter(Boolean));
   }
   function help() {
     MP.dialog("📖 Cách chơi Rubik",
@@ -567,6 +940,8 @@
   }
 
   MP.onBack = function () {
+    if (MP.current === "game" && G.mode !== "play") { playerBack(); return true; }
+    if (MP.current === "learn" || MP.current === "fill") { MP.show("home"); return true; }
     if (MP.current === "game") {
       if (G.panel) { panelMode(false); return true; }
       if (G.turnMode && !G.done) { G.turnMode = false; MP.play("select"); updatePanel(); draw(); return true; }
@@ -595,8 +970,8 @@
     cv.addEventListener("touchstart", down); window.addEventListener("touchend", up);
     cv.addEventListener("mousedown", down); window.addEventListener("mouseup", up);
   }
-  window.addEventListener("resize", function () { if (MP.current === "game") { resize(); draw(); } });
-  document.addEventListener("keydown", function () { if (MP.current === "game" && G.playing) { updatePanel(); draw(); } }, true);
+  window.addEventListener("resize", function () { if (MP.current === "game") { resize(); draw(); } if (MP.current === "fill") renderFill(); });
+  document.addEventListener("keydown", function () { if (MP.current === "game" && G.playing && G.mode === "play") { updatePanel(); draw(); } }, true);
   MP.init({
     game: "rubik",
     actions: {
@@ -614,9 +989,26 @@
       pitch: function (el) { PITCH = Math.max(-1.1, Math.min(1.1, PITCH + 0.15 * +el.getAttribute("data-v"))); saveView(); },
       viewReset: function () { YAW = YAW0; PITCH = PITCH0; ZOOM = 1; saveView(); },
       toCube: function () { panelMode(false); },
+      learn: function () { showLearn(null); },
+      lgroup: function (el) { learnGroup(+el.getAttribute("data-g")); },
+      lplay: function (el) { learnPlay(+el.getAttribute("data-g"), +el.getAttribute("data-i")); },
+      fill: showFill,
+      fsize: function (el) { MP.store.set("rubik_fill_n", +el.getAttribute("data-n")); fillLoad(+el.getAttribute("data-n")); renderFill(); MP.setFocus(document.querySelector('#fillTabs [data-n="' + el.getAttribute("data-n") + '"]')); },
+      cell: paintCell,
+      pick: function (el) { pickColor(+el.getAttribute("data-c")); },
+      fSolve: function () { solveCols(FILL.cols.slice(), FILL.N, "fill"); },
+      fHow: fillHow,
+      fClear: fillClear,
+      fRandom: fillRandom,
+      pPlay: pPlay,
+      pNext: function () { P.playing = false; if (P.timer) { clearTimeout(P.timer); P.timer = null; } pNext(false); },
+      pPrev: pPrev,
+      pRestart: pRestart,
+      pSpeed: function (el) { pSpeed(+el.getAttribute("data-v")); },
+      pBack: playerBack,
     },
   });
-  if (MP.param("test")) window.RB = { G: G, drawn: function () { return drawn; }, newCube: newCube, applyTurn: applyTurn, draw: draw, solved: solved };
+  if (MP.param("test")) window.RB = { G: G, P: P, FILL: FILL, drawn: function () { return drawn; }, newCube: newCube, applyTurn: applyTurn, draw: draw, solved: solved, stickers: function () { return stickers; } };
   // Focus the size played last time.
   var last = MP.store.get("rubik_size", "3");
   var lb = document.querySelector('#sizeRow .btn[data-n="' + last + '"]');
