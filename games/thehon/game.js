@@ -159,18 +159,28 @@
 
   // ------------------------------------------------------------------ free duel (farming)
   function dropSum(t) { var s = 0; t.forEach(function (e) { s += e[1]; }); return s; }
-  function freeScreen() {
-    var h = "";
+  function freeScreen(focusK) {
+    var h = "", byCh = {}, chName = {};
+    THV.CHAPTERS.forEach(function (c) { chName[c.n] = c.name; });
     Object.keys(DL).forEach(function (k) {
-      var d = DL[k];
       if (!S.met[k]) return;
-      h += '<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="line btn" style="flex:1" data-act="freeDuel" data-k="' + k + '"><span class="ic">' + d.icon + '</span><span class="nm2">' + d.name +
-        "<small>Chương " + d.ch + " · thắng " + (S.wins[k] || 0) + " lần · hạng S " + (S.sWins[k] || 0) + "</small></span></div>" +
-        '<div class="line btn" style="width:160px;flex:none;margin-left:6px" data-act="drops" data-k="' + k + '"><span class="ic">🎁</span><span class="nm2">Tỉ lệ rơi</span></div></div>';
+      var ch = DL[k].ch;
+      (byCh[ch] = byCh[ch] || []).push(k);
+    });
+    Object.keys(byCh).map(Number).sort(function (a, b) { return a - b; }).forEach(function (ch) {
+      h += '<div class="fch">Chương ' + ch + (chName[ch] ? " · " + chName[ch] : "") + "</div>";
+      byCh[ch].forEach(function (k) {
+        var d = DL[k];
+        h += '<div class="fcell"><div class="line btn fd" data-act="freeDuel" data-k="' + k + '"><span class="ic">' + d.icon + '</span><span class="nm2">' + d.name +
+          "<small>thắng " + (S.wins[k] || 0) + " · hạng S " + (S.sWins[k] || 0) + "</small></span></div>" +
+          '<div class="line btn fg" data-act="drops" data-k="' + k + '">🎁</div></div>';
+      });
     });
     if (!h) h = '<p class="note">Chưa gặp đối thủ nào. Vào 📜 Cốt truyện trước nhé.</p>';
     $("freeList").innerHTML = h;
     MP.show("free");
+    var el = focusK && $("freeList").querySelector('[data-act="freeDuel"][data-k="' + focusK + '"]');
+    if (el) MP.setFocus(el);
   }
   function dropsDialog(k) {
     var d = DL[k], names = { n: "Bảng Thường (hạng B, C, D)", sp: "Bảng S-Công (hạng S/A, thắng bằng sức đánh)", sm: "Bảng S-Mưu (hạng S/A, thắng bằng mưu mẹo)" }, h = "";
@@ -185,7 +195,8 @@
     });
     var leg = legOf(k);
     if (leg.length) h += '<div style="font-size:13px;color:#ffcf40">🛡 Bảo hiểm: thắng hạng S ' + (S.sWins[k] || 0) % 51 + "/50 lần chưa ra Huyền thoại → lần thứ 51 chắc chắn ra.</div>";
-    MP.dialog("🎁 " + d.name + " · tỉ lệ rơi bài", h, [["⚔ Đấu", function () { startDuel(k, {}); }], ["Đóng", null]], { html: true });
+    var prev = MP.focused(), back = function () { if (prev && document.body.contains(prev)) MP.setFocus(prev); };
+    MP.dialog("🎁 " + d.name + " · tỉ lệ rơi bài", h, [["⚔ Đấu", function () { startDuel(k, {}); }], ["↩ Quay lại", back]], { html: true, onCancel: back });
   }
   function legOf(k) { var d = DL[k], out = []; ["sp", "sm"].forEach(function (t) { d[t].forEach(function (e) { if (C[e[0]].rar === "L" && out.indexOf(e[0]) < 0) out.push(e[0]); }); }); return out; }
 
@@ -357,11 +368,14 @@
   var DK = null;
   // tile: a light thumbnail (frame + picture only) with its numbers beside it; hold OK for the big card.
   // The full card is too heavy for weak TVs when there are 100+ tiles.
+  function elTxt(c) { return '<em style="color:' + ELEM[c.el[0]].col + '">' + ELEM[c.el[0]].name + '</em>/<em style="color:' + ELEM[c.el[1]].col + '">' + ELEM[c.el[1]].name + "</em>"; }
   function dkTile(act, id, count, why) {
     var c = C[id];
     return '<div class="dk btn' + (why ? " dim" : "") + '" data-act="' + act + '" data-id="' + id + '"><div class="th" style="background-image:url(img/t/f_' + c.type + '.webp)"><div class="ta">' + (PIC[id] ? '<img src="img/t/c' + id + '.webp" alt="">' : c.icon) + "</div></div>" +
       '<div class="inf2"><b>' + c.name + "</b><span class=\"cnt\">" + count + "</span>" +
-      (c.kind === "m" ? '<span class="st">' + stars(c.star) + "</span>⚔ " + c.atk + " 🛡 " + c.def : TYPES[c.kind].name) +
+      (c.kind === "m" ? '<span class="st">' + stars(c.star) + ' <em style="color:' + RAR[c.rar].col + '">' + RAR[c.rar].name + "</em></span>" +
+        '<span class="ty2">' + TYPES[c.type].name + " · " + elTxt(c) + "</span>⚔ " + c.atk + " 🛡 " + c.def
+        : '<span class="ty2">' + TYPES[c.kind].name + ' · <em style="color:' + RAR[c.rar].col + '">' + RAR[c.rar].name + "</em></span>") +
       (why ? '<i>' + why + "</i>" : "") + "</div></div>";
   }
   function dkCounts() { var cnt = {}; DK.deck.forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; }); return cnt; }
@@ -900,7 +914,7 @@
     var newF = [];
     (st.found || []).forEach(function (f) { var k = f[0] + "-" + f[1]; if (!S.found[k] && !S.found[f[1] + "-" + f[0]]) { S.found[k] = f[2]; newF.push(f); } });
     Object.keys(st.seen).forEach(function (k) { S.seen[k] = 1; });
-    var after = function () { G = null; if (story !== undefined) storyScreen(); else freeScreen(); };
+    var after = function () { var fk = G && G.key; G = null; if (story !== undefined) storyScreen(); else freeScreen(fk); };
     if (!win) {
       save(); sfx("lose");
       var lines = "Lý do: " + (st.why || "Hết máu") + (newF.length ? "\n📗 Công thức mới: " + newF.map(function (f) { return C[f[2]].name; }).join(", ") : "");

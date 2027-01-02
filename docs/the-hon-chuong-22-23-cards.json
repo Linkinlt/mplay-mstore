@@ -1,0 +1,338 @@
+[
+[
+546,
+"Lê Thánh Tông",
+"Danh Tướng, 2800/2600",
+"R",
+"a wise strong king around 35 in yellow dragon robes and a royal hat, holding a brush and a scroll, standing proudly"
+],
+[
+547,
+"Lương Thế Vinh",
+"Danh Tướng, 2100/2500",
+"R",
+"a cheerful clever scholar in a blue robe holding an abacus and a measuring rope, a small boat model beside him"
+],
+[
+548,
+"Thân Nhân Trung",
+"Danh Tướng, 1900/2300",
+"H",
+"a dignified scholar official in a red robe and black hat, writing on a long scroll"
+],
+[
+549,
+"Ngô Sĩ Liên",
+"Danh Tướng, 1800/2400",
+"H",
+"an old history scholar with a white beard in a brown robe, surrounded by stacks of thick books"
+],
+[
+550,
+"Hội Tao Đàn",
+"Đạo Sĩ, 2000/2000",
+"H",
+"a group of scholar poets in colorful robes sitting in a pavilion, writing poems with brushes under lanterns"
+],
+[
+551,
+"Tiến Sĩ Vinh Quy",
+"Chiến Binh, 1500/1700",
+"T",
+"a young new doctoral graduate in a red robe and a winged black hat riding a white horse, parasol above"
+],
+[
+552,
+"Thủy Binh Hồng Đức",
+"Chiến Binh, 1700/1500",
+"T",
+"a navy soldier in blue light armor with a spear and a round rattan shield, on a boat deck"
+],
+[
+553,
+"Lâu Thuyền Hồng Đức",
+"Chiến Binh, 1600/2100",
+"T",
+"a big royal war junk with a two-story tower, red sails and dragon head prow"
+],
+[
+554,
+"Voi Cân Trên Thuyền",
+"Linh Thú, 2200/2400",
+"H",
+"a big gentle elephant standing on a wooden boat floating on a river, the boat sinking a little"
+],
+[
+555,
+"Hồng Đức Thịnh Thế",
+"Danh Tướng, 3600/3300, Huyền thoại",
+"L",
+"a radiant king in golden robes on a high terrace above a prosperous capital city, scholars and soldiers bowing below, golden light"
+],
+[
+556,
+"Rùa Đá Bia Tiến Sĩ",
+"Thần Linh, 2400/3000",
+"R",
+"an ancient stone turtle carrying a tall carved stone stele on its back, glowing softly, no readable letters"
+],
+[
+557,
+"Cá Ông Nam Hải",
+"Rồng · Thủy Tộc, 2500/2600",
+"H",
+"a huge kind whale rising from the sea, pushing a small fishing boat to safety"
+],
+[
+558,
+"Hắc Phong Hải Vương",
+"Yêu Ma, 3100/2600",
+"R",
+"a giant demon pirate king with a black tricorn-like hat, a long coat of black scales, a hooked saber and a storm behind him (fantasy villain, original design)"
+],
+[
+559,
+"Sa Ngư Phó Tặc",
+"Yêu Ma, 2200/1800",
+"H",
+"a shark-headed pirate first mate with a curved blade and a torn black vest (fantasy villain, original design)"
+],
+[
+560,
+"Hải Tặc Ma Hắc Phong",
+"Yêu Ma, 1600/1300",
+"T",
+"a ghostly pirate with glowing green eyes, a rusty cutlass and a black bandana (fantasy villain, original design)"
+],
+[
+561,
+"Thuyền Ma Hắc Phong",
+"Yêu Ma, 1700/2000",
+"T",
+"a ghost pirate ship with torn black sails glowing green in the fog"
+],
+[
+562,
+"Bạch Tuộc Khổng Lồ",
+"Rồng · Thủy Tộc, 2300/2000",
+"H",
+"a giant purple octopus rising from dark waves, tentacles wrapping around a broken mast"
+],
+[
+563,
+"Hải Âu Báo Bão",
+"Chim Muông, 1200/1000",
+"T",
+"a white seagull flying through wind and rain over the sea"
+],
+[
+564,
+"Kinh Thành Hồng Đức",
+"Địa hình: Danh Tướng và Đạo Sĩ +400, Yêu Ma −300",
+"H",
+"a peaceful prosperous ancient capital with a royal palace, a school temple and busy streets at sunrise"
+],
+[
+565,
+"Luật Hồng Đức",
+"Phép: mọi lá quái của đối thủ −500 công và thủ",
+"R",
+"a glowing open book of law on a royal table, golden light pushing back dark smoke, no readable letters"
+],
+[
+566,
+"Bản Đồ Hồng Đức",
+"Phép: mọi lá quái của mình +500 công, phá 1 lá bẫy úp của đối thủ",
+"R",
+"an old painted map of a long country with rivers and mountains unrolled on a table, a brush and seal beside it, no readable letters"
+],
+[
+567,
+"Hiền Tài Nguyên Khí",
+"Phép: mọi lá quái của mình +500 thủ, hồi 800 máu",
+"H",
+"rows of stone steles on turtle backs in a quiet temple courtyard with ancient trees, warm light"
+],
+[
+568,
+"Bão Biển Đông",
+"Phép: phá lá quái yếu nhất của đối thủ",
+"T",
+"a huge storm wave crashing over dark pirate ships"
+],
+[
+569,
+"Lưới Vây Thuyền Giặc",
+"Bẫy: phá lá tấn công có công từ 2500 trở xuống",
+"H",
+"navy boats pulling a giant rope net around a pirate ship"
+],
+[
+570,
+"Nguyễn Bỉnh Khiêm",
+"Đạo Sĩ, 2400/2800",
+"R",
+"a wise old sage with a long white beard in a simple white robe, holding a fan and a book, sitting in a thatched hermitage"
+],
+[
+571,
+"Phùng Khắc Khoan",
+"Danh Tướng, 2100/2300",
+"R",
+"a cheerful scholar official in a green robe holding a bag of corn seeds and an ear of golden corn"
+],
+[
+572,
+"Nguyễn Hoàng",
+"Danh Tướng, 2700/2400",
+"R",
+"a strong calm lord around 35 in dark red armor with a long sword, looking toward the southern mountains"
+],
+[
+573,
+"Tiều Phu Hoành Sơn",
+"Chiến Binh, 1400/1600",
+"T",
+"a mountain woodcutter with an axe and a bundle of firewood on a steep pass"
+],
+[
+574,
+"Học Trò Bạch Vân",
+"Đạo Sĩ, 1500/1700",
+"T",
+"a young student in a white robe carrying books to a hermitage among white clouds"
+],
+[
+575,
+"Cây Ngô Trạng Bùng",
+"Cây Cỏ, 1300/1500",
+"T",
+"a tall healthy corn plant with big golden ears of corn glowing in the sun"
+],
+[
+576,
+"Dân Khai Hoang Thuận Hóa",
+"Chiến Binh, 1600/1500",
+"T",
+"a settler farmer clearing land with a hoe, a new thatched hut behind"
+],
+[
+577,
+"Thủy Binh Thuận Quảng",
+"Chiến Binh, 1800/1500",
+"H",
+"a southern navy soldier in red and black armor with a spear on a fast boat"
+],
+[
+578,
+"Voi Trắng Hoành Sơn",
+"Linh Thú, 2300/2200",
+"H",
+"a rare white elephant walking along a high mountain pass by the sea"
+],
+[
+579,
+"Trạng Trình Sấm Truyền",
+"Đạo Sĩ, 3400/3600, Huyền thoại",
+"L",
+"an old sage standing on a cliff under a starry sky, glowing symbols of the future swirling around him, students below"
+],
+[
+580,
+"Chúa Tiên Nguyễn Hoàng",
+"Danh Tướng, 3500/3000, Huyền thoại",
+"L",
+"a lord on horseback leading settlers and soldiers across a long mountain range to a green southern land, golden light"
+],
+[
+581,
+"Chim Hạc Bạch Vân",
+"Chim Muông, 1300/1200",
+"T",
+"a white crane flying over a hermitage on a misty hill"
+],
+[
+582,
+"Phân Tranh Ma",
+"Yêu Ma, 3600/3000",
+"L",
+"a huge demon split into two halves, one side red and one side black, pulling two armies apart with dark threads (fantasy villain, original design)"
+],
+[
+583,
+"Ly Gián Tướng",
+"Yêu Ma, 2500/2000",
+"R",
+"a two-faced demon general with a smiling mask on one side and an angry mask on the other, holding a dagger and a letter (fantasy villain, original design)"
+],
+[
+584,
+"Quỷ Hai Mặt",
+"Yêu Ma, 1800/1500",
+"T",
+"a small grey imp with two faces whispering into the air (fantasy villain, original design)"
+],
+[
+585,
+"Lính Ma Chia Rẽ",
+"Yêu Ma, 1600/1300",
+"T",
+"a shadow soldier made of smoke, half of its body red and half black (fantasy villain, original design)"
+],
+[
+586,
+"Hồn Lửa Chiến Loạn",
+"Yêu Ma, 2000/1600",
+"H",
+"a burning spirit of war rising from a ruined village, made of fire and smoke"
+],
+[
+587,
+"Rắn Độc Lời Đồn",
+"Yêu Ma, 1500/1200",
+"T",
+"a black snake with glowing whisper-smoke coming out of its mouth"
+],
+[
+588,
+"Hoành Sơn Nhất Đái",
+"Địa hình: Chiến Binh và Danh Tướng +400, Yêu Ma −400",
+"R",
+"a long green mountain range running down to the sea, a narrow pass winding over it, clouds and sunlight"
+],
+[
+589,
+"Am Bạch Vân",
+"Phép: mọi lá quái của mình +500 thủ, hồi 800 máu",
+"H",
+"a small thatched hermitage surrounded by white clouds and pine trees on a hill"
+],
+[
+590,
+"Sấm Trạng Trình",
+"Phép: mọi lá quái của mình +500 công, phá 1 lá bẫy úp của đối thủ",
+"R",
+"an old book of prophecy glowing with stars on a wooden desk, no readable letters"
+],
+[
+591,
+"Hạt Giống Phương Xa",
+"Phép: hồi 2000 máu",
+"T",
+"a cloth bag of golden corn seeds spilling onto green earth, young sprouts growing"
+],
+[
+592,
+"Đèo Ngang Chặn Giặc",
+"Bẫy: chặn đòn đánh, lá tấn công −500 công",
+"H",
+"a stone gate and wall on a narrow mountain pass by the sea, guards with spears"
+],
+[
+593,
+"Lời Đồn Chia Rẽ",
+"Phép: trừ 1000 máu đối thủ",
+"T",
+"dark whispering smoke spreading between two villages, cracks appearing in the ground"
+]
+]

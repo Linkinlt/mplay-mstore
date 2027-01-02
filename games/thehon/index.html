@@ -234,6 +234,20 @@
   .line.btn.dim { opacity: .45; }
   /* deck editor: two tiles across on each side, each a small card picture + its numbers */
   #dkList, #dkPool { display: flex; flex-wrap: wrap; align-content: flex-start; }
+  #freeList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; align-content: start; max-width: 1180px; margin: 0 auto; width: 100%; }
+  #freeList .fch { grid-column: 1 / -1; color: #ffcf40; font-weight: 700; font-size: 15px; margin: 8px 4px 2px; border-bottom: 1px solid rgba(255,207,64,.3); }
+  #freeList .note { grid-column: 1 / -1; }
+  .fcell { display: flex; min-width: 0; }
+  .fcell .fd { flex: 1; }
+  .fcell .fd .nm2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .fcell .fd small { display: block; margin-left: 0; }
+  .fcell .fg { flex: none; width: 46px; margin-left: 4px; justify-content: center; font-size: 20px; padding: 5px 0; }
+  @media (max-width: 900px) { #freeList { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { #freeList { grid-template-columns: minmax(0, 1fr); } }
+  .dk .inf2 .st em, .dk .inf2 .ty2 em { font-style: normal; letter-spacing: 0; }
+  .dk .inf2 .ty2 { display: block; color: #d8c8a8; font-size: 12px; }
+  .dk.btn.focus .inf2 .ty2 { color: #4a3010; }
+  .dk.btn.focus .inf2 em { text-shadow: 0 0 2px #000, 0 0 1px #000; }
   .dk.btn { display: flex; align-items: center; box-sizing: border-box; width: calc(50% - 8px); min-width: 0; margin: 4px; padding: 5px 8px 5px 5px; text-align: left; border-radius: 12px; font-weight: 600; }
   .dk .th { position: relative; width: 60px; height: 84px; flex: none; margin-right: 12px; border-radius: 4px; background-size: 100% 100%; background-repeat: no-repeat; }
   .dk .ta { position: absolute; left: 12%; right: 12%; top: 10.5%; height: 46%; overflow: hidden; text-align: center; font-size: 22px; line-height: 39px; }
@@ -305,7 +319,7 @@
 </div>
 
 <div class="screen scr" id="free"><h2>⚔ Đấu tự do · cày bài</h2><div class="note" style="margin:0 auto 6px">Đấu lại các đối thủ đã gặp trong truyện. Thắng là rơi 1 lá. Hạng S mới có lá Rất hiếm và Huyền thoại.</div>
-  <div class="list" id="freeList" style="max-width:760px;margin:0 auto;width:100%"></div><div style="text-align:center"><div class="btn small" data-act="home">◀ Về menu</div></div></div>
+  <div class="list" id="freeList"></div><div style="text-align:center"><div class="btn small" data-act="home">◀ Về menu</div></div></div>
 
 <div class="screen scr" id="deck">
   <div class="top"><div id="dkHead"></div><div><div class="btn" data-act="autoDeck">🤖 Tự xếp bộ mạnh</div><div class="btn" data-act="deckDone">💾 Xong</div></div></div>

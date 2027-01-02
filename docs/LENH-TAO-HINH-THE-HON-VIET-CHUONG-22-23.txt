@@ -1,0 +1,190 @@
+LỆNH TẠO HÌNH THẺ HỒN VIỆT – CHƯƠNG 22 VÀ 23 (PHẦN 2) (dán vào Gemini)
+=======================================================================
+
+CÁCH LÀM (anh đọc, không dán vào Gemini)
+----------------------------------------
+1. Gõ "Tạo ảnh:" rồi dán NGUYÊN khối tiếng Anh của từng ảnh. Mỗi lần chỉ dán 1 ảnh.
+2. Ảnh bảng 3x2: 6 hình, mỗi hình một ô, đúng thứ tự (trái sang phải, hàng trên rồi hàng dưới).
+3. Nền xám trơn cho lá bài và chân dung. Nền chương thì vẽ kín.
+4. Lỡ có chữ hoặc số trong ảnh thì bảo Gemini: "remove all text and numbers".
+5. Cần làm 12 ảnh: 8 ảnh lá bài (L92–L99, đủ 48 lá), 2 ảnh chân dung (C22, C23), 2 nền chương (N25, N26).
+   Anh đặt tên file theo mã (L92, C22, N25…) thì càng tốt; không đặt cũng được, em tự nhận ra.
+6. Xong gom vào 1 file zip gửi em.
+
+Chương 22 – Hồng Đức Thịnh Trị (1460–1497): vua Lê Thánh Tông, luật Hồng Đức, bản đồ Hồng Đức, hội Tao Đàn,
+   Lương Thế Vinh cân voi bằng thuyền, bia Tiến sĩ "Hiền tài là nguyên khí quốc gia" (Thân Nhân Trung),
+   Ngô Sĩ Liên viết sử. Giặc: băng cướp biển ma Hắc Phong (tên tự đặt) quấy phá biển Đông.
+Chương 23 – Trạng Trình Sấm Ký (thế kỷ 16): Trạng Trình Nguyễn Bỉnh Khiêm ở am Bạch Vân, Trạng Bùng Phùng Khắc Khoan
+   mang hạt ngô về trồng, Nguyễn Hoàng nghe lời "Hoành Sơn nhất đái, vạn đại dung thân" vào Nam mở đất Thuận Hóa.
+   Giặc: Phân Tranh Ma (tên tự đặt) – con quỷ gieo chia rẽ, làm người Việt đánh nhau (em không biến ai trong lịch sử thành kẻ ác).
+Dùng lại chân dung cũ: Lê Thánh Tông, Kim Quy, Rùa Vàng.
+
+
+TRANH LÁ BÀI (48 lá, 8 ảnh)
+---------------------------
+ẢNH L92 (#546 Lê Thánh Tông, #547 Lương Thế Vinh, #548 Thân Nhân Trung, #549 Ngô Sĩ Liên, #550 Hội Tao Đàn, #551 Tiến Sĩ Vinh Quy)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a wise strong king around 35 in yellow dragon robes and a royal hat, holding a brush and a scroll, standing proudly;
+2) a cheerful clever scholar in a blue robe holding an abacus and a measuring rope, a small boat model beside him;
+3) a dignified scholar official in a red robe and black hat, writing on a long scroll;
+4) an old history scholar with a white beard in a brown robe, surrounded by stacks of thick books;
+5) a group of scholar poets in colorful robes sitting in a pavilion, writing poems with brushes under lanterns;
+6) a young new doctoral graduate in a red robe and a winged black hat riding a white horse, parasol above;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L93 (#552 Thủy Binh Hồng Đức, #553 Lâu Thuyền Hồng Đức, #554 Voi Cân Trên Thuyền, #555 Hồng Đức Thịnh Thế, #556 Rùa Đá Bia Tiến Sĩ, #557 Cá Ông Nam Hải)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a navy soldier in blue light armor with a spear and a round rattan shield, on a boat deck;
+2) a big royal war junk with a two-story tower, red sails and dragon head prow;
+3) a big gentle elephant standing on a wooden boat floating on a river, the boat sinking a little;
+4) a radiant king in golden robes on a high terrace above a prosperous capital city, scholars and soldiers bowing below, golden light;
+5) an ancient stone turtle carrying a tall carved stone stele on its back, glowing softly, no readable letters;
+6) a huge kind whale rising from the sea, pushing a small fishing boat to safety;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L94 (#558 Hắc Phong Hải Vương, #559 Sa Ngư Phó Tặc, #560 Hải Tặc Ma Hắc Phong, #561 Thuyền Ma Hắc Phong, #562 Bạch Tuộc Khổng Lồ, #563 Hải Âu Báo Bão)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a giant demon pirate king with a black tricorn-like hat, a long coat of black scales, a hooked saber and a storm behind him (fantasy villain, original design);
+2) a shark-headed pirate first mate with a curved blade and a torn black vest (fantasy villain, original design);
+3) a ghostly pirate with glowing green eyes, a rusty cutlass and a black bandana (fantasy villain, original design);
+4) a ghost pirate ship with torn black sails glowing green in the fog;
+5) a giant purple octopus rising from dark waves, tentacles wrapping around a broken mast;
+6) a white seagull flying through wind and rain over the sea;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L95 (#564 Kinh Thành Hồng Đức, #565 Luật Hồng Đức, #566 Bản Đồ Hồng Đức, #567 Hiền Tài Nguyên Khí, #568 Bão Biển Đông, #569 Lưới Vây Thuyền Giặc)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a peaceful prosperous ancient capital with a royal palace, a school temple and busy streets at sunrise;
+2) a glowing open book of law on a royal table, golden light pushing back dark smoke, no readable letters;
+3) an old painted map of a long country with rivers and mountains unrolled on a table, a brush and seal beside it, no readable letters;
+4) rows of stone steles on turtle backs in a quiet temple courtyard with ancient trees, warm light;
+5) a huge storm wave crashing over dark pirate ships;
+6) navy boats pulling a giant rope net around a pirate ship;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L96 (#570 Nguyễn Bỉnh Khiêm, #571 Phùng Khắc Khoan, #572 Nguyễn Hoàng, #573 Tiều Phu Hoành Sơn, #574 Học Trò Bạch Vân, #575 Cây Ngô Trạng Bùng)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a wise old sage with a long white beard in a simple white robe, holding a fan and a book, sitting in a thatched hermitage;
+2) a cheerful scholar official in a green robe holding a bag of corn seeds and an ear of golden corn;
+3) a strong calm lord around 35 in dark red armor with a long sword, looking toward the southern mountains;
+4) a mountain woodcutter with an axe and a bundle of firewood on a steep pass;
+5) a young student in a white robe carrying books to a hermitage among white clouds;
+6) a tall healthy corn plant with big golden ears of corn glowing in the sun;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L97 (#576 Dân Khai Hoang Thuận Hóa, #577 Thủy Binh Thuận Quảng, #578 Voi Trắng Hoành Sơn, #579 Trạng Trình Sấm Truyền, #580 Chúa Tiên Nguyễn Hoàng, #581 Chim Hạc Bạch Vân)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a settler farmer clearing land with a hoe, a new thatched hut behind;
+2) a southern navy soldier in red and black armor with a spear on a fast boat;
+3) a rare white elephant walking along a high mountain pass by the sea;
+4) an old sage standing on a cliff under a starry sky, glowing symbols of the future swirling around him, students below;
+5) a lord on horseback leading settlers and soldiers across a long mountain range to a green southern land, golden light;
+6) a white crane flying over a hermitage on a misty hill;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L98 (#582 Phân Tranh Ma, #583 Ly Gián Tướng, #584 Quỷ Hai Mặt, #585 Lính Ma Chia Rẽ, #586 Hồn Lửa Chiến Loạn, #587 Rắn Độc Lời Đồn)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a huge demon split into two halves, one side red and one side black, pulling two armies apart with dark threads (fantasy villain, original design);
+2) a two-faced demon general with a smiling mask on one side and an angry mask on the other, holding a dagger and a letter (fantasy villain, original design);
+3) a small grey imp with two faces whispering into the air (fantasy villain, original design);
+4) a shadow soldier made of smoke, half of its body red and half black (fantasy villain, original design);
+5) a burning spirit of war rising from a ruined village, made of fire and smoke;
+6) a black snake with glowing whisper-smoke coming out of its mouth;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+ẢNH L99 (#588 Hoành Sơn Nhất Đái, #589 Am Bạch Vân, #590 Sấm Trạng Trình, #591 Hạt Giống Phương Xa, #592 Đèo Ngang Chặn Giặc, #593 Lời Đồn Chia Rẽ)
+A 3x2 grid sheet of six separate fantasy card-game illustrations, each alone and centered in its own cell, in this exact order, left to right, top row then bottom row:
+1) a long green mountain range running down to the sea, a narrow pass winding over it, clouds and sunlight;
+2) a small thatched hermitage surrounded by white clouds and pine trees on a hill;
+3) an old book of prophecy glowing with stars on a wooden desk, no readable letters;
+4) a cloth bag of golden corn seeds spilling onto green earth, young sprouts growing;
+5) a stone gate and wall on a narrow mountain pass by the sea, guards with spears;
+6) dark whispering smoke spreading between two villages, cracks appearing in the ground;
+Style: Vietnamese ancient legend art, painted like lacquer painting (sơn mài) mixed with Đông Sơn bronze-drum engraving motifs, rich gold, red-brown and jade colors, soft rim light, crisp clean outline, full body, centered, the whole figure visible with a little space around it, same scale and same lighting in every cell. Each subject alone in its own cell on a plain flat light grey background (#d9d9d9), no frame, no card border, no text, no letters, no numbers, no logo, no watermark, original design.
+
+
+CHÂN DUNG NHÂN VẬT (2 ảnh)
+--------------------------
+ẢNH C22 - NHÂN VẬT CHƯƠNG 22
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Lương Thế Vinh: a cheerful clever scholar around 30 with a round friendly face, blue robe and black scholar hat, smiling;
+2) Thân Nhân Trung: a dignified scholar official around 55 with a neat grey beard, red robe and black hat;
+3) Ngô Sĩ Liên: an old history scholar around 65 with a long white beard and kind serious eyes, brown robe;
+4) Lê Thánh Tông (older): a wise strong king around 35 in yellow dragon robes and a royal hat, confident warm eyes;
+5) Hắc Phong Hải Vương: a demon pirate king with a black hat, pale blue-grey skin, a scar over one eye and a cruel grin (fantasy villain);
+6) Sa Ngư Phó Tặc: a shark-headed pirate with sharp teeth and a torn black bandana (fantasy villain);
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no labels, no logo, no watermark, original design.
+
+ẢNH C23 - NHÂN VẬT CHƯƠNG 23
+A 3x2 grid sheet of six separate character bust portraits (head and shoulders), each alone and centered in its own cell, same scale, in this exact order, left to right, top row then bottom row:
+1) Nguyễn Bỉnh Khiêm: a wise calm old sage around 70 with a long white beard, white robe and a simple cloth hat;
+2) Phùng Khắc Khoan: a cheerful scholar official around 40 with a short beard, green robe and black hat;
+3) Nguyễn Hoàng: a strong calm lord around 35 with a short black beard, dark red armor and a red cloak;
+4) Tiều Phu Hoành Sơn: a weathered mountain woodcutter around 50 with a headscarf and a friendly grin;
+5) Ly Gián Tướng: a demon general whose face is split into a smiling mask and an angry mask (fantasy villain);
+6) Phân Tranh Ma: a huge demon with a face split into red and black halves and two pairs of glowing eyes (fantasy villain);
+Style: Vietnamese ancient legend art, lacquer painting look with gold leaf, warm soft light, expressive faces, original characters. Each portrait on a plain flat light grey background (#d9d9d9), no text, no letters, no numbers, no labels, no logo, no watermark, original design.
+
+
+NỀN CHƯƠNG (vẽ kín, mỗi lệnh dán nguyên)
+----------------------------------------
+ẢNH N25 - Chương 22 (Kinh thành Hồng Đức và biển Đông)
+A prosperous ancient capital by the sea at golden hour, a royal palace and a temple of literature with stone steles, royal war junks with red sails in the harbor, dark storm clouds far out at sea, Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark.
+
+ẢNH N26 - Chương 23 (Am Bạch Vân và dãy Hoành Sơn)
+A thatched hermitage on a misty hill among white clouds and pine trees, a long green mountain range running down to the sea in the distance, a narrow mountain pass, Wide 16:9, filling the whole image, Vietnamese ancient legend art, lacquer painting look with gold leaf, atmospheric light, no characters in the foreground, no text, no letters, no logo, no watermark.
+
+
+DANH SÁCH LÁ (để anh đối chiếu, không dán vào Gemini)
+----------------------------------------------------
+#546 Lê Thánh Tông – Danh Tướng, 2800/2600, Rất hiếm
+#547 Lương Thế Vinh – Danh Tướng, 2100/2500, Rất hiếm
+#548 Thân Nhân Trung – Danh Tướng, 1900/2300, Hiếm
+#549 Ngô Sĩ Liên – Danh Tướng, 1800/2400, Hiếm
+#550 Hội Tao Đàn – Đạo Sĩ, 2000/2000, Hiếm
+#551 Tiến Sĩ Vinh Quy – Chiến Binh, 1500/1700, Thường
+#552 Thủy Binh Hồng Đức – Chiến Binh, 1700/1500, Thường
+#553 Lâu Thuyền Hồng Đức – Chiến Binh, 1600/2100, Thường
+#554 Voi Cân Trên Thuyền – Linh Thú, 2200/2400, Hiếm
+#555 Hồng Đức Thịnh Thế – Danh Tướng, 3600/3300, Huyền thoại, Huyền thoại
+#556 Rùa Đá Bia Tiến Sĩ – Thần Linh, 2400/3000, Rất hiếm
+#557 Cá Ông Nam Hải – Rồng · Thủy Tộc, 2500/2600, Hiếm
+#558 Hắc Phong Hải Vương – Yêu Ma, 3100/2600, Rất hiếm
+#559 Sa Ngư Phó Tặc – Yêu Ma, 2200/1800, Hiếm
+#560 Hải Tặc Ma Hắc Phong – Yêu Ma, 1600/1300, Thường
+#561 Thuyền Ma Hắc Phong – Yêu Ma, 1700/2000, Thường
+#562 Bạch Tuộc Khổng Lồ – Rồng · Thủy Tộc, 2300/2000, Hiếm
+#563 Hải Âu Báo Bão – Chim Muông, 1200/1000, Thường
+#564 Kinh Thành Hồng Đức – Địa hình: Danh Tướng và Đạo Sĩ +400, Yêu Ma −300, Hiếm
+#565 Luật Hồng Đức – Phép: mọi lá quái của đối thủ −500 công và thủ, Rất hiếm
+#566 Bản Đồ Hồng Đức – Phép: mọi lá quái của mình +500 công, phá 1 lá bẫy úp của đối thủ, Rất hiếm
+#567 Hiền Tài Nguyên Khí – Phép: mọi lá quái của mình +500 thủ, hồi 800 máu, Hiếm
+#568 Bão Biển Đông – Phép: phá lá quái yếu nhất của đối thủ, Thường
+#569 Lưới Vây Thuyền Giặc – Bẫy: phá lá tấn công có công từ 2500 trở xuống, Hiếm
+#570 Nguyễn Bỉnh Khiêm – Đạo Sĩ, 2400/2800, Rất hiếm
+#571 Phùng Khắc Khoan – Danh Tướng, 2100/2300, Rất hiếm
+#572 Nguyễn Hoàng – Danh Tướng, 2700/2400, Rất hiếm
+#573 Tiều Phu Hoành Sơn – Chiến Binh, 1400/1600, Thường
+#574 Học Trò Bạch Vân – Đạo Sĩ, 1500/1700, Thường
+#575 Cây Ngô Trạng Bùng – Cây Cỏ, 1300/1500, Thường
+#576 Dân Khai Hoang Thuận Hóa – Chiến Binh, 1600/1500, Thường
+#577 Thủy Binh Thuận Quảng – Chiến Binh, 1800/1500, Hiếm
+#578 Voi Trắng Hoành Sơn – Linh Thú, 2300/2200, Hiếm
+#579 Trạng Trình Sấm Truyền – Đạo Sĩ, 3400/3600, Huyền thoại, Huyền thoại
+#580 Chúa Tiên Nguyễn Hoàng – Danh Tướng, 3500/3000, Huyền thoại, Huyền thoại
+#581 Chim Hạc Bạch Vân – Chim Muông, 1300/1200, Thường
+#582 Phân Tranh Ma – Yêu Ma, 3600/3000, Huyền thoại
+#583 Ly Gián Tướng – Yêu Ma, 2500/2000, Rất hiếm
+#584 Quỷ Hai Mặt – Yêu Ma, 1800/1500, Thường
+#585 Lính Ma Chia Rẽ – Yêu Ma, 1600/1300, Thường
+#586 Hồn Lửa Chiến Loạn – Yêu Ma, 2000/1600, Hiếm
+#587 Rắn Độc Lời Đồn – Yêu Ma, 1500/1200, Thường
+#588 Hoành Sơn Nhất Đái – Địa hình: Chiến Binh và Danh Tướng +400, Yêu Ma −400, Rất hiếm
+#589 Am Bạch Vân – Phép: mọi lá quái của mình +500 thủ, hồi 800 máu, Hiếm
+#590 Sấm Trạng Trình – Phép: mọi lá quái của mình +500 công, phá 1 lá bẫy úp của đối thủ, Rất hiếm
+#591 Hạt Giống Phương Xa – Phép: hồi 2000 máu, Thường
+#592 Đèo Ngang Chặn Giặc – Bẫy: chặn đòn đánh, lá tấn công −500 công, Hiếm
+#593 Lời Đồn Chia Rẽ – Phép: trừ 1000 máu đối thủ, Thường
+
+Dung hợp mới: Lê Thánh Tông + Hội Tao Đàn → Hồng Đức Thịnh Thế. Nguyễn Bỉnh Khiêm + Học Trò Bạch Vân → Trạng Trình Sấm Truyền.
+Nguyễn Hoàng + Dân Khai Hoang Thuận Hóa → Chúa Tiên Nguyễn Hoàng.
