@@ -707,7 +707,7 @@
     var size = Math.min(w, h) - 8;
     if (tl) size = Math.min(h - 6, w - 2 * Math.max(150, w * 0.2));
     var topH = tp ? 60 + (lastPH = $("panel").offsetHeight) : 0;
-    if (tp) size = Math.min(w - 8, h - topH - 3 * 64 - 20);
+    if (tp) size = Math.min(w - 8, h - topH - Math.min(250, w * 0.48) - 24);
     U = Math.floor(size / W * 4) / 4;
     OX = Math.round((w - U * W) / 2); OY = tp ? topH : Math.round((h - U * W) / 2);
     SIDE = OX;
@@ -1106,59 +1106,40 @@
   setInterval(function () { if (role === "guest" && MP.current === "game") sendInput(); }, 700);
 
   // Touch pad (phones).
+  var VP = null;
   function placePad() {
-    var pad = $("pad"), w = CW, h = CH, s = Math.max(52, Math.min(70, Math.min(w, h) * 0.13));
-    var ks = pad.querySelectorAll(".k");
-    var bx = 14, by = h - s * 3 - 14;
-    if (isTouchL()) { s = Math.max(44, Math.min(72, SIDE / 3.3, h * 0.19)); bx = Math.max(6, (SIDE - s * 3) / 2); by = h - s * 3 - 12; }
+    if (!VP) return;
+    var w = CW, h = CH, D, C, L = { small: {} };
     if (isTouchP()) {
-      var below = h - (OY + U * W);
-      s = Math.max(46, Math.min(74, below / 3.2, w / 6.5));
-      bx = 12; by = OY + U * W + Math.max(6, (below - s * 3) / 2);
-      SIDE = (w - s * 2.3 - 24) / 2 > 0 ? s * 2.6 : SIDE;
+      var top = OY + U * W, below = h - top;
+      D = Math.max(120, Math.min(below - 12, w * 0.46));
+      C = D;
+      var cy = top + below / 2 + 4;
+      L.dpad = [8 + D / 2, cy, D];
+      L.cluster = [w - 8 - C / 2, cy, C];
+      L.small.pause = [w / 2, h - 34, 50];
+    } else {
+      var side = isTouchL() ? SIDE : Math.max(150, w * 0.2);
+      D = Math.max(120, Math.min(side - 10, h * 0.56));
+      C = Math.max(120, Math.min(side - 10, h * 0.5));
+      L.dpad = [Math.max(D / 2 + 4, side / 2), h - D / 2 - 8, D];
+      L.cluster = [w - Math.max(C / 2 + 4, side / 2), h - C / 2 - 8, C];
+      L.small.pause = [32, 32, 50];
     }
-    Array.prototype.forEach.call(ks, function (k) {
-      if (k.getAttribute("data-p")) return;
-      k.style.width = k.style.height = (k.getAttribute("data-f") ? s * 1.3 : s) + "px";
-      k.style.lineHeight = (k.getAttribute("data-f") ? s * 1.3 : s) - 4 + "px";
-      k.style.fontSize = Math.round((k.getAttribute("data-f") ? s * 1.3 : s) * 0.42) + "px";
-    });
-    var pos = { 0: [bx + s, by], 3: [bx, by + s], 1: [bx + s * 2, by + s], 2: [bx + s, by + s * 2] };
-    Array.prototype.forEach.call(ks, function (k) {
-      var d = k.getAttribute("data-d");
-      if (d !== null) { k.style.left = pos[d][0] + "px"; k.style.top = pos[d][1] + "px"; }
-      else if (k.getAttribute("data-f")) { k.style.left = (w - s * 1.3 - Math.max(10, (SIDE - s * 2.3) / 2)) + "px"; k.style.top = (h - s * 1.3 - 14) + "px"; }
-      else if (k.getAttribute("data-s")) { k.style.left = (w - s * 2.3 - Math.max(14, (SIDE - s * 2.3) / 2)) + "px"; k.style.top = (h - s * 2.3 - 16) + "px"; }
-      else if (k.getAttribute("data-p")) { k.style.left = "10px"; k.style.top = "10px"; }
-    });
+    VP.layout(L);
   }
   function padSetup() {
-    var pad = $("pad");
-    function on(e) {
-      var t = e.target;
-      if (!t.className || String(t.className).indexOf("k") < 0) return;
-      e.preventDefault();
-      document.body.className += document.body.className.indexOf("touch") < 0 ? " touch" : "";
-      t.className += " on";
-      var d = t.getAttribute("data-d");
-      if (d !== null) { held = [+d]; setInput(); }
-      else if (t.getAttribute("data-f")) { inp[1].f = true; sendInput(); }
-      else if (t.getAttribute("data-s")) special();
-      else if (t.getAttribute("data-p")) window.mplayBack();
-    }
-    function off(e) {
-      var t = e.target;
-      if (!t.className || String(t.className).indexOf("k") < 0) return;
-      t.className = t.className.replace(/ on/g, "");
-      var d = t.getAttribute("data-d");
-      if (d !== null) { held = []; setInput(); }
-      else if (t.getAttribute("data-f")) { inp[1].f = false; sendInput(); }
-    }
-    if (window.PointerEvent) {
-      pad.addEventListener("pointerdown", on); pad.addEventListener("pointerup", off); pad.addEventListener("pointercancel", off); pad.addEventListener("pointerleave", off, true);
-    } else {
-      pad.addEventListener("touchstart", on); pad.addEventListener("touchend", off); pad.addEventListener("touchcancel", off);
-    }
+    VP = VPad.create($("pad"), {
+      dirs: 4, size: 0.42,
+      onTouch: function () { if (document.body.className.indexOf("touch") < 0) document.body.className += " touch"; },
+      onDir: function (d) { held = d.u ? [0] : d.r ? [1] : d.d ? [2] : d.l ? [3] : []; setInput(); },
+      buttons: [
+        { id: "fire", label: "💥", pos: "tr", onDown: function () { inp[1].f = true; sendInput(); }, onUp: function () { inp[1].f = false; sendInput(); } },
+        { id: "sp", label: "🚀", pos: "bl", onDown: function () { special(); } },
+      ],
+      small: [{ id: "pause", label: "II", onDown: function () { window.mplayBack(); } }],
+    });
+    placePad();
   }
   if ("ontouchstart" in window && !MP.param("tv")) document.body.className += " touch";
 

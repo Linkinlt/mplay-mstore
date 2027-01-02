@@ -1004,6 +1004,7 @@
     VW = w / K; VH = h / K;
     BG = null; PA.clear();
     document.body.classList.toggle("touch", isTouchDev());
+    if (typeof padLayout === "function") padLayout();
   }
   function paintBg() {
     var th = THEMES[M.theme], c = document.createElement("canvas");
@@ -1445,7 +1446,7 @@
     });
     // bottom bar: angle, shot, power, move, items
     if (!u) return;
-    var bh = 62 * z, by = CH - bh - 6 * z, bx = touch ? 150 * z : 10 * z, bw = CW - bx - (touch ? 170 * z : 10 * z);
+    var bh = 62 * z, by = CH - bh - 6 * z, bx = touch ? (PADX && PADX[1] ? PADX[0] : 150 * z) : 10 * z, bw = touch && PADX && PADX[1] ? PADX[1] - bx : CW - bx - (touch ? 170 * z : 10 * z);
     c.fillStyle = "rgba(10,14,30,.72)"; PA.rrect(c, bx, by, bw, bh, 10 * z); c.fill();
     var me = mine(u), V = VEH[u.v];
     c.textAlign = "left"; c.fillStyle = "#ffe14d"; c.font = "bold " + Math.round(22 * z) + "px sans-serif";
@@ -1586,31 +1587,32 @@
   }
 
   // ------------------------------------------------------------------ touch pad
+  var VP = null, PADX = [0, 0];
   function padSetup() {
-    var pad = $("pad");
-    function key(t) { return t && t.getAttribute ? t.getAttribute("data-k") : null; }
-    function on(e) {
-      var k = key(e.target); if (!k) return;
-      e.preventDefault(); e.target.classList.add("on");
-      if (k === "l" || k === "r" || k === "u" || k === "d") { keys[k] = 1; angAcc = 1; }
-      else if (k === "fire") startCharge();
-      else if (k === "shot") cycleShot();
-      else if (k === "item") itemMenu();
-      else if (k === "menu") pauseMenu();
-      else if (k === "chat") chatMenu();
-    }
-    function off(e) {
-      var k = key(e.target); if (!k) return;
-      e.target.classList.remove("on");
-      if (k === "l" || k === "r" || k === "u" || k === "d") keys[k] = 0;
-      else if (k === "fire") release();
-    }
-    if (window.PointerEvent) { pad.addEventListener("pointerdown", on); pad.addEventListener("pointerup", off); pad.addEventListener("pointercancel", off); pad.addEventListener("pointerout", off); }
-    else { pad.addEventListener("touchstart", on); pad.addEventListener("touchend", off); pad.addEventListener("touchcancel", off); }
+    VP = VPad.create($("pad"), {
+      dirs: 8,
+      onDir: function (d) { keys.l = d.l ? 1 : 0; keys.r = d.r ? 1 : 0; keys.u = d.u ? 1 : 0; keys.d = d.d ? 1 : 0; if (d.l || d.r || d.u || d.d) angAcc = 1; },
+      buttons: [
+        { id: "fire", label: "BẮN", pos: "r", onDown: function () { startCharge(); }, onUp: function () { release(); } },
+        { id: "shot", label: "1", pos: "t", onDown: function () { cycleShot(); } },
+        { id: "item", label: "🎒", pos: "l", onDown: function () { itemMenu(); } },
+        { id: "chat", label: "💬", pos: "b", onDown: function () { chatMenu(); } },
+      ],
+      small: [{ id: "menu", label: "☰", onDown: function () { pauseMenu(); } }],
+    });
+    padLayout();
+    window.addEventListener("resize", function () { setTimeout(padLayout, 60); });
+  }
+  function padLayout() {
+    if (!VP) return;
+    var w = CW || window.innerWidth, h = CH || window.innerHeight;
+    var D = Math.max(130, Math.min(h * 0.44, w * 0.24, 230)), C = D;
+    VP.layout({ dpad: [D / 2 + 10, h - D / 2 - 10, D], cluster: [w - C / 2 - 10, h - C / 2 - 10, C], small: { menu: [w - 36, h - C - 46, 50] } });
+    PADX = [D + 18, w - C - 18];
   }
   function padRefresh() {
-    var el = $("padShot"); if (!el || !M) return;
-    el.textContent = M.shot === "ss" ? "ĐB" : M.shot === "s1" ? "1" : "2";
+    if (!VP || !M) return;
+    VP.label("shot", M.shot === "ss" ? "ĐB" : M.shot === "s1" ? "1" : "2");
   }
 
   // ------------------------------------------------------------------ menus during the match
